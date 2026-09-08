@@ -60465,6 +60465,16 @@
         }
       }
     },
+    "Passkeys are disabled" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passkeys are disabled"
+          }
+        }
+      }
+    },
     "Parent domain and subdomains" : {
       "localizations" : {
         "be" : {
@@ -98269,6 +98279,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "您还没有任何保险库"
+          }
+        }
+      }
+    },
+    "Your organization doesn't allow saving passkeys in Proton Pass." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your organization doesn't allow saving passkeys in Proton Pass."
           }
         }
       }

@@ -78,6 +78,7 @@ private extension LoginDetailView {
         if !viewModel.passkeys.isEmpty {
             ForEach(viewModel.passkeys, id: \.keyID) { passkey in
                 PasskeyDetailRow(passkey: passkey,
+                                 enabled: viewModel.passkeysAllowed,
                                  onTapUsername: viewModel.autofill,
                                  onTap: { selectedPasskey = passkey })
             }

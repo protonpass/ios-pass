@@ -58,6 +58,7 @@ final class HomepageCoordinator: Coordinator, DeinitPrintable, FullSyncPresentin
     let urlOpener = UrlOpener()
     let accessRepository = dependency(\RepositoryContainer.accessRepository)
     private let organizationRepository = dependency(\RepositoryContainer.organizationRepository)
+    private let indexAllLoginItems = dependency(\UseCasesContainer.indexAllLoginItems)
     let appContentManager = dependency(\ServiceContainer.appContentManager)
     private let fullSyncManager = dependency(\ServiceContainer.fullSyncManager)
     private let loginMethod = dependency(\DataContainer.loginMethod)
@@ -447,9 +448,31 @@ private extension HomepageCoordinator {
         Task { [weak self] in
             guard let self else { return }
             do {
-                let userId = try await userManager.getActiveUserId()
-                if let organization = try await organizationRepository.refreshOrganization(userId: userId) {
-                    try await overrideSecuritySettings(with: organization)
+                let activeUserId = try await userManager.getActiveUserId()
+                // Every account is refreshed: the credential database is shared by all of them
+                // so a passkey policy change on any account must be picked up.
+                let otherUserIds = accessRepository.accesses.value
+                    .filter { $0.access.plan.isBusinessUser && $0.userId != activeUserId }
+                    .map(\.userId)
+
+                var passkeyPolicyChanged = false
+                for userId in [activeUserId] + otherUserIds {
+                    let oldMode = try await organizationRepository
+                        .getOrganization(userId: userId)?.settings?.canStorePasskey
+                    guard let organization = try await organizationRepository
+                        .refreshOrganization(userId: userId) else { continue }
+
+                    if organization.settings?.canStorePasskey != oldMode {
+                        passkeyPolicyChanged = true
+                    }
+
+                    if userId == activeUserId {
+                        try await overrideSecuritySettings(with: organization)
+                    }
+                }
+
+                if passkeyPolicyChanged {
+                    try await indexAllLoginItems()
                 }
             } catch {
                 logger.error(message: "Failed to refresh organization", error: error)

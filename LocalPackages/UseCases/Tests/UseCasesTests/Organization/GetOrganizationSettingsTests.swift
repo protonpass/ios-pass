@@ -18,6 +18,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Proton Pass. If not, see https://www.gnu.org/licenses/.
 
+import Client
 import ClientMocks
 import Combine
 import Entities
@@ -36,18 +37,19 @@ struct GetOrganizationSettingsTests {
                                                  exportMode: .anyone,
                                                  passwordPolicy: nil,
                                                  vaultCreateMode: nil,
-                                                 aliasCreateMode: nil)
+                                                 aliasCreateMode: nil,
+                                                 canStorePasskey: nil)
     private let businessAccess = UserAccess.mock(access: .mock(plan: .mockBusinessPlan))
 
     init() {
+        accessRepository.stubbedAccess = .init(nil)
         organizationRepository.stubbedGetOrganizationResult = .init(canUpdate: false, settings: settings)
     }
 
     @Test func `loads access when none has been published`() async throws {
-        accessRepository.stubbedAccess = .init(nil)
         accessRepository.stubbedGetAccessResult = businessAccess
 
-        let result = try await sut.execute()
+        let result = try await sut.execute(userId: nil)
 
         #expect(result == settings)
         #expect(accessRepository.invokedGetAccessCount == 1)
@@ -56,10 +58,43 @@ struct GetOrganizationSettingsTests {
     @Test func `uses published access without loading it`() async throws {
         accessRepository.stubbedAccess = .init(businessAccess)
 
-        let result = try await sut.execute()
+        let result = try await sut.execute(userId: nil)
 
         #expect(result == settings)
         #expect(accessRepository.invokedGetAccessCount == 0)
+    }
+
+    @Test func `returns nil for a non business plan`() async throws {
+        stub(plan: .mockFreePlan, organization: .mock())
+        #expect(try await sut(userId: "user1") == nil)
+        #expect(organizationRepository.invokedGetOrganizationfunction == false)
+    }
+
+    @Test func `returns the settings of the given user`() async throws {
+        stub(plan: .mockBusinessPlan,
+             organization: .mock(settings: .mock(canStorePasskey: .disabled)))
+
+        let settings = try #require(await sut(userId: "user1"))
+
+        #expect(settings.canStorePasskey == .disabled)
+        #expect(settings.passkeysAllowed == false)
+        #expect(organizationRepository.invokedGetOrganizationParameters?.userId == "user1")
+    }
+
+    @Test func `falls back to the current user when no user id is given`() async throws {
+        stub(plan: .mockBusinessPlan, organization: .mock(settings: .mock(canStorePasskey: .allowed)))
+        accessRepository.stubbedAccess = .init(.mock(userId: "currentUser",
+                                                     access: .mock(plan: .mockBusinessPlan)))
+
+        let settings = try #require(await sut())
+
+        #expect(settings.passkeysAllowed == true)
+        #expect(organizationRepository.invokedGetOrganizationParameters?.userId == "currentUser")
+    }
+
+    @Test func `returns nil when the user has no organization`() async throws {
+        stub(plan: .mockBusinessPlan, organization: nil)
+        #expect(try await sut(userId: "user1") == nil)
     }
 }
 
@@ -67,5 +102,10 @@ private extension GetOrganizationSettingsTests {
     var sut: GetOrganizationSettings {
         GetOrganizationSettings(accessRepository: accessRepository,
                                 organizationRepository: organizationRepository)
+    }
+
+    func stub(plan: Plan, organization: Organization?) {
+        accessRepository.stubbedGetAccessResult = .mock(userId: "user1", access: .mock(plan: plan))
+        organizationRepository.stubbedGetOrganizationResult = organization
     }
 }

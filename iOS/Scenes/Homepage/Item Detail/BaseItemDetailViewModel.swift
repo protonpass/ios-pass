@@ -51,6 +51,8 @@ class BaseItemDetailViewModel: ObservableObject {
     @Published var deleteShareItemAlert = false
     @Published var showingVaultMoveAlert = false
 
+    @Published private(set) var passkeysAllowed = true
+
     private var superBindValuesCalled = false
     private var publicLinkAllowed = true
     private var itemSharingAllowed = true
@@ -115,7 +117,7 @@ class BaseItemDetailViewModel: ObservableObject {
     @LazyInjected(\UseCasesContainer.generateFileTempUrl) private var generateFileTempUrl
     @LazyInjected(\UseCasesContainer.downloadAndDecryptFile) private var downloadAndDecryptFile
     @LazyInjected(\ToolingContainer.preferencesManager) var preferencesManager
-    @LazyInjected(\RepositoryContainer.organizationRepository) private var organizationRepository
+    @LazyInjected(\UseCasesContainer.getOrganizationSettings) private var getOrganizationSettings
     @LazyInjected(\UseCasesContainer.getFeatureFlagStatus)
     var getFeatureFlagStatus
 
@@ -454,11 +456,10 @@ private extension BaseItemDetailViewModel {
         Task { [weak self] in
             guard let self else { return }
             do {
-                let userId = try await userManager.getActiveUserId()
-                let organization = try await organizationRepository.getOrganization(userId: userId)
-                if let settings = organization?.settings {
+                if let settings = try await getOrganizationSettings(userId: itemContent.userId) {
                     itemSharingAllowed = settings.itemShareMode == .enabled
                     publicLinkAllowed = settings.publicLinkMode == .enabled
+                    passkeysAllowed = settings.passkeysAllowed
                 }
             } catch {
                 handle(error)

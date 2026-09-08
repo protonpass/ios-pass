@@ -34,7 +34,7 @@ struct MapLoginItemTests {
         let data = LogInItemData.mock(username: "john", urls: ["https://a.com", "https://b.com"])
         let item = try makeEncryptedItem(item: .random(lastUseTime: 42), data: .login(data), key: key)
 
-        let identities = try sut(item: item, symmetricKey: key)
+        let identities = try sut(item: item, symmetricKey: key, includePasskeys: true)
 
         let passwords = identities.compactMap(\.password)
         let oneTimeCodes = identities.compactMap(\.oneTimeCode)
@@ -48,7 +48,7 @@ struct MapLoginItemTests {
         let data = LogInItemData.mock(email: "john@proton.me", username: "")
         let item = try makeEncryptedItem(data: .login(data), key: key)
 
-        let identities = try sut(item: item, symmetricKey: key)
+        let identities = try sut(item: item, symmetricKey: key, includePasskeys: true)
 
         #expect(identities.compactMap(\.password).map(\.username) == ["john@proton.me"])
     }
@@ -57,7 +57,7 @@ struct MapLoginItemTests {
         let data = LogInItemData.mock(password: "", totpUri: "")
         let item = try makeEncryptedItem(data: .login(data), key: key)
 
-        #expect(try sut(item: item, symmetricKey: key).isEmpty)
+        #expect(try sut(item: item, symmetricKey: key, includePasskeys: true).isEmpty)
     }
 
     @Test func `a login without email or username only yields its passkeys`() throws {
@@ -69,7 +69,7 @@ struct MapLoginItemTests {
         let data = LogInItemData.mock(email: "", username: "", passkeys: [passkey])
         let item = try makeEncryptedItem(data: .login(data), key: key)
 
-        let identities = try sut(item: item, symmetricKey: key)
+        let identities = try sut(item: item, symmetricKey: key, includePasskeys: true)
 
         let passkeys = identities.compactMap(\.passkey)
         #expect(identities.count == 1)
@@ -86,7 +86,7 @@ struct MapLoginItemTests {
                                       ])
         let item = try makeEncryptedItem(data: .login(data), key: key)
 
-        let identities = try sut(item: item, symmetricKey: key)
+        let identities = try sut(item: item, symmetricKey: key, includePasskeys: true)
 
         #expect(identities.compactMap(\.password).map(\.url) == ["https://a.com"])
     }
@@ -95,8 +95,49 @@ struct MapLoginItemTests {
         let item = try makeEncryptedItem(data: .note, key: key)
 
         #expect(throws: PassError.credentialProvider(.notLogInItem)) {
-            try sut(item: item, symmetricKey: key)
+            try sut(item: item, symmetricKey: key, includePasskeys: true)
         }
+    }
+
+    @Test func `passkeys are dropped but passwords and one time codes kept when not allowed`() throws {
+        let data = LogInItemData.mock(urls: ["https://example.com"], passkeys: [.sample])
+        let item = try makeEncryptedItem(data: .login(data), key: key)
+
+        let identities = try sut(item: item, symmetricKey: key, includePasskeys: false)
+
+        #expect(identities.compactMap(\.passkey).isEmpty)
+        #expect(!identities.compactMap(\.password).isEmpty)
+        #expect(!identities.compactMap(\.oneTimeCode).isEmpty)
+    }
+
+    @Test func `passkeys are included when allowed`() throws {
+        let data = LogInItemData.mock(urls: ["https://example.com"], passkeys: [.sample])
+        let item = try makeEncryptedItem(data: .login(data), key: key)
+
+        let identities = try sut(item: item, symmetricKey: key, includePasskeys: true)
+
+        #expect(identities.compactMap(\.passkey).count == 1)
+    }
+
+    @Test func `a login without passkeys yields no passkey identity`() throws {
+        let data = LogInItemData.mock(urls: ["https://example.com"], passkeys: [])
+        let item = try makeEncryptedItem(data: .login(data), key: key)
+
+        let identities = try sut(item: item, symmetricKey: key, includePasskeys: true)
+
+        #expect(identities.compactMap(\.passkey).isEmpty)
+    }
+}
+
+private extension Passkey {
+    static var sample: Passkey {
+        var passkey = Passkey()
+        passkey.keyID = "key-id"
+        passkey.rpID = "example.com"
+        passkey.userName = "john.doe"
+        passkey.credentialID = Data("credential".utf8)
+        passkey.userHandle = Data("handle".utf8)
+        return passkey
     }
 }
 

@@ -739,6 +739,7 @@ public extension UseCasesContainer {
                                   shareRepository: self.shareRepository,
                                   credentialManager: self.credentialManager,
                                   mapLoginItem: self.mapLoginItem(),
+                                  getOrganizationSettings: self.getOrganizationSettings(),
                                   symmetricKeyProvider: self.symmetricKeyProvider,
                                   logManager: self.logManager) }
     }

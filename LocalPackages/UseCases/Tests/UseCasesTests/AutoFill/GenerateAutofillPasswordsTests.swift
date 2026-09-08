@@ -230,7 +230,8 @@ private extension GenerateAutofillPasswordsTests {
                               exportMode: .anyone,
                               passwordPolicy: policy,
                               vaultCreateMode: nil,
-                              aliasCreateMode: nil)
+                              aliasCreateMode: nil,
+                              canStorePasskey: nil)
     }
 }
 
@@ -263,7 +264,7 @@ private struct GeneratePassphraseStub: GeneratePassphraseUseCase {
 private struct OrganizationSettingsStub: GetOrganizationSettingsUseCase {
     let result: Result<Organization.Settings?, any Error>
 
-    func execute() async throws -> Organization.Settings? {
+    func execute(userId: String?) async throws -> Organization.Settings? {
         try result.get()
     }
 }

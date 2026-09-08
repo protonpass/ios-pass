@@ -54,12 +54,16 @@ final class CompleteAutoFill: @unchecked Sendable, CompleteAutoFillUseCase {
     private let updateLastUseTimeAndReindex: any UpdateLastUseTimeAndReindexUseCase
     private let resetFactory: any ResetFactoryUseCase
     private let userManager: any UserManagerProtocol
+    private let getOrganizationSettings: any GetOrganizationSettingsUseCase
+    private let cancelAutoFill: any CancelAutoFillUseCase
 
     init(logManager: any LogManagerProtocol,
          telemetryRepository: any TelemetryEventRepositoryProtocol,
          userManager: any UserManagerProtocol,
          copyTotpTokenAndNotify: any CopyTotpTokenAndNotifyUseCase,
          updateLastUseTimeAndReindex: any UpdateLastUseTimeAndReindexUseCase,
+         getOrganizationSettings: any GetOrganizationSettingsUseCase,
+         cancelAutoFill: any CancelAutoFillUseCase,
          resetFactory: any ResetFactoryUseCase) {
         logger = .init(manager: logManager)
         self.logManager = logManager
@@ -68,6 +72,8 @@ final class CompleteAutoFill: @unchecked Sendable, CompleteAutoFillUseCase {
         self.updateLastUseTimeAndReindex = updateLastUseTimeAndReindex
         self.resetFactory = resetFactory
         self.userManager = userManager
+        self.getOrganizationSettings = getOrganizationSettings
+        self.cancelAutoFill = cancelAutoFill
     }
 
     /**
@@ -85,6 +91,15 @@ final class CompleteAutoFill: @unchecked Sendable, CompleteAutoFillUseCase {
             resetFactory()
         }
         do {
+            // Backstop for a stale credential index: the OS can still surface a passkey
+            // that `IndexAllLoginItems` would no longer index.
+            if credential is ASPasskeyAssertionCredential,
+               try await getOrganizationSettings(userId: itemContent.userId)?.passkeysAllowed == false {
+                logger.info("Passkeys are disabled by the organization of user \(itemContent.userId)")
+                cancelAutoFill(reason: .failed, context: context)
+                return
+            }
+
             let userId = try await userManager.getActiveUserId()
             if quickTypeBar {
                 try await telemetryRepository.addNewEvent(userId: userId,

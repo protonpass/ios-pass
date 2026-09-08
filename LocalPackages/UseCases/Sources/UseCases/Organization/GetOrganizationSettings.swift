@@ -23,12 +23,13 @@ import Client
 import Entities
 
 public protocol GetOrganizationSettingsUseCase: Sendable {
-    func execute() async throws -> Organization.Settings?
+    /// Pass `nil` to target the current user.
+    func execute(userId: String?) async throws -> Organization.Settings?
 }
 
 public extension GetOrganizationSettingsUseCase {
-    func callAsFunction() async throws -> Organization.Settings? {
-        try await execute()
+    func callAsFunction(userId: String? = nil) async throws -> Organization.Settings? {
+        try await execute(userId: userId)
     }
 }
 
@@ -42,17 +43,16 @@ public final class GetOrganizationSettings: GetOrganizationSettingsUseCase {
         self.organizationRepository = organizationRepository
     }
 
-    public func execute() async throws -> Organization.Settings? {
+    public func execute(userId: String?) async throws -> Organization.Settings? {
         // `access` is only published once something loads it, which the extensions never do
-        let access = if let access = accessRepository.access.value {
-            access
+        let access = if userId == nil, let currentAccess = accessRepository.access.value {
+            currentAccess
         } else {
-            try await accessRepository.getAccess(userId: nil)
+            try await accessRepository.getAccess(userId: userId)
         }
-        guard access.access.plan.planType == .business,
-              let organization = try await organizationRepository.getOrganization(userId: access.userId) else {
+        guard access.access.plan.planType == .business else {
             return nil
         }
-        return organization.settings
+        return try await organizationRepository.getOrganization(userId: access.userId)?.settings
     }
 }

@@ -103,6 +103,7 @@ extension AutoFillUseCaseContainer {
                                 shareRepository: self.shareRepository,
                                 matchUrls: self.matchUrls,
                                 mapServiceIdentifierToURL: self.mapServiceIdentifierToURL(),
+                                getOrganizationSettings: UseCasesContainer.shared.getOrganizationSettings(),
                                 logManager: self.logManager) }
     }
 
@@ -184,6 +185,8 @@ extension AutoFillUseCaseContainer {
                                 userManager: self.userManager,
                                 copyTotpTokenAndNotify: self.copyTotpTokenAndNotify(),
                                 updateLastUseTimeAndReindex: self.updateLastUseTimeAndReindex(),
+                                getOrganizationSettings: UseCasesContainer.shared.getOrganizationSettings(),
+                                cancelAutoFill: self.cancelAutoFill(),
                                 resetFactory: self.resetFactory()) }
     }
 
@@ -204,7 +207,9 @@ extension AutoFillUseCaseContainer {
     var reindexLoginItem: Factory<any ReindexLoginItemUseCase> {
         self { ReindexLoginItem(manager: ServiceContainer.shared.credentialManager(),
                                 matchUrls: self.matchUrls,
-                                mapServiceIdentifierToUrl: self.mapServiceIdentifierToURL()) }
+                                mapServiceIdentifierToUrl: self.mapServiceIdentifierToURL(),
+                                getOrganizationSettings: UseCasesContainer.shared
+                                    .getOrganizationSettings()) }
     }
 
     var updateLastUseTimeAndReindex: Factory<any UpdateLastUseTimeAndReindexUseCase> {

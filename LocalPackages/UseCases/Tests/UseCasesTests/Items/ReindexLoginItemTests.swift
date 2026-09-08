@@ -28,11 +28,18 @@ import UseCases
 
 @Suite(.tags(.useCase))
 struct ReindexLoginItemTests {
+    private let manager = CredentialManagerProtocolMock()
+    private let getOrganizationSettings = GetOrganizationSettingsUseCaseMock()
+    private let sut: ReindexLoginItem
+
+    init() {
+        sut = ReindexLoginItem(manager: manager,
+                               matchUrls: MatchUrls(getRootDomain: GetRootDomain()),
+                               mapServiceIdentifierToUrl: MapASCredentialServiceIdentifierToURL(),
+                               getOrganizationSettings: getOrganizationSettings)
+    }
+
     @Test func `removes the one-time code identities of a website switched to never`() async throws {
-        let manager = CredentialManagerSpy()
-        let sut = ReindexLoginItem(manager: manager,
-                                   matchUrls: MatchUrls(getRootDomain: GetRootDomain()),
-                                   mapServiceIdentifierToUrl: MapASCredentialServiceIdentifierToURL())
         let login = LogInItemData.mock(autofillUrls: [
             .init(url: "https://never.example", mode: .never),
             .init(url: "https://kept.example", mode: .default)
@@ -55,29 +62,48 @@ struct ReindexLoginItemTests {
         #expect(manager.inserted.compactMap(\.oneTimeCodeUrl) == ["https://kept.example"])
         #expect(manager.inserted.compactMap(\.passwordUrl) == ["https://kept.example"])
     }
+
+    @Test func `passkeys are indexed when allowed`() async throws {
+        getOrganizationSettings.settingsByUserId["user"] = .mock(canStorePasskey: .allowed)
+
+        try await sut(item: .withPasskey, identifiers: [], lastUseTime: .now)
+
+        #expect(manager.inserted.contains { $0.isPasskey })
+        #expect(!manager.removed.contains { $0.isPasskey })
+    }
+
+    @Test func `passkeys are unindexed when disabled by the organization`() async throws {
+        getOrganizationSettings.settingsByUserId["user"] = .mock(canStorePasskey: .disabled)
+
+        try await sut(item: .withPasskey, identifiers: [], lastUseTime: .now)
+
+        #expect(!manager.inserted.contains { $0.isPasskey })
+        #expect(manager.removed.contains { $0.isPasskey })
+        #expect(manager.inserted.contains { $0.passwordUrl != nil })
+    }
+
+    @Test func `passkeys are indexed when the user has no organization`() async throws {
+        try await sut(item: .withPasskey, identifiers: [], lastUseTime: .now)
+
+        #expect(manager.inserted.contains { $0.isPasskey })
+        #expect(!manager.removed.contains { $0.isPasskey })
+    }
 }
 
-/// `@unchecked Sendable`: only the use case under test calls it, one awaited call at a time.
-private final class CredentialManagerSpy: @unchecked Sendable, CredentialManagerProtocol {
-    private(set) var removed = [CredentialIdentity]()
-    private(set) var inserted = [CredentialIdentity]()
-
-    var isAutoFillEnabled: Bool {
-        true
-    }
-
-    func remove(credentials: [CredentialIdentity]) async throws {
-        removed += credentials
-    }
-
-    func insert(credentials: [CredentialIdentity]) async throws {
-        inserted += credentials
-    }
-
-    func removeAllCredentials() async throws {}
-
-    func enableAutoFill() async -> Bool {
-        true
+private extension ItemContent {
+    static var withPasskey: ItemContent {
+        var passkey = Passkey()
+        passkey.keyID = "key-id"
+        passkey.rpID = "example.com"
+        passkey.userName = "john.doe"
+        passkey.credentialID = Data("credential".utf8)
+        passkey.userHandle = Data("handle".utf8)
+        return ItemContent(shareId: "share", itemUuid: "uuid", userId: "user",
+                           item: .random(itemId: "item"),
+                           name: "Login", note: "",
+                           contentData: .login(.mock(urls: ["https://example.com"], passkeys: [passkey])),
+                           customFields: [],
+                           simpleLoginNote: nil)
     }
 }
 
@@ -95,6 +121,14 @@ private extension CredentialIdentity {
             identity.url
         } else {
             nil
+        }
+    }
+
+    var isPasskey: Bool {
+        if case .passkey = self {
+            true
+        } else {
+            false
         }
     }
 }

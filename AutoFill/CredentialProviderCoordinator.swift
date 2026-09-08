@@ -52,6 +52,7 @@ final class CredentialProviderCoordinator: DeinitPrintable {
     // Use cases
     private let completeConfiguration = dependency(\AutoFillUseCaseContainer.completeConfiguration)
     private let cancelAutoFill = dependency(\AutoFillUseCaseContainer.cancelAutoFill)
+    private let getOrganizationSettings = dependency(\UseCasesContainer.getOrganizationSettings)
     private let sendErrorToSentry = dependency(\UseCasesContainer.sendErrorToSentry)
 
     // Lazily injected because some use cases are dependent on repositories
@@ -172,7 +173,7 @@ private extension CredentialProviderCoordinator {
 
         case let .passkeyRegistration(request):
             logger.info("Starting passkey registration mode")
-            handlePasskeyRegistration(users: users, request: request)
+            try await handlePasskeyRegistration(users: users, request: request)
 
         case let .showOneTimeCodes(identifiers):
             logger.info("Starting show one-time codes mode with \(identifiers.count) service identifiers")
@@ -287,9 +288,28 @@ private extension CredentialProviderCoordinator {
     }
 
     func handlePasskeyRegistration(users: [UserUiModel],
-                                   request: PasskeyCredentialRequest) {
+                                   request: PasskeyCredentialRequest) async throws {
         guard let context else { return }
-        let viewModel = PasskeyCredentialsViewModel(users: users,
+
+        var allowedUsers = [UserUiModel]()
+        for user in users {
+            let settings = try await getOrganizationSettings(userId: user.id)
+            if settings?.passkeysAllowed ?? true {
+                allowedUsers.append(user)
+            }
+        }
+
+        if !users.isEmpty, allowedUsers.isEmpty {
+            // iOS offers no way to opt out of the system "save passkey to..." sheet,
+            // so the request reaches us even when every organization forbids passkeys.
+            showView(PasskeysDisabledView(onCancel: { [weak self] in
+                guard let self else { return }
+                cancelAutoFill(reason: .userCanceled, context: context)
+            }))
+            return
+        }
+
+        let viewModel = PasskeyCredentialsViewModel(users: allowedUsers,
                                                     request: request,
                                                     context: context,
                                                     userForNewItemSubject: userForNewItemSubject)

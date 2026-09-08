@@ -41,6 +41,7 @@ public final class IndexAllLoginItems: @unchecked Sendable, IndexAllLoginItemsUs
     private let shareRepository: any ShareRepositoryProtocol
     private let credentialManager: any CredentialManagerProtocol
     private let mapLoginItem: any MapLoginItemUseCase
+    private let getOrganizationSettings: any GetOrganizationSettingsUseCase
     private let symmetricKeyProvider: any SymmetricKeyProvider
     private let logger: Logger
 
@@ -49,6 +50,7 @@ public final class IndexAllLoginItems: @unchecked Sendable, IndexAllLoginItemsUs
                 shareRepository: any ShareRepositoryProtocol,
                 credentialManager: any CredentialManagerProtocol,
                 mapLoginItem: any MapLoginItemUseCase,
+                getOrganizationSettings: any GetOrganizationSettingsUseCase,
                 symmetricKeyProvider: any SymmetricKeyProvider,
                 logManager: any LogManagerProtocol) {
         self.userManager = userManager
@@ -56,6 +58,7 @@ public final class IndexAllLoginItems: @unchecked Sendable, IndexAllLoginItemsUs
         self.shareRepository = shareRepository
         self.credentialManager = credentialManager
         self.mapLoginItem = mapLoginItem
+        self.getOrganizationSettings = getOrganizationSettings
         self.symmetricKeyProvider = symmetricKeyProvider
         logger = .init(manager: logManager)
     }
@@ -100,33 +103,41 @@ public final class IndexAllLoginItems: @unchecked Sendable, IndexAllLoginItemsUs
             }
 
         // Step 2: fetch all the items related to the applicable vaults
-        let allUserItems =
-            try await withThrowingTaskGroup(of: [SymmetricallyEncryptedItem].self) { [weak self] group in
-                guard let self else {
-                    throw PassError.unexpectedError
-                }
-                for userId in userIds {
-                    group.addTask { [weak self] in
-                        guard let self else { return [] }
-                        return try await filterItems(userId: userId, applicableSharesIds: allUsersSharesIds)
-                    }
-                }
-                var result = [SymmetricallyEncryptedItem]()
-                for try await items in group {
-                    result.append(contentsOf: items)
-                }
-                return result
+        // Items stay grouped by user because the passkey policy is per organization
+        let itemsByUser = try await withThrowingTaskGroup(of: UserItems.self) { [weak self] group in
+            guard let self else {
+                throw PassError.unexpectedError
             }
+            for userId in userIds {
+                group.addTask { [weak self] in
+                    guard let self else { return .init(items: [], passkeysAllowed: true) }
+                    let items = try await filterItems(userId: userId,
+                                                      applicableSharesIds: allUsersSharesIds)
+                    let settings = try await getOrganizationSettings(userId: userId)
+                    return .init(items: items, passkeysAllowed: settings?.passkeysAllowed ?? true)
+                }
+            }
+            var result = [UserItems]()
+            for try await userItems in group {
+                result.append(userItems)
+            }
+            return result
+        }
 
         // Step 3: index the fetched items
         let symmetricKey = try await symmetricKeyProvider.getSymmetricKey()
-        let credentials = try allUserItems.flatMap { try mapLoginItem(item: $0,
-                                                                      symmetricKey: symmetricKey) }
+        let credentials = try itemsByUser.flatMap { userItems in
+            try userItems.items.flatMap {
+                try mapLoginItem(item: $0,
+                                 symmetricKey: symmetricKey,
+                                 includePasskeys: userItems.passkeysAllowed)
+            }
+        }
         try await credentialManager.insert(credentials: credentials)
 
         let time = Date().timeIntervalSince1970 - start.timeIntervalSince1970
         let priority = Task.currentPriority.debugDescription
-        let itemCount = "\(allUserItems.count) login items"
+        let itemCount = "\(itemsByUser.reduce(into: 0) { $0 += $1.items.count }) login items"
         let userCount = "\(userIds.count) users"
         let timeCount = "\(time) seconds with priority \(priority)"
         logger.info("Indexed \(itemCount) from \(userCount) in \(timeCount)")
@@ -134,6 +145,11 @@ public final class IndexAllLoginItems: @unchecked Sendable, IndexAllLoginItemsUs
 }
 
 private extension IndexAllLoginItems {
+    struct UserItems: Sendable {
+        let items: [SymmetricallyEncryptedItem]
+        let passkeysAllowed: Bool
+    }
+
     func filterItems(userId: String,
                      applicableSharesIds: Set<String>) async throws -> [SymmetricallyEncryptedItem] {
         let items = try await itemRepository.getActiveLogInItems(userId: userId)
