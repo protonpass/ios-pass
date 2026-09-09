@@ -29,14 +29,14 @@ import UseCases
 @Suite(.tags(.useCase))
 struct ReindexLoginItemTests {
     private let manager = CredentialManagerProtocolMock()
-    private let getOrganizationSettings = GetOrganizationSettingsUseCaseMock()
+    private let arePasskeysAllowed = ArePasskeysAllowedUseCaseMock()
     private let sut: ReindexLoginItem
 
     init() {
         sut = ReindexLoginItem(manager: manager,
                                matchUrls: MatchUrls(getRootDomain: GetRootDomain()),
                                mapServiceIdentifierToUrl: MapASCredentialServiceIdentifierToURL(),
-                               getOrganizationSettings: getOrganizationSettings)
+                               arePasskeysAllowed: arePasskeysAllowed)
     }
 
     @Test func `removes the one-time code identities of a website switched to never`() async throws {
@@ -64,7 +64,7 @@ struct ReindexLoginItemTests {
     }
 
     @Test func `passkeys are indexed when allowed`() async throws {
-        getOrganizationSettings.settingsByUserId["user"] = .mock(canStorePasskey: .allowed)
+        arePasskeysAllowed.allowedByUserId["user"] = true
 
         try await sut(item: .withPasskey, identifiers: [], lastUseTime: .now)
 
@@ -73,7 +73,7 @@ struct ReindexLoginItemTests {
     }
 
     @Test func `passkeys are unindexed when disabled by the organization`() async throws {
-        getOrganizationSettings.settingsByUserId["user"] = .mock(canStorePasskey: .disabled)
+        arePasskeysAllowed.allowedByUserId["user"] = false
 
         try await sut(item: .withPasskey, identifiers: [], lastUseTime: .now)
 

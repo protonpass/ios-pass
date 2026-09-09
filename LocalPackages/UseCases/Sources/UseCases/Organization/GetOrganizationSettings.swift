@@ -44,12 +44,20 @@ public final class GetOrganizationSettings: GetOrganizationSettingsUseCase {
     }
 
     public func execute(userId: String?) async throws -> Organization.Settings? {
-        // `access` is only published once something loads it, which the extensions never do
-        let access = if userId == nil, let currentAccess = accessRepository.access.value {
-            currentAccess
+        let cachedAccess = if let userId {
+            accessRepository.accesses.value.first { $0.userId == userId }
+        } else {
+            accessRepository.access.value
+        }
+
+        // Prefer the in-memory access: `getAccess` reads the database and can hit the network.
+        // The extensions never publish `access`, so they always take the slow path.
+        let access = if let cachedAccess {
+            cachedAccess
         } else {
             try await accessRepository.getAccess(userId: userId)
         }
+
         guard access.access.plan.planType == .business else {
             return nil
         }

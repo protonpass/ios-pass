@@ -43,6 +43,7 @@ struct GetOrganizationSettingsTests {
 
     init() {
         accessRepository.stubbedAccess = .init(nil)
+        accessRepository.stubbedAccesses = .init([])
         organizationRepository.stubbedGetOrganizationResult = .init(canUpdate: false, settings: settings)
     }
 
@@ -95,6 +96,16 @@ struct GetOrganizationSettingsTests {
     @Test func `returns nil when the user has no organization`() async throws {
         stub(plan: .mockBusinessPlan, organization: nil)
         #expect(try await sut(userId: "user1") == nil)
+    }
+
+    @Test func `reads the plan from memory instead of the database when the access is cached`() async throws {
+        stub(plan: .mockBusinessPlan, organization: .mock())
+        accessRepository.stubbedAccesses = .init([.mock(userId: "user1",
+                                                        access: .mock(plan: .mockBusinessPlan))])
+
+        _ = try await sut(userId: "user1")
+
+        #expect(accessRepository.invokedGetAccessfunction == false)
     }
 }
 

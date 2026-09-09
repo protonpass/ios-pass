@@ -449,26 +449,32 @@ private extension HomepageCoordinator {
             guard let self else { return }
             do {
                 let activeUserId = try await userManager.getActiveUserId()
-                // Every account is refreshed: the credential database is shared by all of them
-                // so a passkey policy change on any account must be picked up.
-                let otherUserIds = accessRepository.accesses.value
-                    .filter { $0.access.plan.isBusinessUser && $0.userId != activeUserId }
+
+                // The credential database is shared by every account, so a passkey policy change
+                // on any of them matters. `accesses` is filled by a concurrent `loadAccesses()`
+                // and is still empty on a cold launch, in which case only the active user is
+                // refreshed and the others are picked up on the next foreground.
+                var userIds = accessRepository.accesses.value
+                    .filter(\.access.plan.isBusinessUser)
                     .map(\.userId)
+                if !userIds.contains(activeUserId) {
+                    userIds.insert(activeUserId, at: 0)
+                }
 
-                var passkeyPolicyChanged = false
-                for userId in [activeUserId] + otherUserIds {
-                    let oldMode = try await organizationRepository
-                        .getOrganization(userId: userId)?.settings?.canStorePasskey
-                    guard let organization = try await organizationRepository
-                        .refreshOrganization(userId: userId) else { continue }
-
-                    if organization.settings?.canStorePasskey != oldMode {
-                        passkeyPolicyChanged = true
+                // One account failing must not stop the others, nor skip the re-index
+                let passkeyPolicyChanged = await withTaskGroup(of: Bool.self) { group in
+                    for userId in userIds {
+                        group.addTask { [weak self] in
+                            guard let self else { return false }
+                            return await refreshOrganization(userId: userId,
+                                                             isActiveUser: userId == activeUserId)
+                        }
                     }
-
-                    if userId == activeUserId {
-                        try await overrideSecuritySettings(with: organization)
+                    var changed = false
+                    for await didChange in group {
+                        changed = changed || didChange
                     }
+                    return changed
                 }
 
                 if passkeyPolicyChanged {
@@ -477,6 +483,25 @@ private extension HomepageCoordinator {
             } catch {
                 logger.error(message: "Failed to refresh organization", error: error)
             }
+        }
+    }
+
+    /// Returns whether the passkey policy differs from the one already stored
+    func refreshOrganization(userId: String, isActiveUser: Bool) async -> Bool {
+        do {
+            let oldMode = try await organizationRepository
+                .getOrganization(userId: userId)?.settings?.canStorePasskey
+            guard let organization = try await organizationRepository
+                .refreshOrganization(userId: userId) else {
+                return false
+            }
+            if isActiveUser {
+                try await overrideSecuritySettings(with: organization)
+            }
+            return organization.settings?.canStorePasskey != oldMode
+        } catch {
+            logger.error(message: "Failed to refresh organization of user \(userId)", error: error)
+            return false
         }
     }
 

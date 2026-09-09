@@ -45,16 +45,16 @@ public final class ReindexLoginItem: ReindexLoginItemUseCase {
     private let manager: any CredentialManagerProtocol
     private let matchUrls: any MatchUrlsUseCase
     private let mapServiceIdentifierToUrl: any MapASCredentialServiceIdentifierToURLUseCase
-    private let getOrganizationSettings: any GetOrganizationSettingsUseCase
+    private let arePasskeysAllowed: any ArePasskeysAllowedUseCase
 
     public init(manager: any CredentialManagerProtocol,
                 matchUrls: any MatchUrlsUseCase,
                 mapServiceIdentifierToUrl: any MapASCredentialServiceIdentifierToURLUseCase,
-                getOrganizationSettings: any GetOrganizationSettingsUseCase) {
+                arePasskeysAllowed: any ArePasskeysAllowedUseCase) {
         self.manager = manager
         self.matchUrls = matchUrls
         self.mapServiceIdentifierToUrl = mapServiceIdentifierToUrl
-        self.getOrganizationSettings = getOrganizationSettings
+        self.arePasskeysAllowed = arePasskeysAllowed
     }
 
     public func execute(item: ItemContent,
@@ -136,8 +136,7 @@ public final class ReindexLoginItem: ReindexLoginItemUseCase {
         }
 
         // Reindexing must not undo the passkey exclusion applied by `IndexAllLoginItems`
-        let settings = try await getOrganizationSettings(userId: item.userId)
-        if settings?.passkeysAllowed ?? true {
+        if await arePasskeysAllowed(userId: item.userId) {
             try await manager.insert(credentials: passwords + oneTimeCodes + passkeys)
         } else {
             try await manager.remove(credentials: passkeys)

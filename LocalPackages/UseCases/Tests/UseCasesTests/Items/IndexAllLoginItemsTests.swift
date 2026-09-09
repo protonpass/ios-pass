@@ -34,7 +34,7 @@ import UseCasesMocks
 struct IndexAllLoginItemsTests {
     private let userId: String
     private let credentialManager: CredentialManagerProtocolMock
-    private let getOrganizationSettings: GetOrganizationSettingsUseCaseMock
+    private let arePasskeysAllowed: ArePasskeysAllowedUseCaseMock
     private let sut: any IndexAllLoginItemsUseCase
 
     init() throws {
@@ -74,7 +74,7 @@ struct IndexAllLoginItemsTests {
                      isLogInItem: true)]
 
         credentialManager = CredentialManagerProtocolMock()
-        getOrganizationSettings = GetOrganizationSettingsUseCaseMock()
+        arePasskeysAllowed = ArePasskeysAllowedUseCaseMock()
 
         sut = IndexAllLoginItems(userManager: userManager,
                                  itemRepository: itemRepository,
@@ -82,7 +82,7 @@ struct IndexAllLoginItemsTests {
                                  localAccessDatasource: LocalAccessDatasourceProtocolMock(),
                                  credentialManager: credentialManager,
                                  mapLoginItem: MapLoginItem(),
-                                 getOrganizationSettings: getOrganizationSettings,
+                                 arePasskeysAllowed: arePasskeysAllowed,
                                  symmetricKeyProvider: symmetricKeyProvider,
                                  logManager: LogManagerProtocolMock())
     }
@@ -99,7 +99,7 @@ struct IndexAllLoginItemsTests {
 extension IndexAllLoginItemsTests {
     @Test
     func `Index passkeys when the organization allows them`() async throws {
-        getOrganizationSettings.settingsByUserId[userId] = .mock(canStorePasskey: .allowed)
+        arePasskeysAllowed.allowedByUserId[userId] = true
 
         try await sut()
 
@@ -108,7 +108,7 @@ extension IndexAllLoginItemsTests {
 
     @Test
     func `Skip passkeys when the organization disables them`() async throws {
-        getOrganizationSettings.settingsByUserId[userId] = .mock(canStorePasskey: .disabled)
+        arePasskeysAllowed.allowedByUserId[userId] = false
 
         try await sut()
 

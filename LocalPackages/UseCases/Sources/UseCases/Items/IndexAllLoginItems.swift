@@ -41,7 +41,7 @@ public final class IndexAllLoginItems: @unchecked Sendable, IndexAllLoginItemsUs
     private let shareRepository: any ShareRepositoryProtocol
     private let credentialManager: any CredentialManagerProtocol
     private let mapLoginItem: any MapLoginItemUseCase
-    private let getOrganizationSettings: any GetOrganizationSettingsUseCase
+    private let arePasskeysAllowed: any ArePasskeysAllowedUseCase
     private let symmetricKeyProvider: any SymmetricKeyProvider
     private let logger: Logger
 
@@ -50,7 +50,7 @@ public final class IndexAllLoginItems: @unchecked Sendable, IndexAllLoginItemsUs
                 shareRepository: any ShareRepositoryProtocol,
                 credentialManager: any CredentialManagerProtocol,
                 mapLoginItem: any MapLoginItemUseCase,
-                getOrganizationSettings: any GetOrganizationSettingsUseCase,
+                arePasskeysAllowed: any ArePasskeysAllowedUseCase,
                 symmetricKeyProvider: any SymmetricKeyProvider,
                 logManager: any LogManagerProtocol) {
         self.userManager = userManager
@@ -58,7 +58,7 @@ public final class IndexAllLoginItems: @unchecked Sendable, IndexAllLoginItemsUs
         self.shareRepository = shareRepository
         self.credentialManager = credentialManager
         self.mapLoginItem = mapLoginItem
-        self.getOrganizationSettings = getOrganizationSettings
+        self.arePasskeysAllowed = arePasskeysAllowed
         self.symmetricKeyProvider = symmetricKeyProvider
         logger = .init(manager: logManager)
     }
@@ -113,8 +113,8 @@ public final class IndexAllLoginItems: @unchecked Sendable, IndexAllLoginItemsUs
                     guard let self else { return .init(items: [], passkeysAllowed: true) }
                     let items = try await filterItems(userId: userId,
                                                       applicableSharesIds: allUsersSharesIds)
-                    let settings = try await getOrganizationSettings(userId: userId)
-                    return .init(items: items, passkeysAllowed: settings?.passkeysAllowed ?? true)
+                    return await .init(items: items,
+                                       passkeysAllowed: arePasskeysAllowed(userId: userId))
                 }
             }
             var result = [UserItems]()

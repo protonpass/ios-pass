@@ -54,7 +54,7 @@ final class CompleteAutoFill: @unchecked Sendable, CompleteAutoFillUseCase {
     private let updateLastUseTimeAndReindex: any UpdateLastUseTimeAndReindexUseCase
     private let resetFactory: any ResetFactoryUseCase
     private let userManager: any UserManagerProtocol
-    private let getOrganizationSettings: any GetOrganizationSettingsUseCase
+    private let arePasskeysAllowed: any ArePasskeysAllowedUseCase
     private let cancelAutoFill: any CancelAutoFillUseCase
 
     init(logManager: any LogManagerProtocol,
@@ -62,7 +62,7 @@ final class CompleteAutoFill: @unchecked Sendable, CompleteAutoFillUseCase {
          userManager: any UserManagerProtocol,
          copyTotpTokenAndNotify: any CopyTotpTokenAndNotifyUseCase,
          updateLastUseTimeAndReindex: any UpdateLastUseTimeAndReindexUseCase,
-         getOrganizationSettings: any GetOrganizationSettingsUseCase,
+         arePasskeysAllowed: any ArePasskeysAllowedUseCase,
          cancelAutoFill: any CancelAutoFillUseCase,
          resetFactory: any ResetFactoryUseCase) {
         logger = .init(manager: logManager)
@@ -72,7 +72,7 @@ final class CompleteAutoFill: @unchecked Sendable, CompleteAutoFillUseCase {
         self.updateLastUseTimeAndReindex = updateLastUseTimeAndReindex
         self.resetFactory = resetFactory
         self.userManager = userManager
-        self.getOrganizationSettings = getOrganizationSettings
+        self.arePasskeysAllowed = arePasskeysAllowed
         self.cancelAutoFill = cancelAutoFill
     }
 
@@ -94,7 +94,7 @@ final class CompleteAutoFill: @unchecked Sendable, CompleteAutoFillUseCase {
             // Backstop for a stale credential index: the OS can still surface a passkey
             // that `IndexAllLoginItems` would no longer index.
             if credential is ASPasskeyAssertionCredential,
-               try await getOrganizationSettings(userId: itemContent.userId)?.passkeysAllowed == false {
+               await !arePasskeysAllowed(userId: itemContent.userId) {
                 logger.info("Passkeys are disabled by the organization of user \(itemContent.userId)")
                 cancelAutoFill(reason: .failed, context: context)
                 return

@@ -24,9 +24,22 @@ import UseCases
 final class GetOrganizationSettingsUseCaseMock: GetOrganizationSettingsUseCase, @unchecked Sendable {
     /// Settings per user id. Users absent from the dictionary have no organization.
     var settingsByUserId = [String: Organization.Settings]()
+    var stubbedError: (any Error)?
 
     func execute(userId: String?) async throws -> Organization.Settings? {
+        if let stubbedError {
+            throw stubbedError
+        }
         guard let userId else { return nil }
         return settingsByUserId[userId]
+    }
+}
+
+final class ArePasskeysAllowedUseCaseMock: ArePasskeysAllowedUseCase, @unchecked Sendable {
+    /// Users absent from the dictionary are allowed, mirroring the permissive default.
+    var allowedByUserId = [String: Bool]()
+
+    func execute(userId: String) async -> Bool {
+        allowedByUserId[userId] ?? true
     }
 }

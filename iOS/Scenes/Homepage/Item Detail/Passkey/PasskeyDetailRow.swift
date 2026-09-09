@@ -48,7 +48,9 @@ struct PasskeyDetailRow: View {
                     .sectionContentText()
                     .foregroundStyle(enabled ? PassColor.textNorm : PassColor.textDisabled)
                     .onTapGesture {
-                        if enabled, let onTapUsername {
+                        // Inserting the username as text neither creates nor uses a passkey,
+                        // so it stays available when the policy disables passkeys.
+                        if let onTapUsername {
                             onTapUsername(passkey.userName)
                         }
                     }

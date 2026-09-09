@@ -40,7 +40,7 @@ struct FetchCredentials: FetchCredentialsUseCase {
     private let shareRepository: any ShareRepositoryProtocol
     private let matchUrls: any MatchUrlsUseCase
     private let mapServiceIdentifierToURL: any MapASCredentialServiceIdentifierToURLUseCase
-    private let getOrganizationSettings: any GetOrganizationSettingsUseCase
+    private let arePasskeysAllowed: any ArePasskeysAllowedUseCase
     private let logger: Logger
 
     init(symmetricKeyProvider: any SymmetricKeyProvider,
@@ -49,7 +49,7 @@ struct FetchCredentials: FetchCredentialsUseCase {
          shareRepository: any ShareRepositoryProtocol,
          matchUrls: any MatchUrlsUseCase,
          mapServiceIdentifierToURL: any MapASCredentialServiceIdentifierToURLUseCase,
-         getOrganizationSettings: any GetOrganizationSettingsUseCase,
+         arePasskeysAllowed: any ArePasskeysAllowedUseCase,
          logManager: any LogManagerProtocol) {
         self.symmetricKeyProvider = symmetricKeyProvider
         self.accessRepository = accessRepository
@@ -57,7 +57,7 @@ struct FetchCredentials: FetchCredentialsUseCase {
         self.shareRepository = shareRepository
         self.matchUrls = matchUrls
         self.mapServiceIdentifierToURL = mapServiceIdentifierToURL
-        self.getOrganizationSettings = getOrganizationSettings
+        self.arePasskeysAllowed = arePasskeysAllowed
         logger = .init(manager: logManager)
     }
 
@@ -164,7 +164,7 @@ private extension FetchCredentials {
                        vaults: [Share],
                        encryptedItems: [SymmetricallyEncryptedItem],
                        plan: Plan) async throws -> CredentialsFetchResult {
-        guard try await getOrganizationSettings(userId: userId)?.passkeysAllowed ?? true else {
+        guard await arePasskeysAllowed(userId: userId) else {
             logger.info("Passkeys are disabled by the organization of user \(userId)")
             return CredentialsFetchResult(userId: userId,
                                           vaults: vaults,

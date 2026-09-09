@@ -52,13 +52,13 @@ final class CredentialProviderCoordinator: DeinitPrintable {
     // Use cases
     private let completeConfiguration = dependency(\AutoFillUseCaseContainer.completeConfiguration)
     private let cancelAutoFill = dependency(\AutoFillUseCaseContainer.cancelAutoFill)
-    private let getOrganizationSettings = dependency(\UseCasesContainer.getOrganizationSettings)
     private let sendErrorToSentry = dependency(\UseCasesContainer.sendErrorToSentry)
 
     // Lazily injected because some use cases are dependent on repositories
     // which are not registered when the user is not logged in
     @LazyInjected(\UseCasesContainer.addTelemetryEvent) private var addTelemetryEvent
     @LazyInjected(\UseCasesContainer.indexAllLoginItems) private var indexAllLoginItems
+    @LazyInjected(\UseCasesContainer.arePasskeysAllowed) private var arePasskeysAllowed
     @LazyInjected(\AutoFillUseCaseContainer.checkAndAutoFill) private var checkAndAutoFill
     @LazyInjected(\AutoFillUseCaseContainer.completeAutoFill) private var completeAutoFill
     @LazyInjected(\AutoFillUseCaseContainer.completeTextAutoFill) private var completeTextAutoFill
@@ -173,7 +173,7 @@ private extension CredentialProviderCoordinator {
 
         case let .passkeyRegistration(request):
             logger.info("Starting passkey registration mode")
-            try await handlePasskeyRegistration(users: users, request: request)
+            await handlePasskeyRegistration(users: users, request: request)
 
         case let .showOneTimeCodes(identifiers):
             logger.info("Starting show one-time codes mode with \(identifiers.count) service identifiers")
@@ -288,15 +288,12 @@ private extension CredentialProviderCoordinator {
     }
 
     func handlePasskeyRegistration(users: [UserUiModel],
-                                   request: PasskeyCredentialRequest) async throws {
+                                   request: PasskeyCredentialRequest) async {
         guard let context else { return }
 
         var allowedUsers = [UserUiModel]()
-        for user in users {
-            let settings = try await getOrganizationSettings(userId: user.id)
-            if settings?.passkeysAllowed ?? true {
-                allowedUsers.append(user)
-            }
+        for user in users where await arePasskeysAllowed(userId: user.id) {
+            allowedUsers.append(user)
         }
 
         if !users.isEmpty, allowedUsers.isEmpty {

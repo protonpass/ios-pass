@@ -739,7 +739,7 @@ public extension UseCasesContainer {
                                   shareRepository: self.shareRepository,
                                   credentialManager: self.credentialManager,
                                   mapLoginItem: self.mapLoginItem(),
-                                  getOrganizationSettings: self.getOrganizationSettings(),
+                                  arePasskeysAllowed: self.arePasskeysAllowed(),
                                   symmetricKeyProvider: self.symmetricKeyProvider,
                                   logManager: self.logManager) }
     }
@@ -914,6 +914,11 @@ public extension UseCasesContainer {
 
     var dedupShare: Factory<any DedupShareUseCase> {
         self { DedupShare() }
+    }
+
+    var arePasskeysAllowed: Factory<any ArePasskeysAllowedUseCase> {
+        self { ArePasskeysAllowed(getOrganizationSettings: self.getOrganizationSettings(),
+                                  logManager: self.logManager) }
     }
 
     var getOrganizationSettings: Factory<any GetOrganizationSettingsUseCase> {
