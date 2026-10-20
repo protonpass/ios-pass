@@ -77,6 +77,7 @@ final class CredentialProviderCoordinator: DeinitPrintable {
     @LazyInjected(\ServiceContainer.userManager) private var userManager
     @LazyInjected(\RepositoryContainer.itemRepository) private var itemRepository
     @LazyInjected(\RepositoryContainer.passwordHistoryRepository) private var passwordHistoryRepository
+    @LazyInjected(\RepositoryContainer.organizationRepository) private var organizationRepository
     @LazyInjected(\ToolingContainer.authManager) private var authManager
     @LazyInjected(\UseCasesContainer.logOutAllAccounts) var logOutAllAccounts
     @LazyInjected(\UseCasesContainer.refreshFeatureFlags) var refreshFeatureFlags
@@ -136,6 +137,14 @@ final class CredentialProviderCoordinator: DeinitPrintable {
                         logOut(userId: userId,
                                error: PassError.unexpectedLogout,
                                sessionId: sessionInfos.sessionId)
+                    }
+                    .store(in: &cancellables)
+                // The credential store is shared with the main app, which won't see a change consumed here
+                organizationRepository.passkeyPolicyChanges
+                    .receive(on: DispatchQueue.main)
+                    .sink { [weak self] _ in
+                        guard let self else { return }
+                        reindexAfterPasskeyPolicyChange()
                     }
                     .store(in: &cancellables)
                 try await start(mode: mode)
@@ -291,18 +300,12 @@ private extension CredentialProviderCoordinator {
                                    request: PasskeyCredentialRequest) async {
         guard let context else { return }
 
-        let arePasskeysAllowed = arePasskeysAllowed
-        let allowedUserIds = await withTaskGroup(of: String?.self) { group in
-            for userId in users.map(\.id) {
-                group.addTask { await arePasskeysAllowed(userId: userId) ? userId : nil }
-            }
-            var ids = Set<String>()
-            for await case let userId? in group {
-                ids.insert(userId)
-            }
-            return ids
+        var allowedUsers = await usersAllowingPasskeys(users)
+        if !users.isEmpty, allowedUsers.isEmpty {
+            // The stored policies may predate a re-enable that nothing has synced yet
+            await refreshOrganizations(of: users)
+            allowedUsers = await usersAllowingPasskeys(users)
         }
-        let allowedUsers = users.filter { allowedUserIds.contains($0.id) }
 
         if !users.isEmpty, allowedUsers.isEmpty {
             // iOS offers no way to opt out of the system "save passkey to..." sheet,
@@ -321,6 +324,49 @@ private extension CredentialProviderCoordinator {
         viewModel.delegate = self
         let view = PasskeyCredentialsView(viewModel: viewModel)
         showView(view)
+    }
+
+    func usersAllowingPasskeys(_ users: [UserUiModel]) async -> [UserUiModel] {
+        let arePasskeysAllowed = arePasskeysAllowed
+        let allowedUserIds = await withTaskGroup(of: String?.self) { group in
+            for userId in users.map(\.id) {
+                group.addTask { await arePasskeysAllowed(userId: userId) ? userId : nil }
+            }
+            var ids = Set<String>()
+            for await case let userId? in group {
+                ids.insert(userId)
+            }
+            return ids
+        }
+        return users.filter { allowedUserIds.contains($0.id) }
+    }
+
+    func refreshOrganizations(of users: [UserUiModel]) async {
+        let organizationRepository = organizationRepository
+        let logger = logger
+        await withTaskGroup(of: Void.self) { group in
+            for userId in users.map(\.id) {
+                group.addTask {
+                    do {
+                        _ = try await organizationRepository.refreshOrganization(userId: userId)
+                    } catch {
+                        logger.error(error)
+                    }
+                }
+            }
+        }
+    }
+
+    func reindexAfterPasskeyPolicyChange() {
+        guard getSharedPreferences().quickTypeBar else { return }
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                try await indexAllLoginItems()
+            } catch {
+                logger.error(message: "Failed to reindex after a passkey policy change", error: error)
+            }
+        }
     }
 
     func handleArbitraryTextInsertion(users: [UserUiModel]) {

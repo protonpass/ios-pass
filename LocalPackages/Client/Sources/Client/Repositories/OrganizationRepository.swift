@@ -19,12 +19,17 @@
 // along with Proton Pass. If not, see https://www.gnu.org/licenses/.
 //
 
+@preconcurrency import Combine
 import Core
 import Entities
 import Foundation
 
 // sourcery: AutoMockable
 public protocol OrganizationRepositoryProtocol: Sendable {
+    /// Emits the id of a user whose effective passkey policy (`Organization.Settings.passkeysAllowed`,
+    /// a missing organization counting as allowed) changed while refreshing their organization
+    var passkeyPolicyChanges: PassthroughSubject<String, Never> { get }
+
     /// Get from local, refresh if not exist
     /// Could be nil if the user is not in business plan
     func getOrganization(userId: String) async throws -> Organization?
@@ -43,6 +48,8 @@ public actor OrganizationRepository: OrganizationRepositoryProtocol {
     private let logger: Logger
 
     private var organizationKeyCache: OrganizationKey?
+
+    public nonisolated let passkeyPolicyChanges: PassthroughSubject<String, Never> = .init()
 
     public init(localDatasource: any LocalOrganizationDatasourceProtocol,
                 remoteDatasource: any RemoteOrganizationDatasourceProtocol,
@@ -67,15 +74,22 @@ public extension OrganizationRepository {
 
     func refreshOrganization(userId: String) async throws -> Organization? {
         logger.trace("Refreshing organization for userId \(userId)")
-        if let organization = try await remoteDatasource.getOrganization(userId: userId) {
+        let wasPasskeysAllowed = try await localDatasource.getOrganization(userId: userId)?
+            .settings?.passkeysAllowed ?? true
+        let organization = try await remoteDatasource.getOrganization(userId: userId)
+        if let organization {
             logger.trace("Refreshed organization for userId \(userId). Upserting to local database.")
             try await localDatasource.upsertOrganization(organization, userId: userId)
             logger.trace("Refreshed organization for userId \(userId). Upserted to local database.")
-            return organization
+        } else {
+            logger.info("Refreshed and found no organization for suserId \(userId)")
+            try await localDatasource.removeOrganization(userId: userId)
         }
-        logger.info("Refreshed and found no organization for suserId \(userId)")
-        try await localDatasource.removeOrganization(userId: userId)
-        return nil
+        if (organization?.settings?.passkeysAllowed ?? true) != wasPasskeysAllowed {
+            logger.info("Passkey policy changed for userId \(userId)")
+            passkeyPolicyChanges.send(userId)
+        }
+        return organization
     }
 
     func getOrganizationKeys(userId: String) async throws -> OrganizationKey {

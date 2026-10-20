@@ -32,41 +32,52 @@ import UseCasesMocks
 
 @Suite(.tags(.useCase))
 struct IndexAllLoginItemsConcurrencyTests {
-    @Test(.timeLimit(.minutes(1)))
-    func `a run that read the old policy cannot re-index passkeys after the new policy applied`() async throws {
+    @Test func `a run that read the old policy cannot re-index passkeys after the new policy applied`() async throws {
         let store = CredentialStoreFake()
-        let gate = PolicyGate()
-        let staleRun = try makeSut(store: store, policy: GatedPolicy(gate: gate))
-        let freshRun = try makeSut(store: store, policy: FixedPolicy(allowed: false))
 
-        let stale = Task { try await staleRun() }
-        await gate.untilArrived()
-        let fresh = Task { try await freshRun() }
-        // Unserialized runs let `fresh` finish within this window and `stale` then re-adds the passkeys
-        try await Task.sleep(for: .milliseconds(200))
-        await gate.open()
-        try await stale.value
-        try await fresh.value
+        let overlapped = try await runOverlapping(store: store, firstAllowed: true, secondAllowed: false)
 
+        #expect(!overlapped)
         #expect(!store.identities.contains { $0.isPasskey })
         #expect(store.identities.contains { $0.isPassword })
     }
 
     @Test func `overlapping runs do not duplicate identities`() async throws {
         let store = CredentialStoreFake()
-        let gate = PolicyGate()
-        let first = try makeSut(store: store, policy: GatedPolicy(gate: gate))
-        let second = try makeSut(store: store, policy: FixedPolicy(allowed: true))
+
+        let overlapped = try await runOverlapping(store: store, firstAllowed: true, secondAllowed: true)
+
+        #expect(!overlapped)
+        #expect(store.identities.count { $0.isPasskey } == 1)
+    }
+
+    /// Holds the first run between emptying the store and reading the policy, then starts the second.
+    /// Unserialized runs always let the second one reach its own policy read meanwhile, which is waited
+    /// for explicitly. Serialized runs never do, so that wait is capped and the second run passes its
+    /// pre-opened gate once the first one is done.
+    /// - Returns: whether the second run started while the first was held
+    private func runOverlapping(store: CredentialStoreFake,
+                                firstAllowed: Bool,
+                                secondAllowed: Bool) async throws -> Bool {
+        let firstGate = PolicyGate()
+        let secondGate = PolicyGate()
+        let first = try makeSut(store: store, policy: GatedPolicy(gate: firstGate, allowed: firstAllowed))
+        let second = try makeSut(store: store, policy: GatedPolicy(gate: secondGate, allowed: secondAllowed))
 
         let firstRun = Task { try await first() }
-        await gate.untilArrived()
+        await firstGate.untilArrived()
         let secondRun = Task { try await second() }
-        try await Task.sleep(for: .milliseconds(200))
-        await gate.open()
-        try await firstRun.value
-        try await secondRun.value
 
-        #expect(store.identities.count { $0.isPasskey } == 1)
+        let overlapped = await secondGate.hasArrived(within: .seconds(1))
+        if overlapped {
+            await secondGate.open()
+            try await secondRun.value
+        }
+        await firstGate.open()
+        try await firstRun.value
+        await secondGate.open()
+        try await secondRun.value
+        return overlapped
     }
 }
 
@@ -130,44 +141,48 @@ private final class CredentialStoreFake: CredentialManagerProtocol, @unchecked S
     }
 }
 
-/// Answers "allowed" (the policy before an organization refresh), once the test opens the gate
+/// Answers `allowed` once the test opens the gate
 private struct GatedPolicy: ArePasskeysAllowedUseCase {
     let gate: PolicyGate
-
-    func callAsFunction(userId: String) async -> Bool {
-        await gate.pass()
-        return true
-    }
-}
-
-private struct FixedPolicy: ArePasskeysAllowedUseCase {
     let allowed: Bool
 
     func callAsFunction(userId: String) async -> Bool {
-        allowed
+        await gate.pass()
+        return allowed
     }
 }
 
 private actor PolicyGate {
-    private var hasArrived = false
+    private var arrived = false
+    private var isOpen = false
     private var arrival: CheckedContinuation<Void, Never>?
     private var waiter: CheckedContinuation<Void, Never>?
 
     func pass() async {
-        hasArrived = true
+        arrived = true
         arrival?.resume()
         arrival = nil
+        guard !isOpen else { return }
         await withCheckedContinuation { waiter = $0 }
     }
 
     func untilArrived() async {
-        if hasArrived {
+        if arrived {
             return
         }
         await withCheckedContinuation { arrival = $0 }
     }
 
+    func hasArrived(within timeout: Duration) async -> Bool {
+        let deadline = ContinuousClock.now + timeout
+        while !arrived, ContinuousClock.now < deadline {
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        return arrived
+    }
+
     func open() {
+        isOpen = true
         waiter?.resume()
         waiter = nil
     }

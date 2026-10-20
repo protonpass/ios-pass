@@ -64,6 +64,7 @@ final class CreateAndAssociatePasskey: CreateAndAssociatePasskeyUseCase {
         }
 
         let passkeyResponse = try await createPasskey(request,
+                                                      userId: oldItemContent.userId,
                                                       bundle: .main,
                                                       device: .current)
 

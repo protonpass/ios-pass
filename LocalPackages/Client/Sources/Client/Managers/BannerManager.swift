@@ -102,7 +102,7 @@ public final class BannerManager: BannerDisplayProtocol {
     }
 
     public func displayTopErrorMessage(_ error: any Error) {
-        displayTopErrorMessage(customizedMessage(for: error) ?? error.localizedDebugDescription)
+        displayTopErrorMessage(Self.customizedMessage(for: error) ?? error.localizedDebugDescription)
     }
 }
 
@@ -127,8 +127,10 @@ private extension BannerManager {
         }
         banner.show(at: position, on: host)
     }
+}
 
-    func customizedMessage(for error: any Error) -> String? {
+extension BannerManager {
+    static func customizedMessage(for error: any Error) -> String? {
         if let passError = error as? PassError {
             switch passError {
             case let .vault(reason):
@@ -137,6 +139,10 @@ private extension BannerManager {
                     return #localized("You don't have any vaults with editor or admin access. Try creating one in the main app, or ask your organization's administrator for support.",
                                       bundle: .module)
                 }
+
+            case .credentialProvider(.passkeysDisabled):
+                return #localized("Your organization doesn't allow saving passkeys in Proton Pass.",
+                                  bundle: .module)
 
             default:
                 return nil

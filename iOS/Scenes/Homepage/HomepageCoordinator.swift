@@ -57,7 +57,7 @@ final class HomepageCoordinator: Coordinator, DeinitPrintable, FullSyncPresentin
     private let telemetryEventRepository = dependency(\RepositoryContainer.telemetryEventRepository)
     let urlOpener = UrlOpener()
     let accessRepository = dependency(\RepositoryContainer.accessRepository)
-    private let refreshOrganization = dependency(\UseCasesContainer.refreshOrganization)
+    private let organizationRepository = dependency(\RepositoryContainer.organizationRepository)
     private let indexAllLoginItems = dependency(\UseCasesContainer.indexAllLoginItems)
     let appContentManager = dependency(\ServiceContainer.appContentManager)
     private let fullSyncManager = dependency(\ServiceContainer.fullSyncManager)
@@ -173,6 +173,15 @@ private extension HomepageCoordinator {
             .sink { [weak self] _ in
                 guard let self else { return }
                 homepageTabDelegate?.refreshTabIcons()
+            }
+            .store(in: &cancellables)
+
+        // Covers every organization refresh, including the ones done by the event loop
+        organizationRepository.passkeyPolicyChanges
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                guard let self else { return }
+                reindexAfterPasskeyPolicyChange()
             }
             .store(in: &cancellables)
 
@@ -452,31 +461,14 @@ private extension HomepageCoordinator {
 
                 // The credential database is shared by every account, so a passkey policy change
                 // on any of them matters, including an account that just left its organization.
-                // `accesses` is filled by a concurrent `loadAccesses()` and is still empty on a cold
-                // launch, in which case only the active user is refreshed and the others are picked
-                // up on the next foreground.
-                var userIds = accessRepository.accesses.value.map(\.userId)
-                if !userIds.contains(activeUserId) {
-                    userIds.insert(activeUserId, at: 0)
-                }
-
-                // One account failing must not stop the others, nor skip the re-index
-                let passkeyPolicyChanged = await withTaskGroup(of: Bool.self) { group in
-                    for userId in userIds {
+                // One account failing must not stop the others.
+                await withTaskGroup(of: Void.self) { group in
+                    for userId in userManager.allUserAccounts.value.map(\.user.ID) {
                         group.addTask { [weak self] in
-                            guard let self else { return false }
-                            return await refreshPasskeyPolicy(userId: userId,
-                                                              isActiveUser: userId == activeUserId)
+                            guard let self else { return }
+                            await refreshOrganization(userId: userId, isActiveUser: userId == activeUserId)
                         }
                     }
-                    for await changed in group where changed {
-                        return true
-                    }
-                    return false
-                }
-
-                if passkeyPolicyChanged {
-                    try await indexAllLoginItems()
                 }
             } catch {
                 logger.error(message: "Failed to refresh organization", error: error)
@@ -484,17 +476,25 @@ private extension HomepageCoordinator {
         }
     }
 
-    /// Returns whether the passkey policy differs from the one already stored
-    func refreshPasskeyPolicy(userId: String, isActiveUser: Bool) async -> Bool {
+    func refreshOrganization(userId: String, isActiveUser: Bool) async {
         do {
-            let refreshed = try await refreshOrganization(userId: userId)
-            if isActiveUser, let organization = refreshed.organization {
-                try await overrideSecuritySettings(with: organization)
-            }
-            return refreshed.passkeyPolicyChanged
+            guard let organization = try await organizationRepository.refreshOrganization(userId: userId),
+                  isActiveUser else { return }
+            try await overrideSecuritySettings(with: organization)
         } catch {
             logger.error(message: "Failed to refresh organization of user \(userId)", error: error)
-            return false
+        }
+    }
+
+    func reindexAfterPasskeyPolicyChange() {
+        guard getSharedPreferences().quickTypeBar else { return }
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                try await indexAllLoginItems()
+            } catch {
+                logger.error(message: "Failed to reindex after a passkey policy change", error: error)
+            }
         }
     }
 

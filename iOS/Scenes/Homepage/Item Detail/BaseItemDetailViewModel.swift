@@ -105,6 +105,8 @@ class BaseItemDetailViewModel: ObservableObject {
     private let unpinItems = dependency(\UseCasesContainer.unpinItems)
     private let toggleItemMonitoring = dependency(\UseCasesContainer.toggleItemMonitoring)
     private let addItemReadEvent = dependency(\UseCasesContainer.addItemReadEvent)
+    private let organizationRepository = dependency(\RepositoryContainer.organizationRepository)
+    private let arePasskeysAllowed = dependency(\UseCasesContainer.arePasskeysAllowed)
     @LazyInjected(\RepositoryContainer.itemRepository) private(set) var itemRepository
     @LazyInjected(\RouterContainer.mainUIKitSwiftUIRouter) private(set) var router
     @LazyInjected(\UIComponentsContainer.itemContextMenuHandler) var itemContextMenuHandler
@@ -212,6 +214,20 @@ class BaseItemDetailViewModel: ObservableObject {
         checkIfFreeUser()
         setup()
         addItemReadEvent(itemContent)
+
+        let userId = itemContent.userId
+        organizationRepository.passkeyPolicyChanges
+            .filter { $0 == userId }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                guard let self else { return }
+                Task { [weak self] in
+                    guard let self else { return }
+                    passkeysAllowed = await arePasskeysAllowed(userId: userId)
+                }
+            }
+            .store(in: &cancellables)
+
         assert(superBindValuesCalled, "bindValues must be overridden with call to super")
     }
 

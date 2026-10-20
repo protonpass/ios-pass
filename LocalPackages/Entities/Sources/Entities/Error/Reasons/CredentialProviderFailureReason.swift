@@ -27,6 +27,7 @@ public extension PassError {
         case invalidURL(URL?)
         case missingRecordIdentifier
         case notLogInItem
+        case passkeysDisabled
         case userCancelled
         case generic
 
@@ -43,6 +44,9 @@ public extension PassError {
 
             case .notLogInItem:
                 "Not log in item"
+
+            case .passkeysDisabled:
+                "Passkeys are disabled by the organization"
 
             case .userCancelled:
                 "User cancelled"

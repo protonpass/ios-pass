@@ -921,11 +921,6 @@ public extension UseCasesContainer {
                                   logManager: self.logManager) }
     }
 
-    var refreshOrganization: Factory<any RefreshOrganizationUseCase> {
-        self { RefreshOrganization(localDatasource: RepositoryContainer.shared.localOrganizationDatasource(),
-                                   organizationRepository: self.organizationRepository) }
-    }
-
     var getOrganizationSettings: Factory<any GetOrganizationSettingsUseCase> {
         self { GetOrganizationSettings(accessRepository: self.accessRepository,
                                        organizationRepository: self.organizationRepository) }
@@ -1088,7 +1083,8 @@ public extension UseCasesContainer {
     }
 
     var createPasskey: Factory<any CreatePasskeyUseCase> {
-        self { CreatePasskey(managerProvider: self.passkeyManagerProvider()) }
+        self { CreatePasskey(managerProvider: self.passkeyManagerProvider(),
+                             arePasskeysAllowed: self.arePasskeysAllowed()) }
     }
 
     var resolvePasskeyChallenge: Factory<any ResolvePasskeyChallengeUseCase> {

@@ -18,6 +18,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Proton Pass. If not, see https://www.gnu.org/licenses/.
 
+import Combine
 import DIComposition
 import Entities
 import FactoryKit
@@ -33,11 +34,13 @@ class BaseItemDetailViewModel: ObservableObject {
     let item: SelectedItem
     let selectedTextStream: SelectedTextStream
     let customFields: [CustomField]
+    private var cancellables = Set<AnyCancellable>()
 
     @LazyInjected(\RouterContainer.mainUIKitSwiftUIRouter) private var router
     @LazyInjected(\ToolingContainer.logger) private var logger
     @LazyInjected(\ServiceContainer.upgradeChecker) var upgradeChecker
     @LazyInjected(\UseCasesContainer.arePasskeysAllowed) private var arePasskeysAllowed
+    @LazyInjected(\RepositoryContainer.organizationRepository) private var organizationRepository
 
     var type: ItemContentType {
         item.content.type
@@ -49,7 +52,18 @@ class BaseItemDetailViewModel: ObservableObject {
         customFields = item.content.customFields
         bindValues()
         checkIfFreeUser()
-        checkPasskeyPolicy()
+
+        guard item.content.type == .login else { return }
+        let userId = item.userId
+        organizationRepository.passkeyPolicyChanges
+            .filter { $0 == userId }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                guard let self else { return }
+                loadPasskeyPolicy()
+            }
+            .store(in: &cancellables)
+        loadPasskeyPolicy()
     }
 
     /// To be overidden by subclasses
@@ -68,8 +82,7 @@ private extension BaseItemDetailViewModel {
         }
     }
 
-    func checkPasskeyPolicy() {
-        guard item.content.type == .login else { return }
+    func loadPasskeyPolicy() {
         Task { [weak self] in
             guard let self else { return }
             passkeysAllowed = await arePasskeysAllowed(userId: item.userId)
