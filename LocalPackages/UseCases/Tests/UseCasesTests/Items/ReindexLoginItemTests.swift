@@ -92,18 +92,12 @@ struct ReindexLoginItemTests {
 
 private extension ItemContent {
     static var withPasskey: ItemContent {
-        var passkey = Passkey()
-        passkey.keyID = "key-id"
-        passkey.rpID = "example.com"
-        passkey.userName = "john.doe"
-        passkey.credentialID = Data("credential".utf8)
-        passkey.userHandle = Data("handle".utf8)
-        return ItemContent(shareId: "share", itemUuid: "uuid", userId: "user",
-                           item: .random(itemId: "item"),
-                           name: "Login", note: "",
-                           contentData: .login(.mock(urls: ["https://example.com"], passkeys: [passkey])),
-                           customFields: [],
-                           simpleLoginNote: nil)
+        ItemContent(shareId: "share", itemUuid: "uuid", userId: "user",
+                    item: .random(itemId: "item"),
+                    name: "Login", note: "",
+                    contentData: .login(.mock(urls: ["https://example.com"], passkeys: [.sample])),
+                    customFields: [],
+                    simpleLoginNote: nil)
     }
 }
 

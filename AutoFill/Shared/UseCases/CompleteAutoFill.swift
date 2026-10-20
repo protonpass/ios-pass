@@ -55,6 +55,7 @@ final class CompleteAutoFill: @unchecked Sendable, CompleteAutoFillUseCase {
     private let resetFactory: any ResetFactoryUseCase
     private let userManager: any UserManagerProtocol
     private let arePasskeysAllowed: any ArePasskeysAllowedUseCase
+    private let reindexLoginItem: any ReindexLoginItemUseCase
     private let cancelAutoFill: any CancelAutoFillUseCase
 
     init(logManager: any LogManagerProtocol,
@@ -63,6 +64,7 @@ final class CompleteAutoFill: @unchecked Sendable, CompleteAutoFillUseCase {
          copyTotpTokenAndNotify: any CopyTotpTokenAndNotifyUseCase,
          updateLastUseTimeAndReindex: any UpdateLastUseTimeAndReindexUseCase,
          arePasskeysAllowed: any ArePasskeysAllowedUseCase,
+         reindexLoginItem: any ReindexLoginItemUseCase,
          cancelAutoFill: any CancelAutoFillUseCase,
          resetFactory: any ResetFactoryUseCase) {
         logger = .init(manager: logManager)
@@ -73,6 +75,7 @@ final class CompleteAutoFill: @unchecked Sendable, CompleteAutoFillUseCase {
         self.resetFactory = resetFactory
         self.userManager = userManager
         self.arePasskeysAllowed = arePasskeysAllowed
+        self.reindexLoginItem = reindexLoginItem
         self.cancelAutoFill = cancelAutoFill
     }
 
@@ -96,6 +99,12 @@ final class CompleteAutoFill: @unchecked Sendable, CompleteAutoFillUseCase {
             if credential is ASPasskeyAssertionCredential,
                await !arePasskeysAllowed(userId: itemContent.userId) {
                 logger.info("Passkeys are disabled by the organization of user \(itemContent.userId)")
+                // Unindexes the item's passkeys so the OS stops suggesting them
+                do {
+                    try await reindexLoginItem(item: itemContent, identifiers: [], lastUseTime: .now)
+                } catch {
+                    logger.error(error)
+                }
                 cancelAutoFill(reason: .failed, context: context)
                 return
             }

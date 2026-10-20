@@ -34,8 +34,7 @@ struct LocalOrganizationDatasourceTests {
 }
 
 extension LocalOrganizationDatasourceTests {
-    @Test
-    func `Upsert organizations`() async throws {
+    @Test func `Upsert organizations`() async throws {
         // Given
         // Insert organization for the first time
         let userId = String.random()
@@ -76,8 +75,7 @@ extension LocalOrganizationDatasourceTests {
         #expect(result2 == org2)
     }
 
-    @Test
-    func `Round trip optional settings`() async throws {
+    @Test func `Round trip optional settings`() async throws {
         // Given
         let userId = String.random()
         let org = Organization.mock(settings: .mock(passwordPolicy: nil,
@@ -95,8 +93,7 @@ extension LocalOrganizationDatasourceTests {
         #expect(result.settings?.passkeysAllowed == true)
     }
 
-    @Test
-    func `Remove organization`() async throws {
+    @Test func `Remove organization`() async throws {
         // Given
         let userId = String.random()
         let org1 = Organization.mock(settings: .mock(itemShareMode: .disabled,

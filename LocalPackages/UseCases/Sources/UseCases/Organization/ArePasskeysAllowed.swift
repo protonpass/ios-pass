@@ -25,16 +25,10 @@ public protocol ArePasskeysAllowedUseCase: Sendable {
     /// Deliberately non throwing: reading the policy can hit the database and the network, and a
     /// failed read must never take down the caller. Several call sites run after destructive work
     /// (an emptied credential index, removed identities) or hold an open extension request.
-    func execute(userId: String) async -> Bool
+    func callAsFunction(userId: String) async -> Bool
 }
 
-public extension ArePasskeysAllowedUseCase {
-    func callAsFunction(userId: String) async -> Bool {
-        await execute(userId: userId)
-    }
-}
-
-public final class ArePasskeysAllowed: ArePasskeysAllowedUseCase {
+public struct ArePasskeysAllowed: ArePasskeysAllowedUseCase {
     private let getOrganizationSettings: any GetOrganizationSettingsUseCase
     private let logger: Logger
 
@@ -44,7 +38,7 @@ public final class ArePasskeysAllowed: ArePasskeysAllowedUseCase {
         logger = .init(manager: logManager)
     }
 
-    public func execute(userId: String) async -> Bool {
+    public func callAsFunction(userId: String) async -> Bool {
         do {
             return try await getOrganizationSettings(userId: userId)?.passkeysAllowed ?? true
         } catch {

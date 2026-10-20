@@ -45,7 +45,6 @@ struct PasskeyDetailRow: View {
                     .sectionTitleText()
 
                 Text(passkey.userName)
-                    .sectionContentText()
                     .foregroundStyle(enabled ? PassColor.textNorm : PassColor.textDisabled)
                     .onTapGesture {
                         // Inserting the username as text neither creates nor uses a passkey,

@@ -76,17 +76,14 @@ public final class MapLoginItem: Sendable, MapLoginItemUseCase {
         }
 
         // Decompose into passkeys identities
-        var passkeys = [CredentialIdentity]()
-        if includePasskeys {
-            passkeys = data.passkeys.map {
-                CredentialIdentity.passkey(.init(shareId: itemContent.shareId,
-                                                 itemId: itemContent.itemId,
-                                                 relyingPartyIdentifier: $0.rpID,
-                                                 userName: $0.userName,
-                                                 userHandle: $0.userHandle,
-                                                 credentialId: $0.credentialID))
-            }
-        }
+        let passkeys = includePasskeys ? data.passkeys.map {
+            CredentialIdentity.passkey(.init(shareId: itemContent.shareId,
+                                             itemId: itemContent.itemId,
+                                             relyingPartyIdentifier: $0.rpID,
+                                             userName: $0.userName,
+                                             userHandle: $0.userHandle,
+                                             credentialId: $0.credentialID))
+        } : []
 
         return passwords + oneTimeCodes + passkeys
     }

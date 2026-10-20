@@ -129,18 +129,6 @@ struct MapLoginItemTests {
     }
 }
 
-private extension Passkey {
-    static var sample: Passkey {
-        var passkey = Passkey()
-        passkey.keyID = "key-id"
-        passkey.rpID = "example.com"
-        passkey.userName = "john.doe"
-        passkey.credentialID = Data("credential".utf8)
-        passkey.userHandle = Data("handle".utf8)
-        return passkey
-    }
-}
-
 private extension CredentialIdentity {
     var password: PasswordCredentialIdentity? {
         if case let .password(identity) = self {

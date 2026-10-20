@@ -39,7 +39,7 @@ final class ArePasskeysAllowedUseCaseMock: ArePasskeysAllowedUseCase, @unchecked
     /// Users absent from the dictionary are allowed, mirroring the permissive default.
     var allowedByUserId = [String: Bool]()
 
-    func execute(userId: String) async -> Bool {
+    func callAsFunction(userId: String) async -> Bool {
         allowedByUserId[userId] ?? true
     }
 }

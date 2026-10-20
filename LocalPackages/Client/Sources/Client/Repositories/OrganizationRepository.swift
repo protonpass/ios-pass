@@ -30,7 +30,7 @@ public protocol OrganizationRepositoryProtocol: Sendable {
     func getOrganization(userId: String) async throws -> Organization?
 
     /// Refresh and save to local database
-    /// Could be nil if the user is not in business plan
+    /// Could be nil if the user is not in business plan, in which case the stored organization is removed
     @discardableResult
     func refreshOrganization(userId: String) async throws -> Organization?
 
@@ -74,6 +74,7 @@ public extension OrganizationRepository {
             return organization
         }
         logger.info("Refreshed and found no organization for suserId \(userId)")
+        try await localDatasource.removeOrganization(userId: userId)
         return nil
     }
 

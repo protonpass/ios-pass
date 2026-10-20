@@ -25,6 +25,7 @@ import EntitiesMocks
 import Foundation
 import Testing
 
+@Suite(.tags(.useCase))
 struct ArePasskeysAllowedTests {
     private let getOrganizationSettings: GetOrganizationSettingsUseCaseMock
     private let sut: any ArePasskeysAllowedUseCase
@@ -37,25 +38,21 @@ struct ArePasskeysAllowedTests {
 }
 
 extension ArePasskeysAllowedTests {
-    @Test
-    func `Allowed when the organization allows passkeys`() async {
+    @Test func `Allowed when the organization allows passkeys`() async {
         getOrganizationSettings.settingsByUserId["user1"] = .mock(canStorePasskey: .allowed)
         #expect(await sut(userId: "user1") == true)
     }
 
-    @Test
-    func `Not allowed when the organization disables passkeys`() async {
+    @Test func `Not allowed when the organization disables passkeys`() async {
         getOrganizationSettings.settingsByUserId["user1"] = .mock(canStorePasskey: .disabled)
         #expect(await sut(userId: "user1") == false)
     }
 
-    @Test
-    func `Allowed when the user has no organization`() async {
+    @Test func `Allowed when the user has no organization`() async {
         #expect(await sut(userId: "user1") == true)
     }
 
-    @Test
-    func `Allowed when the policy cannot be read`() async {
+    @Test func `Allowed when the policy cannot be read`() async {
         // Reading the policy touches the database and the network. Callers run after destructive
         // work or hold an open extension request, so a failure must never block passkeys.
         getOrganizationSettings.stubbedError = URLError(.notConnectedToInternet)

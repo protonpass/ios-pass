@@ -26,16 +26,10 @@ import Foundation
 /// Empty credential database and index all existing login items.
 public protocol IndexAllLoginItemsUseCase: Sendable {
     @concurrent
-    func execute() async throws
+    func callAsFunction() async throws
 }
 
-public extension IndexAllLoginItemsUseCase {
-    func callAsFunction() async throws {
-        try await execute()
-    }
-}
-
-public final class IndexAllLoginItems: @unchecked Sendable, IndexAllLoginItemsUseCase {
+public struct IndexAllLoginItems: Sendable, IndexAllLoginItemsUseCase {
     private let userManager: any UserManagerProtocol
     private let itemRepository: any ItemRepositoryProtocol
     private let shareRepository: any ShareRepositoryProtocol
@@ -64,7 +58,20 @@ public final class IndexAllLoginItems: @unchecked Sendable, IndexAllLoginItemsUs
     }
 
     @concurrent
-    public func execute() async throws {
+    public func callAsFunction() async throws {
+        try await Self.queue.run {
+            try await index()
+        }
+    }
+}
+
+private extension IndexAllLoginItems {
+    /// Every run empties the shared credential store before reading the passkey policy, so overlapping runs
+    /// interleave: one that read a policy before an organization refresh can insert after a run that applied
+    /// the new one. Static because each DI resolution builds a new instance.
+    static let queue = SerialRunQueue()
+
+    func index() async throws {
         let start = Date()
         logger.trace("Indexing all login items")
 
@@ -76,41 +83,32 @@ public final class IndexAllLoginItems: @unchecked Sendable, IndexAllLoginItemsUs
         try await credentialManager.removeAllCredentials()
         let userIds = userManager.allUserAccounts.value.map(\.user.ID)
 
-        // Filterting out the duplicated and keep the most permissive ones
-        let allUsersSharesIds: Set<String> = try await withThrowingTaskGroup(of: [String]
-            .self) { [weak self] group in
-                guard let self else {
-                    throw PassError.unexpectedError
-                }
-                for userId in userIds {
-                    group.addTask { [weak self] in
-                        guard let self else { return [] }
-                        let encryptedShares = try await shareRepository.getShares(userId: userId)
-                        return encryptedShares.compactMap { encryptedShare in
-                            guard encryptedShare.share.canAutoFill,
-                                  !encryptedShare.share.hidden else {
-                                return nil
-                            }
-                            return encryptedShare.share.id
+        // Step 1: collect the autofillable vaults of every user, keeping the most permissive duplicate
+        let allUsersSharesIds = try await withThrowingTaskGroup(of: [String].self) { group in
+            for userId in userIds {
+                group.addTask {
+                    let encryptedShares = try await shareRepository.getShares(userId: userId)
+                    return encryptedShares.compactMap { encryptedShare in
+                        guard encryptedShare.share.canAutoFill,
+                              !encryptedShare.share.hidden else {
+                            return nil
                         }
+                        return encryptedShare.share.id
                     }
                 }
-                var result = Set<String>()
-                for try await shareIds in group {
-                    result.formUnion(shareIds)
-                }
-                return result
             }
+            var result = Set<String>()
+            for try await shareIds in group {
+                result.formUnion(shareIds)
+            }
+            return result
+        }
 
         // Step 2: fetch all the items related to the applicable vaults
         // Items stay grouped by user because the passkey policy is per organization
-        let itemsByUser = try await withThrowingTaskGroup(of: UserItems.self) { [weak self] group in
-            guard let self else {
-                throw PassError.unexpectedError
-            }
+        let itemsByUser = try await withThrowingTaskGroup(of: UserItems.self) { group in
             for userId in userIds {
-                group.addTask { [weak self] in
-                    guard let self else { return .init(items: [], passkeysAllowed: true) }
+                group.addTask {
                     let items = try await filterItems(userId: userId,
                                                       applicableSharesIds: allUsersSharesIds)
                     return await .init(items: items,
@@ -135,16 +133,14 @@ public final class IndexAllLoginItems: @unchecked Sendable, IndexAllLoginItemsUs
         }
         try await credentialManager.insert(credentials: credentials)
 
-        let time = Date().timeIntervalSince1970 - start.timeIntervalSince1970
+        let time = Date().timeIntervalSince(start)
         let priority = Task.currentPriority.debugDescription
-        let itemCount = "\(itemsByUser.reduce(into: 0) { $0 += $1.items.count }) login items"
+        let itemCount = "\(itemsByUser.map(\.items.count).reduce(0, +)) login items"
         let userCount = "\(userIds.count) users"
         let timeCount = "\(time) seconds with priority \(priority)"
         logger.info("Indexed \(itemCount) from \(userCount) in \(timeCount)")
     }
-}
 
-private extension IndexAllLoginItems {
     struct UserItems: Sendable {
         let items: [SymmetricallyEncryptedItem]
         let passkeysAllowed: Bool
@@ -156,5 +152,19 @@ private extension IndexAllLoginItems {
         logger.trace("Found \(items.count) active login items")
 
         return items.filter { applicableSharesIds.contains($0.shareId) }
+    }
+}
+
+private actor SerialRunQueue {
+    private var lastRun: Task<Void, any Error>?
+
+    func run(_ operation: @escaping @Sendable () async throws -> Void) async throws {
+        let previousRun = lastRun
+        let currentRun = Task {
+            _ = await previousRun?.result
+            try await operation()
+        }
+        lastRun = currentRun
+        try await currentRun.value
     }
 }

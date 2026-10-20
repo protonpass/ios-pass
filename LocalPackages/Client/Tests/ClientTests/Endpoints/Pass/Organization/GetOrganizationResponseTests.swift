@@ -44,29 +44,25 @@ struct GetOrganizationResponseTests {
         """
     }
 
-    @Test
-    func `Decode CanStorePasskey allowed`() throws {
+    @Test func `Decode CanStorePasskey allowed`() throws {
         let sut = try GetOrganizationResponse.decode(from: json(canStorePasskey: #","CanStorePasskey": 0"#))
         #expect(sut.organization?.settings?.canStorePasskey == .allowed)
         #expect(sut.organization?.settings?.passkeysAllowed == true)
     }
 
-    @Test
-    func `Decode CanStorePasskey disabled`() throws {
+    @Test func `Decode CanStorePasskey disabled`() throws {
         let sut = try GetOrganizationResponse.decode(from: json(canStorePasskey: #","CanStorePasskey": 1"#))
         #expect(sut.organization?.settings?.canStorePasskey == .disabled)
         #expect(sut.organization?.settings?.passkeysAllowed == false)
     }
 
-    @Test
-    func `Decode missing CanStorePasskey as allowed`() throws {
+    @Test func `Decode missing CanStorePasskey as allowed`() throws {
         let sut = try GetOrganizationResponse.decode(from: json(canStorePasskey: ""))
         #expect(sut.organization?.settings?.canStorePasskey == nil)
         #expect(sut.organization?.settings?.passkeysAllowed == true)
     }
 
-    @Test
-    func `Decode unknown CanStorePasskey without failing the whole payload`() throws {
+    @Test func `Decode unknown CanStorePasskey without failing the whole payload`() throws {
         let sut = try GetOrganizationResponse.decode(from: json(canStorePasskey: #","CanStorePasskey": 7"#))
         let settings = try #require(sut.organization?.settings)
         #expect(settings.canStorePasskey == .allowed)

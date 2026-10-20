@@ -57,7 +57,7 @@ final class HomepageCoordinator: Coordinator, DeinitPrintable, FullSyncPresentin
     private let telemetryEventRepository = dependency(\RepositoryContainer.telemetryEventRepository)
     let urlOpener = UrlOpener()
     let accessRepository = dependency(\RepositoryContainer.accessRepository)
-    private let organizationRepository = dependency(\RepositoryContainer.organizationRepository)
+    private let refreshOrganization = dependency(\UseCasesContainer.refreshOrganization)
     private let indexAllLoginItems = dependency(\UseCasesContainer.indexAllLoginItems)
     let appContentManager = dependency(\ServiceContainer.appContentManager)
     private let fullSyncManager = dependency(\ServiceContainer.fullSyncManager)
@@ -451,12 +451,11 @@ private extension HomepageCoordinator {
                 let activeUserId = try await userManager.getActiveUserId()
 
                 // The credential database is shared by every account, so a passkey policy change
-                // on any of them matters. `accesses` is filled by a concurrent `loadAccesses()`
-                // and is still empty on a cold launch, in which case only the active user is
-                // refreshed and the others are picked up on the next foreground.
-                var userIds = accessRepository.accesses.value
-                    .filter(\.access.plan.isBusinessUser)
-                    .map(\.userId)
+                // on any of them matters, including an account that just left its organization.
+                // `accesses` is filled by a concurrent `loadAccesses()` and is still empty on a cold
+                // launch, in which case only the active user is refreshed and the others are picked
+                // up on the next foreground.
+                var userIds = accessRepository.accesses.value.map(\.userId)
                 if !userIds.contains(activeUserId) {
                     userIds.insert(activeUserId, at: 0)
                 }
@@ -466,15 +465,14 @@ private extension HomepageCoordinator {
                     for userId in userIds {
                         group.addTask { [weak self] in
                             guard let self else { return false }
-                            return await refreshOrganization(userId: userId,
-                                                             isActiveUser: userId == activeUserId)
+                            return await refreshPasskeyPolicy(userId: userId,
+                                                              isActiveUser: userId == activeUserId)
                         }
                     }
-                    var changed = false
-                    for await didChange in group {
-                        changed = changed || didChange
+                    for await changed in group where changed {
+                        return true
                     }
-                    return changed
+                    return false
                 }
 
                 if passkeyPolicyChanged {
@@ -487,18 +485,13 @@ private extension HomepageCoordinator {
     }
 
     /// Returns whether the passkey policy differs from the one already stored
-    func refreshOrganization(userId: String, isActiveUser: Bool) async -> Bool {
+    func refreshPasskeyPolicy(userId: String, isActiveUser: Bool) async -> Bool {
         do {
-            let oldMode = try await organizationRepository
-                .getOrganization(userId: userId)?.settings?.canStorePasskey
-            guard let organization = try await organizationRepository
-                .refreshOrganization(userId: userId) else {
-                return false
-            }
-            if isActiveUser {
+            let refreshed = try await refreshOrganization(userId: userId)
+            if isActiveUser, let organization = refreshed.organization {
                 try await overrideSecuritySettings(with: organization)
             }
-            return organization.settings?.canStorePasskey != oldMode
+            return refreshed.passkeyPolicyChanged
         } catch {
             logger.error(message: "Failed to refresh organization of user \(userId)", error: error)
             return false

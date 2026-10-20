@@ -186,6 +186,7 @@ extension AutoFillUseCaseContainer {
                                 copyTotpTokenAndNotify: self.copyTotpTokenAndNotify(),
                                 updateLastUseTimeAndReindex: self.updateLastUseTimeAndReindex(),
                                 arePasskeysAllowed: UseCasesContainer.shared.arePasskeysAllowed(),
+                                reindexLoginItem: self.reindexLoginItem(),
                                 cancelAutoFill: self.cancelAutoFill(),
                                 resetFactory: self.resetFactory()) }
     }

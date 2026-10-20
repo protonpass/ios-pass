@@ -291,10 +291,18 @@ private extension CredentialProviderCoordinator {
                                    request: PasskeyCredentialRequest) async {
         guard let context else { return }
 
-        var allowedUsers = [UserUiModel]()
-        for user in users where await arePasskeysAllowed(userId: user.id) {
-            allowedUsers.append(user)
+        let arePasskeysAllowed = arePasskeysAllowed
+        let allowedUserIds = await withTaskGroup(of: String?.self) { group in
+            for userId in users.map(\.id) {
+                group.addTask { await arePasskeysAllowed(userId: userId) ? userId : nil }
+            }
+            var ids = Set<String>()
+            for await case let userId? in group {
+                ids.insert(userId)
+            }
+            return ids
         }
+        let allowedUsers = users.filter { allowedUserIds.contains($0.id) }
 
         if !users.isEmpty, allowedUsers.isEmpty {
             // iOS offers no way to opt out of the system "save passkey to..." sheet,

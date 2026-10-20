@@ -31,6 +31,7 @@ import ProtonCoreLogin
 import Testing
 import UseCasesMocks
 
+@Suite(.tags(.useCase))
 struct IndexAllLoginItemsTests {
     private let userId: String
     private let credentialManager: CredentialManagerProtocolMock
@@ -52,19 +53,12 @@ struct IndexAllLoginItemsTests {
         let shareRepository = ShareRepositoryProtocolMock()
         shareRepository.stubbedGetSharesResult = [.init(encryptedContent: nil, share: share)]
 
-        var passkey = Passkey()
-        passkey.keyID = "key-id"
-        passkey.rpID = "example.com"
-        passkey.userName = "john.doe"
-        passkey.credentialID = Data("credential".utf8)
-        passkey.userHandle = Data("handle".utf8)
-
         let protobuf = ItemContentProtobufFactory
             .createItemContentProtobuf(name: "Example",
                                        note: "",
                                        itemUuid: "uuid",
                                        data: .login(.mock(urls: ["https://example.com"],
-                                                          passkeys: [passkey])),
+                                                          passkeys: [.sample])),
                                        customFields: [])
         let itemRepository = ItemRepositoryProtocolMock()
         try itemRepository.stubbedGetActiveLogInItemsResult =
@@ -79,7 +73,6 @@ struct IndexAllLoginItemsTests {
         sut = IndexAllLoginItems(userManager: userManager,
                                  itemRepository: itemRepository,
                                  shareRepository: shareRepository,
-                                 localAccessDatasource: LocalAccessDatasourceProtocolMock(),
                                  credentialManager: credentialManager,
                                  mapLoginItem: MapLoginItem(),
                                  arePasskeysAllowed: arePasskeysAllowed,
@@ -97,8 +90,7 @@ struct IndexAllLoginItemsTests {
 }
 
 extension IndexAllLoginItemsTests {
-    @Test
-    func `Index passkeys when the organization allows them`() async throws {
+    @Test func `Index passkeys when the organization allows them`() async throws {
         arePasskeysAllowed.allowedByUserId[userId] = true
 
         try await sut()
@@ -106,8 +98,7 @@ extension IndexAllLoginItemsTests {
         #expect(credentialManager.inserted.contains(where: isPasskey))
     }
 
-    @Test
-    func `Skip passkeys when the organization disables them`() async throws {
+    @Test func `Skip passkeys when the organization disables them`() async throws {
         arePasskeysAllowed.allowedByUserId[userId] = false
 
         try await sut()

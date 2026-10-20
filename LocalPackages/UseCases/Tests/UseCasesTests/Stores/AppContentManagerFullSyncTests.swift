@@ -175,7 +175,7 @@ private extension AppContentManagerFullSyncTests {
 private final class IndexAllLoginItemsSpy: IndexAllLoginItemsUseCase {
     private(set) var callCount = 0
 
-    nonisolated func execute() async throws {
+    nonisolated func callAsFunction() async throws {
         await record()
     }
 
