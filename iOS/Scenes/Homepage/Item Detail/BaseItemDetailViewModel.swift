@@ -119,7 +119,6 @@ class BaseItemDetailViewModel: ObservableObject {
     @LazyInjected(\UseCasesContainer.generateFileTempUrl) private var generateFileTempUrl
     @LazyInjected(\UseCasesContainer.downloadAndDecryptFile) private var downloadAndDecryptFile
     @LazyInjected(\ToolingContainer.preferencesManager) var preferencesManager
-    @LazyInjected(\UseCasesContainer.getOrganizationSettings) private var getOrganizationSettings
     @LazyInjected(\UseCasesContainer.getFeatureFlagStatus)
     var getFeatureFlagStatus
 
@@ -221,10 +220,7 @@ class BaseItemDetailViewModel: ObservableObject {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
                 guard let self else { return }
-                Task { [weak self] in
-                    guard let self else { return }
-                    passkeysAllowed = await arePasskeysAllowed(userId: userId)
-                }
+                loadPasskeyPolicy()
             }
             .store(in: &cancellables)
 
@@ -472,14 +468,23 @@ private extension BaseItemDetailViewModel {
         Task { [weak self] in
             guard let self else { return }
             do {
-                if let settings = try await getOrganizationSettings(userId: itemContent.userId) {
+                let organization = try await organizationRepository.getOrganization(userId: itemContent.userId)
+                if let settings = organization?.settings {
                     itemSharingAllowed = settings.itemShareMode == .enabled
                     publicLinkAllowed = settings.publicLinkMode == .enabled
-                    passkeysAllowed = settings.passkeysAllowed
                 }
             } catch {
                 handle(error)
             }
+            // After the fetch above, so a missing organization is refreshed once rather than twice
+            loadPasskeyPolicy()
+        }
+    }
+
+    func loadPasskeyPolicy() {
+        Task { [weak self] in
+            guard let self else { return }
+            passkeysAllowed = await arePasskeysAllowed(userId: itemContent.userId)
         }
     }
 }

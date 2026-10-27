@@ -21,6 +21,7 @@
 import Entities
 import UseCases
 
+/// `@unchecked Sendable`: tests set the stubs before running the code under test, which only reads them.
 final class GetOrganizationSettingsUseCaseMock: GetOrganizationSettingsUseCase, @unchecked Sendable {
     /// Settings per user id. Users absent from the dictionary have no organization.
     var settingsByUserId = [String: Organization.Settings]()
@@ -35,6 +36,7 @@ final class GetOrganizationSettingsUseCaseMock: GetOrganizationSettingsUseCase, 
     }
 }
 
+/// `@unchecked Sendable`: tests set the stubs before running the code under test, which only reads them.
 final class ArePasskeysAllowedUseCaseMock: ArePasskeysAllowedUseCase, @unchecked Sendable {
     /// Users absent from the dictionary are allowed, mirroring the permissive default.
     var allowedByUserId = [String: Bool]()

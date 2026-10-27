@@ -23,6 +23,8 @@ import Entities
 
 /// Hand written because `CredentialManagerProtocol` carries an `@available(iOS 18, *)`
 /// requirement that Sourcery's template cannot express.
+/// `@unchecked Sendable`: the code under test awaits each call in turn, and tests read the records
+/// only after awaiting it.
 final class CredentialManagerProtocolMock: CredentialManagerProtocol, @unchecked Sendable {
     var stubbedIsAutoFillEnabled = true
     private(set) var removed = [CredentialIdentity]()

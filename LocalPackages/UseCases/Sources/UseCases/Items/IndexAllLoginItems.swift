@@ -66,9 +66,9 @@ public struct IndexAllLoginItems: Sendable, IndexAllLoginItemsUseCase {
 }
 
 private extension IndexAllLoginItems {
-    /// Every run empties the shared credential store before reading the passkey policy, so overlapping runs
-    /// interleave: one that read a policy before an organization refresh can insert after a run that applied
-    /// the new one. Static because each DI resolution builds a new instance.
+    /// Overlapping runs interleave on the shared credential store: one that read a policy before an
+    /// organization refresh can empty and refill it after a run that applied the new one.
+    /// Static because each DI resolution builds a new instance.
     static let queue = SerialRunQueue()
 
     func index() async throws {
@@ -80,8 +80,20 @@ private extension IndexAllLoginItems {
             return
         }
 
-        try await credentialManager.removeAllCredentials()
         let userIds = userManager.allUserAccounts.value.map(\.user.ID)
+        // Read before emptying the store so the index stays empty only for the time the items take
+        let passkeysAllowedByUser = await withTaskGroup(of: (String, Bool).self) { group in
+            for userId in userIds {
+                group.addTask { await (userId, arePasskeysAllowed(userId: userId)) }
+            }
+            var result = [String: Bool]()
+            for await (userId, allowed) in group {
+                result[userId] = allowed
+            }
+            return result
+        }
+
+        try await credentialManager.removeAllCredentials()
 
         // Step 1: collect the autofillable vaults of every user, keeping the most permissive duplicate
         let allUsersSharesIds = try await withThrowingTaskGroup(of: [String].self) { group in
@@ -111,8 +123,8 @@ private extension IndexAllLoginItems {
                 group.addTask {
                     let items = try await filterItems(userId: userId,
                                                       applicableSharesIds: allUsersSharesIds)
-                    return await .init(items: items,
-                                       passkeysAllowed: arePasskeysAllowed(userId: userId))
+                    return .init(items: items,
+                                 passkeysAllowed: passkeysAllowedByUser[userId] ?? true)
                 }
             }
             var result = [UserItems]()
@@ -155,16 +167,25 @@ private extension IndexAllLoginItems {
     }
 }
 
+/// Runs `operation` in the caller's task, so cancelling the caller cancels the run.
+/// A finishing run hands its turn straight to the oldest waiter.
 private actor SerialRunQueue {
-    private var lastRun: Task<Void, any Error>?
+    private var isRunning = false
+    private var waiters = [CheckedContinuation<Void, Never>]()
 
-    func run(_ operation: @escaping @Sendable () async throws -> Void) async throws {
-        let previousRun = lastRun
-        let currentRun = Task {
-            _ = await previousRun?.result
-            try await operation()
+    func run(_ operation: @Sendable () async throws -> Void) async throws {
+        if isRunning {
+            await withCheckedContinuation { waiters.append($0) }
+        } else {
+            isRunning = true
         }
-        lastRun = currentRun
-        try await currentRun.value
+        defer {
+            if waiters.isEmpty {
+                isRunning = false
+            } else {
+                waiters.removeFirst().resume()
+            }
+        }
+        try await operation()
     }
 }

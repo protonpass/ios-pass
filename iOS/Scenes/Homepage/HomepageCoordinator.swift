@@ -58,7 +58,6 @@ final class HomepageCoordinator: Coordinator, DeinitPrintable, FullSyncPresentin
     let urlOpener = UrlOpener()
     let accessRepository = dependency(\RepositoryContainer.accessRepository)
     private let organizationRepository = dependency(\RepositoryContainer.organizationRepository)
-    private let indexAllLoginItems = dependency(\UseCasesContainer.indexAllLoginItems)
     let appContentManager = dependency(\ServiceContainer.appContentManager)
     private let fullSyncManager = dependency(\ServiceContainer.fullSyncManager)
     private let loginMethod = dependency(\DataContainer.loginMethod)
@@ -487,14 +486,9 @@ private extension HomepageCoordinator {
     }
 
     func reindexAfterPasskeyPolicyChange() {
-        guard getSharedPreferences().quickTypeBar else { return }
         Task { [weak self] in
             guard let self else { return }
-            do {
-                try await indexAllLoginItems()
-            } catch {
-                logger.error(message: "Failed to reindex after a passkey policy change", error: error)
-            }
+            await appContentManager.indexForAutoFill()
         }
     }
 

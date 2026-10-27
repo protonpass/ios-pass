@@ -98283,16 +98283,6 @@
         }
       }
     },
-    "Your organization doesn't allow saving passkeys in Proton Pass." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your organization doesn't allow saving passkeys in Proton Pass."
-          }
-        }
-      }
-    },
     "Your organization doesn't allow creating the vaults this import needs." : {
       "localizations" : {
         "be" : {
@@ -98401,6 +98391,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kuruluşunuz bu içe aktarmanın gerek duyduğu kasaların oluşturulmasına izin vermiyor."
+          }
+        }
+      }
+    },
+    "Your organization doesn't allow saving passkeys in Proton Pass." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your organization doesn't allow saving passkeys in Proton Pass."
+          }
+        }
+      }
+    },
+    "Your organization doesn't allow using passkeys in Proton Pass." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your organization doesn't allow using passkeys in Proton Pass."
           }
         }
       }

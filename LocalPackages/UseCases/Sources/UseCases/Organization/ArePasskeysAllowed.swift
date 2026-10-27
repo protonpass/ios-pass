@@ -19,6 +19,7 @@
 // along with Proton Pass. If not, see https://www.gnu.org/licenses/.
 //
 
+import Client
 import Core
 
 public protocol ArePasskeysAllowedUseCase: Sendable {
@@ -44,6 +45,41 @@ public struct ArePasskeysAllowed: ArePasskeysAllowedUseCase {
         } catch {
             logger.error(message: "Failed to read the passkey policy for user \(userId), defaulting to allowed",
                          error: error)
+            return true
+        }
+    }
+}
+
+/// Reads the stored access and organization only, never the network, for `IndexAllLoginItems`, which holds its
+/// run queue while reading. A user without a stored organization counts as allowed: storing one publishes
+/// `OrganizationRepository.passkeyPolicyChanges`, which reindexes.
+public struct ArePasskeysAllowedLocally: ArePasskeysAllowedUseCase {
+    private let localAccessDatasource: any LocalAccessDatasourceProtocol
+    private let localOrganizationDatasource: any LocalOrganizationDatasourceProtocol
+    private let logger: Logger
+
+    public init(localAccessDatasource: any LocalAccessDatasourceProtocol,
+                localOrganizationDatasource: any LocalOrganizationDatasourceProtocol,
+                logManager: any LogManagerProtocol) {
+        self.localAccessDatasource = localAccessDatasource
+        self.localOrganizationDatasource = localOrganizationDatasource
+        logger = .init(manager: logManager)
+    }
+
+    public func callAsFunction(userId: String) async -> Bool {
+        do {
+            // Same plan gate as `GetOrganizationSettings`. Without a stored access, the stored
+            // organization alone decides, as only members get one.
+            if let plan = try await localAccessDatasource.getAccess(userId: userId)?.access.plan,
+               plan.planType != .business {
+                return true
+            }
+            return try await localOrganizationDatasource.getOrganization(userId: userId)?
+                .settings?.passkeysAllowed ?? true
+        } catch {
+            logger
+                .error(message: "Failed to read the stored passkey policy for user \(userId), defaulting to allowed",
+                       error: error)
             return true
         }
     }

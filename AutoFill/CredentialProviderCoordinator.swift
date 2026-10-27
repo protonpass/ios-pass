@@ -48,6 +48,7 @@ final class CredentialProviderCoordinator: DeinitPrintable {
     private weak var context: ASCredentialProviderExtensionContext?
     private var cancellables = Set<AnyCancellable>()
     private var createLoginTask: Task<Void, Never>?
+    private var passkeyPolicyCancellable: AnyCancellable?
 
     // Use cases
     private let completeConfiguration = dependency(\AutoFillUseCaseContainer.completeConfiguration)
@@ -139,14 +140,14 @@ final class CredentialProviderCoordinator: DeinitPrintable {
                                sessionId: sessionInfos.sessionId)
                     }
                     .store(in: &cancellables)
-                // The credential store is shared with the main app, which won't see a change consumed here
-                organizationRepository.passkeyPolicyChanges
+                // The credential store is shared with the main app, which won't see a change consumed here.
+                // Assigned rather than stored so calling `setUpAndStart` again doesn't add a subscription.
+                passkeyPolicyCancellable = organizationRepository.passkeyPolicyChanges
                     .receive(on: DispatchQueue.main)
                     .sink { [weak self] _ in
                         guard let self else { return }
                         reindexAfterPasskeyPolicyChange()
                     }
-                    .store(in: &cancellables)
                 try await start(mode: mode)
             } catch {
                 guard !Task.isCancelled else { return }
@@ -163,10 +164,10 @@ private extension CredentialProviderCoordinator {
         switch mode {
         case let .showAllLogins(identifiers, requestParams):
             logger.info("Starting show all logins mode with \(identifiers.count) service identifiers")
-            handleShowAllLoginsMode(mode: .passwords,
-                                    users: users,
-                                    identifiers: identifiers,
-                                    passkeyRequestParams: requestParams)
+            await handleShowAllLoginsMode(mode: .passwords,
+                                          users: users,
+                                          identifiers: identifiers,
+                                          passkeyRequestParams: requestParams)
 
         case let .checkAndAutoFill(request):
             logger.info("Starting check and autofill mode")
@@ -186,10 +187,10 @@ private extension CredentialProviderCoordinator {
 
         case let .showOneTimeCodes(identifiers):
             logger.info("Starting show one-time codes mode with \(identifiers.count) service identifiers")
-            handleShowAllLoginsMode(mode: .oneTimeCodes,
-                                    users: users,
-                                    identifiers: identifiers,
-                                    passkeyRequestParams: nil)
+            await handleShowAllLoginsMode(mode: .oneTimeCodes,
+                                          users: users,
+                                          identifiers: identifiers,
+                                          passkeyRequestParams: nil)
 
         case .arbitraryTextInsertion:
             logger.info("Starting arbitrary text insertion mode")
@@ -210,11 +211,20 @@ private extension CredentialProviderCoordinator {
     func handleShowAllLoginsMode(mode: CredentialsMode,
                                  users: [UserUiModel],
                                  identifiers: [ASCredentialServiceIdentifier],
-                                 passkeyRequestParams: ASPasskeyCredentialRequestParameters?) {
+                                 passkeyRequestParams: ASPasskeyCredentialRequestParameters?) async {
         guard let context else { return }
 
         guard userManager.activeUserId != nil else {
             showNotLoggedInView()
+            return
+        }
+
+        if passkeyRequestParams != nil, !users.isEmpty, await usersAllowingPasskeysAfterRefresh(users).isEmpty {
+            guard !Task.isCancelled else { return }
+            showView(PasskeysDisabledView(request: .assertion, onCancel: { [weak self] in
+                guard let self else { return }
+                cancelAutoFill(reason: .userCanceled, context: context)
+            }))
             return
         }
 
@@ -300,17 +310,13 @@ private extension CredentialProviderCoordinator {
                                    request: PasskeyCredentialRequest) async {
         guard let context else { return }
 
-        var allowedUsers = await usersAllowingPasskeys(users)
-        if !users.isEmpty, allowedUsers.isEmpty {
-            // The stored policies may predate a re-enable that nothing has synced yet
-            await refreshOrganizations(of: users)
-            allowedUsers = await usersAllowingPasskeys(users)
-        }
-
+        let allowedUsers = await usersAllowingPasskeysAfterRefresh(users)
+        // A newer request may have replaced this one during the refresh
+        guard !Task.isCancelled else { return }
         if !users.isEmpty, allowedUsers.isEmpty {
             // iOS offers no way to opt out of the system "save passkey to..." sheet,
             // so the request reaches us even when every organization forbids passkeys.
-            showView(PasskeysDisabledView(onCancel: { [weak self] in
+            showView(PasskeysDisabledView(request: .registration, onCancel: { [weak self] in
                 guard let self else { return }
                 cancelAutoFill(reason: .userCanceled, context: context)
             }))
@@ -324,6 +330,19 @@ private extension CredentialProviderCoordinator {
         viewModel.delegate = self
         let view = PasskeyCredentialsView(viewModel: viewModel)
         showView(view)
+    }
+
+    /// Refreshes the organizations once when none allows passkeys:
+    /// the stored policies may predate a re-enable that nothing has synced yet.
+    func usersAllowingPasskeysAfterRefresh(_ users: [UserUiModel]) async -> [UserUiModel] {
+        let allowedUsers = await usersAllowingPasskeys(users)
+        guard !users.isEmpty, allowedUsers.isEmpty else { return allowedUsers }
+
+        // Nothing else is on screen while the organizations refresh over the network
+        showLoadingHud()
+        defer { hideLoadingHud() }
+        await refreshOrganizations(of: users)
+        return await usersAllowingPasskeys(users)
     }
 
     func usersAllowingPasskeys(_ users: [UserUiModel]) async -> [UserUiModel] {
@@ -358,14 +377,9 @@ private extension CredentialProviderCoordinator {
     }
 
     func reindexAfterPasskeyPolicyChange() {
-        guard getSharedPreferences().quickTypeBar else { return }
         Task { [weak self] in
             guard let self else { return }
-            do {
-                try await indexAllLoginItems()
-            } catch {
-                logger.error(message: "Failed to reindex after a passkey policy change", error: error)
-            }
+            await appContentManager.indexForAutoFill()
         }
     }
 

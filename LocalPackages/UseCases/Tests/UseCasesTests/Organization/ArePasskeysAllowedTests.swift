@@ -19,6 +19,8 @@
 // along with Proton Pass. If not, see https://www.gnu.org/licenses/.
 
 @testable import UseCases
+import Client
+import ClientMocks
 import CoreMocks
 import Entities
 import EntitiesMocks
@@ -59,4 +61,60 @@ extension ArePasskeysAllowedTests {
         getOrganizationSettings.settingsByUserId["user1"] = .mock(canStorePasskey: .disabled)
         #expect(await sut(userId: "user1") == true)
     }
+}
+
+@Suite(.tags(.useCase))
+struct ArePasskeysAllowedLocallyTests {
+    private let accessDatasource = LocalAccessDatasourceProtocolMock()
+    private let datasource = LocalOrganizationDatasourceStub()
+
+    private var sut: ArePasskeysAllowedLocally {
+        ArePasskeysAllowedLocally(localAccessDatasource: accessDatasource,
+                                  localOrganizationDatasource: datasource,
+                                  logManager: LogManagerProtocolMock())
+    }
+
+    @Test func `Not allowed when the stored organization disables passkeys`() async {
+        datasource.organization = .mock(settings: .mock(canStorePasskey: .disabled))
+        #expect(await sut(userId: "user1") == false)
+    }
+
+    @Test func `Allowed when a stored non business plan has a disabling organization`() async {
+        accessDatasource.stubbedGetAccessResult = .mock(userId: "user1", access: .mock(plan: .mockFreePlan))
+        datasource.organization = .mock(settings: .mock(canStorePasskey: .disabled))
+        #expect(await sut(userId: "user1") == true)
+    }
+
+    @Test func `Not allowed when a stored business plan has a disabling organization`() async {
+        accessDatasource.stubbedGetAccessResult = .mock(userId: "user1", access: .mock(plan: .mockBusinessPlan))
+        datasource.organization = .mock(settings: .mock(canStorePasskey: .disabled))
+        #expect(await sut(userId: "user1") == false)
+    }
+
+    @Test func `Allowed when no organization is stored`() async {
+        #expect(await sut(userId: "user1") == true)
+    }
+
+    @Test func `Allowed when the stored organization cannot be read`() async {
+        datasource.organization = .mock(settings: .mock(canStorePasskey: .disabled))
+        datasource.error = URLError(.cannotOpenFile)
+        #expect(await sut(userId: "user1") == true)
+    }
+}
+
+/// `@unchecked Sendable`: tests set the stubs before running the code under test, which only reads them.
+private final class LocalOrganizationDatasourceStub: LocalOrganizationDatasourceProtocol, @unchecked Sendable {
+    var organization: Organization?
+    var error: (any Error)?
+
+    func getOrganization(userId: String) async throws -> Organization? {
+        if let error {
+            throw error
+        }
+        return organization
+    }
+
+    func upsertOrganization(_ organization: Organization, userId: String) async throws {}
+
+    func removeOrganization(userId: String) async throws {}
 }

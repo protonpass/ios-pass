@@ -51,7 +51,7 @@ struct IndexAllLoginItemsConcurrencyTests {
         #expect(store.identities.count { $0.isPasskey } == 1)
     }
 
-    /// Holds the first run between emptying the store and reading the policy, then starts the second.
+    /// Holds the first run at its policy read, before it empties the store, then starts the second.
     /// Unserialized runs always let the second one reach its own policy read meanwhile, which is waited
     /// for explicitly. Serialized runs never do, so that wait is capped and the second run passes its
     /// pre-opened gate once the first one is done.
