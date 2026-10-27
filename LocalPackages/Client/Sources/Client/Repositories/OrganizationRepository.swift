@@ -74,8 +74,15 @@ public extension OrganizationRepository {
 
     func refreshOrganization(userId: String) async throws -> Organization? {
         logger.trace("Refreshing organization for userId \(userId)")
-        let wasPasskeysAllowed = try await localDatasource.getOrganization(userId: userId)?
-            .settings?.passkeysAllowed ?? true
+        // Only decides whether to publish a policy change, so a failed read must not block the refresh
+        let wasPasskeysAllowed: Bool
+        do {
+            wasPasskeysAllowed = try await localDatasource.getOrganization(userId: userId)?
+                .settings?.passkeysAllowed ?? true
+        } catch {
+            logger.error(message: "Failed to read the stored organization of userId \(userId)", error: error)
+            wasPasskeysAllowed = true
+        }
         let organization = try await remoteDatasource.getOrganization(userId: userId)
         if let organization {
             logger.trace("Refreshed organization for userId \(userId). Upserting to local database.")
