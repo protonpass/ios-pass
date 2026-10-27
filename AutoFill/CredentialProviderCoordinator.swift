@@ -146,7 +146,7 @@ final class CredentialProviderCoordinator: DeinitPrintable {
                     .receive(on: DispatchQueue.main)
                     .sink { [weak self] _ in
                         guard let self else { return }
-                        reindexAfterPasskeyPolicyChange()
+                        Task { await appContentManager.indexForAutoFill() }
                     }
                 try await start(mode: mode)
             } catch {
@@ -373,13 +373,6 @@ private extension CredentialProviderCoordinator {
                     }
                 }
             }
-        }
-    }
-
-    func reindexAfterPasskeyPolicyChange() {
-        Task { [weak self] in
-            guard let self else { return }
-            await appContentManager.indexForAutoFill()
         }
     }
 

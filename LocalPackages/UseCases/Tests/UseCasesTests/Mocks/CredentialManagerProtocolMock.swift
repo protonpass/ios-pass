@@ -29,7 +29,6 @@ final class CredentialManagerProtocolMock: CredentialManagerProtocol, @unchecked
     var stubbedIsAutoFillEnabled = true
     private(set) var removed = [CredentialIdentity]()
     private(set) var inserted = [CredentialIdentity]()
-    private(set) var removeAllCredentialsCount = 0
 
     var isAutoFillEnabled: Bool {
         get async { stubbedIsAutoFillEnabled }
@@ -43,9 +42,7 @@ final class CredentialManagerProtocolMock: CredentialManagerProtocol, @unchecked
         inserted.append(contentsOf: credentials)
     }
 
-    func removeAllCredentials() async throws {
-        removeAllCredentialsCount += 1
-    }
+    func removeAllCredentials() async throws {}
 
     @available(iOS 18, *)
     func enableAutoFill() async -> Bool {

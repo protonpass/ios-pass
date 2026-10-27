@@ -141,10 +141,7 @@ class AutoFillViewModel<T: AutoFillCredentialsFetchResult>: ObservableObject {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
                 guard let self else { return }
-                Task { [weak self] in
-                    guard let self else { return }
-                    await fetchItems()
-                }
+                Task { await fetchItems() }
             }
             .store(in: &cancellables)
     }

@@ -82,16 +82,9 @@ private extension IndexAllLoginItems {
 
         let userIds = userManager.allUserAccounts.value.map(\.user.ID)
         // Read before emptying the store so the index stays empty only for the time the items take
-        let passkeysAllowedByUser = await withTaskGroup(of: (String, Bool).self) { group in
-            for userId in userIds {
-                group.addTask { await (userId, arePasskeysAllowed(userId: userId)) }
-            }
-            var result = [String: Bool]()
-            for await (userId, allowed) in group {
-                result[userId] = allowed
-            }
-            return result
-        }
+        let passkeysAllowedByUser = await Dictionary(uniqueKeysWithValues: userIds.asyncCompactMap { userId in
+            await (userId, arePasskeysAllowed(userId: userId))
+        })
 
         try await credentialManager.removeAllCredentials()
 

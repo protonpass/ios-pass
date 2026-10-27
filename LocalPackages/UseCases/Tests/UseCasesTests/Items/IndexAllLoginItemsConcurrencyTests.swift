@@ -38,8 +38,8 @@ struct IndexAllLoginItemsConcurrencyTests {
         let overlapped = try await runOverlapping(store: store, firstAllowed: true, secondAllowed: false)
 
         #expect(!overlapped)
-        #expect(!store.identities.contains { $0.isPasskey })
-        #expect(store.identities.contains { $0.isPassword })
+        #expect(!store.identities.contains { $0.passkey != nil })
+        #expect(store.identities.contains { $0.password != nil })
     }
 
     @Test func `overlapping runs do not duplicate identities`() async throws {
@@ -48,7 +48,7 @@ struct IndexAllLoginItemsConcurrencyTests {
         let overlapped = try await runOverlapping(store: store, firstAllowed: true, secondAllowed: true)
 
         #expect(!overlapped)
-        #expect(store.identities.count { $0.isPasskey } == 1)
+        #expect(store.identities.count { $0.passkey != nil } == 1)
     }
 
     /// Holds the first run at its policy read, before it empties the store, then starts the second.
@@ -185,23 +185,5 @@ private actor PolicyGate {
         isOpen = true
         waiter?.resume()
         waiter = nil
-    }
-}
-
-private extension CredentialIdentity {
-    var isPasskey: Bool {
-        if case .passkey = self {
-            true
-        } else {
-            false
-        }
-    }
-
-    var isPassword: Bool {
-        if case .password = self {
-            true
-        } else {
-            false
-        }
     }
 }

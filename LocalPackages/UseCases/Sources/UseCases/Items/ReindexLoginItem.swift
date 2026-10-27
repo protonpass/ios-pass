@@ -135,12 +135,13 @@ public final class ReindexLoginItem: ReindexLoginItemUseCase {
                                              credentialId: $0.credentialID))
         }
 
-        // Reindexing must not undo the passkey exclusion applied by `IndexAllLoginItems`
-        if await arePasskeysAllowed(userId: item.userId) {
-            try await manager.insert(credentials: passwords + oneTimeCodes + passkeys)
-        } else {
+        // Reindexing must not undo the passkey exclusion applied by `IndexAllLoginItems`.
+        // Checked only when there are passkeys, since the policy read hits the database.
+        if !passkeys.isEmpty, await !arePasskeysAllowed(userId: item.userId) {
             try await manager.remove(credentials: passkeys)
             try await manager.insert(credentials: passwords + oneTimeCodes)
+        } else {
+            try await manager.insert(credentials: passwords + oneTimeCodes + passkeys)
         }
     }
 }

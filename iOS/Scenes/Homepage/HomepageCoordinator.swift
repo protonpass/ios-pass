@@ -180,7 +180,7 @@ private extension HomepageCoordinator {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
                 guard let self else { return }
-                reindexAfterPasskeyPolicyChange()
+                Task { await appContentManager.indexForAutoFill() }
             }
             .store(in: &cancellables)
 
@@ -463,9 +463,8 @@ private extension HomepageCoordinator {
                 // One account failing must not stop the others.
                 await withTaskGroup(of: Void.self) { group in
                     for userId in userManager.allUserAccounts.value.map(\.user.ID) {
-                        group.addTask { [weak self] in
-                            guard let self else { return }
-                            await refreshOrganization(userId: userId, isActiveUser: userId == activeUserId)
+                        group.addTask {
+                            await self.refreshOrganization(userId: userId, isActiveUser: userId == activeUserId)
                         }
                     }
                 }
@@ -482,13 +481,6 @@ private extension HomepageCoordinator {
             try await overrideSecuritySettings(with: organization)
         } catch {
             logger.error(message: "Failed to refresh organization of user \(userId)", error: error)
-        }
-    }
-
-    func reindexAfterPasskeyPolicyChange() {
-        Task { [weak self] in
-            guard let self else { return }
-            await appContentManager.indexForAutoFill()
         }
     }
 

@@ -53,19 +53,12 @@ struct IndexAllLoginItemsTests {
         let shareRepository = ShareRepositoryProtocolMock()
         shareRepository.stubbedGetSharesResult = [.init(encryptedContent: nil, share: share)]
 
-        let protobuf = ItemContentProtobufFactory
-            .createItemContentProtobuf(name: "Example",
-                                       note: "",
-                                       itemUuid: "uuid",
-                                       data: .login(.mock(urls: ["https://example.com"],
-                                                          passkeys: [.sample])),
-                                       customFields: [])
         let itemRepository = ItemRepositoryProtocolMock()
-        try itemRepository.stubbedGetActiveLogInItemsResult =
-            [.random(shareId: share.shareID,
-                     userId: userId,
-                     encryptedContent: symmetricKey.encrypt(protobuf.data()).base64EncodedString(),
-                     isLogInItem: true)]
+        itemRepository.stubbedGetActiveLogInItemsResult = try [
+            makeEncryptedItem(shareId: share.shareID,
+                              data: .login(.mock(urls: ["https://example.com"], passkeys: [.sample])),
+                              key: symmetricKey)
+        ]
 
         credentialManager = CredentialManagerProtocolMock()
         arePasskeysAllowed = ArePasskeysAllowedUseCaseMock()
@@ -79,14 +72,6 @@ struct IndexAllLoginItemsTests {
                                  symmetricKeyProvider: symmetricKeyProvider,
                                  logManager: LogManagerProtocolMock())
     }
-
-    private func isPasskey(_ credential: CredentialIdentity) -> Bool {
-        if case .passkey = credential {
-            true
-        } else {
-            false
-        }
-    }
 }
 
 extension IndexAllLoginItemsTests {
@@ -95,7 +80,7 @@ extension IndexAllLoginItemsTests {
 
         try await sut()
 
-        #expect(credentialManager.inserted.contains(where: isPasskey))
+        #expect(credentialManager.inserted.contains { $0.passkey != nil })
     }
 
     @Test func `Skip passkeys when the organization disables them`() async throws {
@@ -103,13 +88,7 @@ extension IndexAllLoginItemsTests {
 
         try await sut()
 
-        #expect(!credentialManager.inserted.contains(where: isPasskey))
-        #expect(credentialManager.inserted.contains {
-            if case .password = $0 {
-                true
-            } else {
-                false
-            }
-        })
+        #expect(!credentialManager.inserted.contains { $0.passkey != nil })
+        #expect(credentialManager.inserted.contains { $0.password != nil })
     }
 }

@@ -68,8 +68,8 @@ struct ReindexLoginItemTests {
 
         try await sut(item: .withPasskey, identifiers: [], lastUseTime: .now)
 
-        #expect(manager.inserted.contains { $0.isPasskey })
-        #expect(!manager.removed.contains { $0.isPasskey })
+        #expect(manager.inserted.contains { $0.passkey != nil })
+        #expect(!manager.removed.contains { $0.passkey != nil })
     }
 
     @Test func `passkeys are unindexed when disabled by the organization`() async throws {
@@ -77,16 +77,16 @@ struct ReindexLoginItemTests {
 
         try await sut(item: .withPasskey, identifiers: [], lastUseTime: .now)
 
-        #expect(!manager.inserted.contains { $0.isPasskey })
-        #expect(manager.removed.contains { $0.isPasskey })
+        #expect(!manager.inserted.contains { $0.passkey != nil })
+        #expect(manager.removed.contains { $0.passkey != nil })
         #expect(manager.inserted.contains { $0.passwordUrl != nil })
     }
 
     @Test func `passkeys are indexed when the user has no organization`() async throws {
         try await sut(item: .withPasskey, identifiers: [], lastUseTime: .now)
 
-        #expect(manager.inserted.contains { $0.isPasskey })
-        #expect(!manager.removed.contains { $0.isPasskey })
+        #expect(manager.inserted.contains { $0.passkey != nil })
+        #expect(!manager.removed.contains { $0.passkey != nil })
     }
 }
 
@@ -115,14 +115,6 @@ private extension CredentialIdentity {
             identity.url
         } else {
             nil
-        }
-    }
-
-    var isPasskey: Bool {
-        if case .passkey = self {
-            true
-        } else {
-            false
         }
     }
 }

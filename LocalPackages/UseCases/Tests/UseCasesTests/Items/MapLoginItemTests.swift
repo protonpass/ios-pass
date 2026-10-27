@@ -128,29 +128,3 @@ struct MapLoginItemTests {
         #expect(identities.compactMap(\.passkey).isEmpty)
     }
 }
-
-private extension CredentialIdentity {
-    var password: PasswordCredentialIdentity? {
-        if case let .password(identity) = self {
-            identity
-        } else {
-            nil
-        }
-    }
-
-    var oneTimeCode: OneTimeCodeIdentity? {
-        if case let .oneTimeCode(identity) = self {
-            identity
-        } else {
-            nil
-        }
-    }
-
-    var passkey: PasskeyCredentialIdentity? {
-        if case let .passkey(identity) = self {
-            identity
-        } else {
-            nil
-        }
-    }
-}
