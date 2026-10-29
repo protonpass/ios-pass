@@ -65,6 +65,8 @@ final class CredentialProviderCoordinator: DeinitPrintable {
     @LazyInjected(\AutoFillUseCaseContainer.fetchCredentials) private var fetchCredentials
     @LazyInjected(\UseCasesContainer.canEditItem) private var canEditItem
     @LazyInjected(\ServiceContainer.userEventsSynchronizer) private var userEventsSynchronizer
+    @LazyInjected(\UseCasesContainer.updateLoginPassword) private var updateLoginPassword
+    @LazyInjected(\AutoFillUseCaseContainer.reindexLoginItem) private var reindexLoginItem
     @LazyInjected(\UIComponentsContainer.bannerManager) private var bannerManager
     @LazyInjected(\ServiceContainer.upgradeChecker) private var upgradeChecker
     @LazyInjected(\ServiceContainer.appContentManager) private var appContentManager
@@ -398,6 +400,10 @@ private extension CredentialProviderCoordinator {
                                         guard let self else { return }
                                         createLoginForSavePassword(request, userId: user.id)
                                     },
+                                    onSelect: { [weak self] item in
+                                        guard let self, #available(iOS 26.2, *) else { return }
+                                        presentUpdatePassword(item, request: request, context: context)
+                                    },
                                     onClose: handleCancellation)
             .localAuthentication(delayed: true,
                                  logOutButtonMode: .topBarTrailing(onClose: handleCancellation),
@@ -429,6 +435,49 @@ private extension CredentialProviderCoordinator {
                 bannerManager.displayTopErrorMessage(error)
             }
         }
+    }
+}
+
+@available(iOS 26.2, *)
+private extension CredentialProviderCoordinator {
+    func presentUpdatePassword(_ item: ItemUiModel,
+                               request: PasswordSaveRequest,
+                               context: ASCredentialProviderExtensionContext) {
+        let view = UpdatePasswordView(item: item,
+                                      onUpdate: { [weak self] in
+                                          guard let self else { return }
+                                          await updatePassword(of: item, request: request, context: context)
+                                      },
+                                      onClose: { [weak self] in
+                                          guard let self else { return }
+                                          topMostViewController?.dismiss(animated: true)
+                                      })
+        present(view, dismissBeforePresenting: false)
+    }
+
+    func updatePassword(of item: ItemUiModel,
+                        request: PasswordSaveRequest,
+                        context: ASCredentialProviderExtensionContext) async {
+        let updatedContent: ItemContent
+        do {
+            updatedContent = try await updateLoginPassword(item: item, password: request.password)
+        } catch {
+            // Shown as a banner over the update screen, which stays open: an alert from the root would be dropped
+            logger.error(error)
+            bannerManager.displayTopErrorMessage(error)
+            return
+        }
+        if getSharedPreferences().quickTypeBar {
+            do {
+                try await reindexLoginItem(item: updatedContent,
+                                           identifiers: [request.serviceIdentifier],
+                                           lastUseTime: .now)
+            } catch {
+                logger.error(error)
+            }
+        }
+        logger.info("Completing save password request after updating a login")
+        await context.completeSavePasswordRequest()
     }
 }
 

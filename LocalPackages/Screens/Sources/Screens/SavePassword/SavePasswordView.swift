@@ -28,6 +28,7 @@ import SwiftUI
 public struct SavePasswordView: View {
     @State private var viewModel: SavePasswordViewModel
     private let onCreate: (UserUiModel) -> Void
+    private let onSelect: (ItemUiModel) -> Void
     private let onClose: () -> Void
 
     public init(request: PasswordSaveRequest,
@@ -35,12 +36,14 @@ public struct SavePasswordView: View {
                 selectedUser: UserUiModel,
                 loadMatches: @escaping (UserUiModel) async throws -> [ItemUiModel],
                 onCreate: @escaping (UserUiModel) -> Void,
+                onSelect: @escaping (ItemUiModel) -> Void,
                 onClose: @escaping () -> Void) {
         _viewModel = .init(wrappedValue: .init(request: request,
                                                users: users,
                                                selectedUser: selectedUser,
                                                loadMatches: loadMatches))
         self.onCreate = onCreate
+        self.onSelect = onSelect
         self.onClose = onClose
     }
 
@@ -66,6 +69,7 @@ public struct SavePasswordView: View {
                                   })
 
                 UpdateExistingItemSection(matches: viewModel.matches,
+                                          onSelect: onSelect,
                                           onRetry: { Task { await viewModel.reloadMatches() } })
             }
             .padding()
@@ -123,6 +127,7 @@ private struct CreateNewItemCard: View {
 
 private struct UpdateExistingItemSection: View {
     let matches: FetchableObject<[ItemUiModel]>
+    let onSelect: (ItemUiModel) -> Void
     let onRetry: () -> Void
 
     var body: some View {
@@ -138,11 +143,18 @@ private struct UpdateExistingItemSection: View {
                     .foregroundStyle(PassColor.textNorm)
 
                 ForEach(items) { item in
-                    SavePasswordItemRow(thumbnail: item.thumbnailData(),
-                                        title: item.title,
-                                        username: item.description)
+                    Button(action: { onSelect(item) }, label: {
+                        HStack {
+                            SavePasswordItemRow(thumbnail: item.thumbnailData(),
+                                                title: item.title,
+                                                username: item.description)
+                            Image(systemName: "chevron.right")
+                                .foregroundStyle(PassColor.textWeak)
+                        }
                         .padding()
                         .roundedDetailSection()
+                    })
+                    .buttonStyle(.plain)
                 }
             }
 
