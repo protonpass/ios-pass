@@ -1,0 +1,113 @@
+//
+// PasswordSaveRequestTests.swift
+// Proton Pass - Created on 29/10/2026.
+// Copyright (c) 2026 Proton Technologies AG
+//
+// This file is part of Proton Pass.
+//
+// Proton Pass is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Proton Pass is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Proton Pass. If not, see https://www.gnu.org/licenses/.
+
+import AuthenticationServices
+import Entities
+import Testing
+
+@Suite(.tags(.entity))
+struct PasswordSaveRequestTests {
+    @Test func `a filled generated password cannot prompt the user`() {
+        #expect(!request(event: .generatedPasswordFilled).canPromptUser)
+    }
+
+    @Test(arguments: [PasswordSaveRequest.Event.userInitiated, .formDidDisappear])
+    func `user initiated and form disappearance can prompt the user`(event: PasswordSaveRequest.Event) {
+        #expect(request(event: event).canPromptUser)
+    }
+
+    @Test func `the proposed title is the request title`() {
+        #expect(request(title: "Netflix").proposedTitle == "Netflix")
+    }
+
+    @Test(arguments: [nil, ""])
+    func `the proposed title falls back to the service host`(title: String?) {
+        let sut = request(identifier: .init(identifier: "https://www.netflix.com/login", type: .URL),
+                          title: title)
+
+        #expect(sut.proposedTitle == "www.netflix.com")
+    }
+
+    @Test func `a domain identifier gets an https website`() {
+        let sut = request(identifier: .init(identifier: "netflix.com", type: .domain))
+
+        #expect(sut.website == "https://netflix.com")
+    }
+
+    @Test func `a URL identifier keeps only scheme and host`() {
+        let sut = request(identifier: .init(identifier: "https://www.netflix.com/login?next=home", type: .URL))
+
+        #expect(sut.website == "https://www.netflix.com")
+    }
+
+    @Test func `the creation type prefills the request and locks the password`() {
+        let sut = request(identifier: .init(identifier: "https://www.netflix.com/login", type: .URL),
+                          title: "Netflix")
+
+        #expect(sut.creationType == .login(title: "Netflix",
+                                           email: "eric@proton.me",
+                                           password: "s3cret-Pass",
+                                           url: "https://www.netflix.com",
+                                           autofill: false,
+                                           passwordLocked: true))
+    }
+
+    #if os(iOS)
+    @available(iOS 26.2, *)
+    @Test func `username and password come from the request credential`() {
+        let sut = PasswordSaveRequest(asRequest(title: "Netflix", event: .userInitiated))
+
+        #expect(sut.username == "eric@proton.me")
+        #expect(sut.password == "s3cret-Pass")
+        #expect(sut.title == "Netflix")
+        #expect(sut.serviceIdentifier.identifier == "https://www.netflix.com/login")
+    }
+
+    @available(iOS 26.2, *)
+    @Test func `each save request event maps to its own event`() {
+        #expect(PasswordSaveRequest(asRequest(event: .userInitiated)).event == .userInitiated)
+        #expect(PasswordSaveRequest(asRequest(event: .formDidDisappear)).event == .formDidDisappear)
+        #expect(PasswordSaveRequest(asRequest(event: .generatedPasswordFilled)).event == .generatedPasswordFilled)
+    }
+    #endif
+}
+
+private extension PasswordSaveRequestTests {
+    func request(identifier: ASCredentialServiceIdentifier = .init(identifier: "netflix.com", type: .domain),
+                 title: String? = nil,
+                 event: PasswordSaveRequest.Event = .userInitiated) -> PasswordSaveRequest {
+        .init(serviceIdentifier: identifier,
+              title: title,
+              username: "eric@proton.me",
+              password: "s3cret-Pass",
+              event: event)
+    }
+
+    #if os(iOS)
+    @available(iOS 26.2, *)
+    func asRequest(title: String? = nil, event: ASSavePasswordRequest.Event) -> ASSavePasswordRequest {
+        .init(serviceIdentifier: .init(identifier: "https://www.netflix.com/login", type: .URL),
+              credential: .init(user: "eric@proton.me", password: "s3cret-Pass"),
+              title: title,
+              sessionID: "session",
+              event: event)
+    }
+    #endif
+}

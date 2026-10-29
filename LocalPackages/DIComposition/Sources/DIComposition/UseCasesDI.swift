@@ -746,6 +746,10 @@ public extension UseCasesContainer {
     var unindexAllLoginItems: Factory<any UnindexAllLoginItemsUseCase> {
         self { UnindexAllLoginItems(manager: self.credentialManager) }
     }
+
+    var updateLoginPassword: Factory<any UpdateLoginPasswordUseCase> {
+        self { UpdateLoginPassword(itemRepository: self.itemRepository) }
+    }
 }
 
 // MARK: Spotlight

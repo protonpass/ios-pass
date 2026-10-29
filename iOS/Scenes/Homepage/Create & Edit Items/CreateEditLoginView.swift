@@ -600,11 +600,14 @@ private extension CreateEditLoginView {
                     .autocorrectionDisabled()
                     .foregroundStyle(PassColor.textNorm)
                     .submitLabel(.done)
+                    .disabled(viewModel.isPasswordLocked)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(.rect)
 
-            ClearTextButton(text: $viewModel.password)
+            if !viewModel.isPasswordLocked {
+                ClearTextButton(text: $viewModel.password)
+            }
         }
         .padding(.horizontal, DesignConstant.sectionPadding)
         .animation(.default, value: viewModel.password.isEmpty)
