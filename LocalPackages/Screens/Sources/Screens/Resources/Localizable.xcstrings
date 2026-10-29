@@ -24805,6 +24805,26 @@
         }
       }
     },
+    "Create new item" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create new item"
+          }
+        }
+      }
+    },
+    "Create new item for %@:" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create new item for %@:"
+          }
+        }
+      }
+    },
     "Create new vault" : {
       "localizations" : {
         "be" : {
@@ -69486,6 +69506,16 @@
         }
       }
     },
+    "Save new password" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save new password"
+          }
+        }
+      }
+    },
     "Scan documents" : {
       "localizations" : {
         "be" : {
@@ -88089,6 +88119,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無標題"
+          }
+        }
+      }
+    },
+    "Update existing item" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update existing item"
           }
         }
       }
