@@ -50,13 +50,15 @@ public struct SavePasswordView: View {
     public var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DesignConstant.sectionPadding) {
-                CircleButton(icon: IconProvider.cross,
-                             iconColor: PassColor.loginInteractionNormMajor2,
-                             backgroundColor: PassColor.loginInteractionNormMinor1,
-                             accessibilityLabel: "Close",
-                             action: onClose)
+                SavePasswordTopBar(users: viewModel.users,
+                                   selectedUser: $viewModel.selectedUser,
+                                   onClose: onClose)
 
-                SavePasswordTitle(users: viewModel.users, selectedUser: $viewModel.selectedUser)
+                if viewModel.users.count < 2 {
+                    Text("Save new password", bundle: .module)
+                        .font(.largeTitle.bold())
+                        .foregroundStyle(PassColor.textNorm)
+                }
 
                 CreateNewItemCard(serviceName: viewModel.serviceName,
                                   title: viewModel.request.proposedTitle,
@@ -82,20 +84,36 @@ public struct SavePasswordView: View {
     }
 }
 
-private struct SavePasswordTitle: View {
+private struct SavePasswordTopBar: View {
     let users: [UserUiModel]
     @Binding var selectedUser: UserUiModel?
+    let onClose: () -> Void
 
     var body: some View {
-        if users.count > 1 {
-            UserAccountSelectionMenu(selectedUser: $selectedUser,
-                                     users: users,
-                                     allowNoSelection: false)
-        } else {
-            Text("Save new password", bundle: .module)
-                .font(.largeTitle.bold())
-                .foregroundStyle(PassColor.textNorm)
+        HStack {
+            SavePasswordCloseButton(action: onClose)
+            if users.count > 1 {
+                UserAccountSelectionMenu(selectedUser: $selectedUser,
+                                         users: users,
+                                         allowNoSelection: false,
+                                         alignment: .center)
+                // Mirrors the close button so the switcher stays centred on screen
+                SavePasswordCloseButton(action: {})
+                    .hidden()
+            }
         }
+    }
+}
+
+private struct SavePasswordCloseButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        CircleButton(icon: IconProvider.cross,
+                     iconColor: PassColor.loginInteractionNormMajor2,
+                     backgroundColor: PassColor.loginInteractionNormMinor1,
+                     accessibilityLabel: "Close",
+                     action: action)
     }
 }
 
