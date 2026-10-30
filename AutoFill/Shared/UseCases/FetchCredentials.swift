@@ -26,8 +26,10 @@ import Entities
 import Foundation
 import UseCases
 
-/// Fetch credentials from the database to display to users
+/// Fetch credentials from the database to display to users.
+/// Runs off the caller's actor because it decrypts every login item.
 protocol FetchCredentialsUseCase: Sendable {
+    @concurrent
     func execute(userId: String,
                  identifiers: [ASCredentialServiceIdentifier],
                  params: ASPasskeyCredentialRequestParameters?) async throws -> CredentialsFetchResult
@@ -66,6 +68,7 @@ final class FetchCredentials: FetchCredentialsUseCase {
         logger = .init(manager: logManager)
     }
 
+    @concurrent
     func execute(userId: String,
                  identifiers: [ASCredentialServiceIdentifier],
                  params: ASPasskeyCredentialRequestParameters?) async throws -> CredentialsFetchResult {

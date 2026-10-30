@@ -23,8 +23,10 @@ import Core
 import Entities
 import Foundation
 
-/// Empty credential database and index all existing login items
+/// Empty credential database and index all existing login items.
+/// Runs off the caller's actor because it decrypts every login item of every account.
 public protocol IndexAllLoginItemsUseCase: Sendable {
+    @concurrent
     func execute() async throws
 }
 
@@ -59,6 +61,7 @@ public final class IndexAllLoginItems: @unchecked Sendable, IndexAllLoginItemsUs
         logger = .init(manager: logManager)
     }
 
+    @concurrent
     public func execute() async throws {
         let start = Date()
         logger.trace("Indexing all login items")

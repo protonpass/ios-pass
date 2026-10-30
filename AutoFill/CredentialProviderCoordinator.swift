@@ -47,6 +47,7 @@ final class CredentialProviderCoordinator: DeinitPrintable {
     private weak var rootViewController: UIViewController?
     private weak var context: ASCredentialProviderExtensionContext?
     private var cancellables = Set<AnyCancellable>()
+    private var createLoginTask: Task<Void, Never>?
 
     // Use cases
     private let completeConfiguration = dependency(\AutoFillUseCaseContainer.completeConfiguration)
@@ -416,6 +417,8 @@ private extension CredentialProviderCoordinator {
         guard request.appName == nil else { return [] }
         do {
             _ = try await userEventsSynchronizer.sync(userId: userId, readOnly: true)
+        } catch let error as CancellationError {
+            throw error
         } catch {
             logger.error(error)
         }
@@ -426,8 +429,10 @@ private extension CredentialProviderCoordinator {
     }
 
     func createLoginForSavePassword(_ request: PasswordSaveRequest, userId: String) {
-        Task { [weak self] in
+        guard createLoginTask == nil else { return }
+        createLoginTask = Task { [weak self] in
             guard let self else { return }
+            defer { createLoginTask = nil }
             do {
                 try await userManager.switchActiveUser(with: userId, onMemory: true)
                 await appContentManager.refresh(userId: userId)
