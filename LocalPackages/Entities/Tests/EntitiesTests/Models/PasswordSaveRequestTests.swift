@@ -69,6 +69,13 @@ struct PasswordSaveRequestTests {
                                            passwordLocked: true))
     }
 
+    @Test func `an identifier without a host has no website and is its own title`() {
+        let sut = request(identifier: .init(identifier: "about:blank", type: .URL))
+
+        #expect(sut.website == nil)
+        #expect(sut.proposedTitle == "about:blank")
+    }
+
     @Test func `a web identifier has no app name`() {
         #expect(request().appName == nil)
     }
@@ -90,6 +97,14 @@ struct PasswordSaveRequestTests {
                                            url: nil,
                                            autofill: false,
                                            passwordLocked: true))
+    }
+
+    @available(iOS 26.2, *)
+    @Test func `an app identifier without a display name is named by its identifier`() {
+        let sut = request(identifier: .init(identifier: "ABCDE12345.com.netflix.Netflix", type: .app))
+
+        #expect(sut.appName == "ABCDE12345.com.netflix.Netflix")
+        #expect(sut.website == nil)
     }
 
     @available(iOS 26.2, *)

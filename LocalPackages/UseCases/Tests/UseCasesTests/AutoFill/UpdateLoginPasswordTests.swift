@@ -49,9 +49,16 @@ struct UpdateLoginPasswordTests {
     @Test func `updates with the item's user and share`() async throws {
         let content = loginContent(password: "old-pass")
         itemRepository.stubbedGetItemContentResult = content
+        var fetches: [String] = []
+        itemRepository.closureGetItemContent = { [itemRepository] in
+            if let fetch = itemRepository.invokedGetItemContentParameters {
+                fetches.append("\(fetch.shareId)/\(fetch.itemId)")
+            }
+        }
 
         _ = try await UpdateLoginPassword(itemRepository: itemRepository)(item: content, password: "new-pass")
 
+        #expect(fetches == ["share/item", "share/item"])
         let parameters = try #require(itemRepository.invokedUpdateItemParameters)
         #expect(parameters.userId == "user")
         #expect(parameters.shareId == "share")
@@ -80,6 +87,18 @@ struct UpdateLoginPasswordTests {
             try await UpdateLoginPassword(itemRepository: itemRepository)(item: content, password: "new-pass")
         }
         #expect(!itemRepository.invokedUpdateItemfunction)
+    }
+
+    @Test func `throws when the item is gone after the update`() async {
+        let content = loginContent(password: "old-pass")
+        itemRepository.stubbedGetItemContentResult = content
+        itemRepository.closureUpdateItem = { [itemRepository] in
+            itemRepository.stubbedGetItemContentResult = nil
+        }
+
+        await #expect(throws: PassError.self) {
+            try await UpdateLoginPassword(itemRepository: itemRepository)(item: content, password: "new-pass")
+        }
     }
 
     @Test func `throws when the item is not a login`() async {
