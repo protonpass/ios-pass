@@ -44,7 +44,9 @@ final class SavePasswordViewModel {
     }
 
     var serviceName: String {
-        request.website.flatMap { URL(string: $0)?.host } ?? request.serviceIdentifier.identifier
+        request.appName
+            ?? request.website.flatMap { URL(string: $0)?.host }
+            ?? request.serviceIdentifier.identifier
     }
 
     var newItemThumbnail: ItemThumbnailData {
@@ -56,15 +58,15 @@ final class SavePasswordViewModel {
     }
 
     func reloadMatches() async {
-        guard let selectedUser else { return }
+        guard let user = selectedUser else { return }
         matches = .fetching
+        // A retry runs outside `.task(id:)`, so cancellation alone can't drop a load for a deselected account
         do {
-            let items = try await loadMatches(selectedUser)
-            // A newer account selection cancels this load and owns the result
-            guard !Task.isCancelled else { return }
+            let items = try await loadMatches(user)
+            guard selectedUser == user else { return }
             matches = .fetched(items)
         } catch {
-            guard !Task.isCancelled else { return }
+            guard selectedUser == user else { return }
             matches = .error(error)
         }
     }

@@ -412,6 +412,8 @@ private extension CredentialProviderCoordinator {
     }
 
     func savePasswordMatches(for request: PasswordSaveRequest, userId: String) async throws -> [ItemUiModel] {
+        // An App ID is not a host, so it matches no login
+        guard request.appName == nil else { return [] }
         do {
             _ = try await userEventsSynchronizer.sync(userId: userId, readOnly: true)
         } catch {

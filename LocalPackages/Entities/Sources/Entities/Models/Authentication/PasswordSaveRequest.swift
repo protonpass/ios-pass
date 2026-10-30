@@ -50,12 +50,21 @@ public struct PasswordSaveRequest: Sendable, Equatable {
         event != .generatedPasswordFilled
     }
 
+    /// Set for a native app's request, whose identifier is an App ID rather than a website
+    public var appName: String? {
+        guard #available(iOS 26.2, macOS 26.2, *), serviceIdentifier.type == .app else { return nil }
+        return serviceIdentifier.displayName ?? serviceIdentifier.identifier
+    }
+
     public var website: String? {
         guard let url = serviceURL, let scheme = url.scheme, let host = url.host else { return nil }
         return "\(scheme)://\(host)"
     }
 
     public var proposedTitle: String {
+        if let appName {
+            return appName
+        }
         if let title, !title.isEmpty {
             return title
         }
@@ -74,6 +83,7 @@ public struct PasswordSaveRequest: Sendable, Equatable {
 
 private extension PasswordSaveRequest {
     var serviceURL: URL? {
+        guard appName == nil else { return nil }
         let identifier = serviceIdentifier.identifier
         if let url = URL(string: identifier), url.scheme != nil {
             return url

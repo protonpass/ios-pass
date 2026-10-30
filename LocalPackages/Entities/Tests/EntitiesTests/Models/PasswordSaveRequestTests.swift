@@ -69,7 +69,29 @@ struct PasswordSaveRequestTests {
                                            passwordLocked: true))
     }
 
+    @Test func `a web identifier has no app name`() {
+        #expect(request().appName == nil)
+    }
+
     #if os(iOS)
+    @available(iOS 26.2, *)
+    @Test func `an app identifier proposes the display name as title and no website`() {
+        let sut = request(identifier: .init(identifier: "ABCDE12345.com.netflix.Netflix",
+                                            type: .app,
+                                            displayName: "Netflix"),
+                          title: "Sign in")
+
+        #expect(sut.appName == "Netflix")
+        #expect(sut.proposedTitle == "Netflix")
+        #expect(sut.website == nil)
+        #expect(sut.creationType == .login(title: "Netflix",
+                                           email: "eric@proton.me",
+                                           password: "s3cret-Pass",
+                                           url: nil,
+                                           autofill: false,
+                                           passwordLocked: true))
+    }
+
     @available(iOS 26.2, *)
     @Test func `username and password come from the request credential`() {
         let sut = PasswordSaveRequest(asRequest(title: "Netflix", event: .userInitiated))
