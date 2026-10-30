@@ -54,11 +54,9 @@ public struct SavePasswordView: View {
                                    selectedUser: $viewModel.selectedUser,
                                    onClose: onClose)
 
-                if viewModel.users.count < 2 {
-                    Text("Save new password", bundle: .module)
-                        .font(.largeTitle.bold())
-                        .foregroundStyle(PassColor.textNorm)
-                }
+                Text("Save new password", bundle: .module)
+                    .font(.largeTitle.bold())
+                    .foregroundStyle(PassColor.textNorm)
 
                 CreateNewItemCard(serviceName: viewModel.serviceName,
                                   title: viewModel.request.proposedTitle,
@@ -125,18 +123,22 @@ private struct CreateNewItemCard: View {
     let onCreate: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: DesignConstant.sectionPadding) {
+        VStack(alignment: .leading, spacing: 0) {
             Text("Create new item for \(serviceName):", bundle: .module)
                 .font(.callout.bold())
                 .foregroundStyle(PassColor.textNorm)
+                .padding(.bottom, DesignConstant.sectionPadding / 2)
 
             SavePasswordItemRow(thumbnail: thumbnail, title: title, username: username)
+                .padding(.top, DesignConstant.sectionPadding)
+                .padding(.bottom, 12)
 
             CapsuleTextButton(title: #localized("Create new item", bundle: .module),
                               titleColor: PassColor.textInvert,
                               backgroundColor: PassColor.loginInteractionNormMajor1,
-                              height: 48,
+                              height: 50,
                               action: onCreate)
+                .padding(.top, DesignConstant.sectionPadding)
         }
         .padding()
         .roundedDetailSection()
@@ -155,24 +157,27 @@ private struct UpdateExistingItemSection: View {
                 .frame(maxWidth: .infinity)
 
         case let .fetched(items) where !items.isEmpty:
-            VStack(alignment: .leading, spacing: DesignConstant.sectionPadding / 2) {
+            VStack(alignment: .leading, spacing: 0) {
                 Text("Update existing item", bundle: .module)
                     .font(.callout.bold())
                     .foregroundStyle(PassColor.textNorm)
+                    .padding(.vertical, DesignConstant.sectionPadding)
 
-                ForEach(items) { item in
-                    Button(action: { onSelect(item) }, label: {
-                        HStack {
-                            SavePasswordItemRow(thumbnail: item.thumbnailData(),
-                                                title: item.title,
-                                                username: item.description)
-                            Image(systemName: "chevron.right")
-                                .foregroundStyle(PassColor.textWeak)
-                        }
-                        .padding()
-                        .roundedDetailSection()
-                    })
-                    .buttonStyle(.plain)
+                VStack(spacing: 12) {
+                    ForEach(items) { item in
+                        Button(action: { onSelect(item) }, label: {
+                            HStack(spacing: DesignConstant.sectionPadding) {
+                                SavePasswordItemRow(thumbnail: item.thumbnailData(),
+                                                    title: item.title,
+                                                    username: item.description)
+                                Image(systemName: "chevron.right")
+                                    .foregroundStyle(PassColor.textWeak)
+                            }
+                            .padding()
+                            .roundedDetailSection()
+                        })
+                        .buttonStyle(.plain)
+                    }
                 }
             }
 
