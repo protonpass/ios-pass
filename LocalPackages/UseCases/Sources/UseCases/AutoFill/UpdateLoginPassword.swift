@@ -38,12 +38,23 @@ public struct UpdateLoginPassword: UpdateLoginPasswordUseCase {
                                                                     itemId: item.itemId) else {
             throw PassError.itemNotFound(item)
         }
-        guard content.loginItem != nil else {
+        guard let login = content.loginItem else {
             throw PassError.credentialProvider(.notLogInItem)
         }
 
-        var newContent = content.protobuf
-        newContent.content.login.password = password
+        let newData = LogInItemData(email: login.email,
+                                    username: login.username,
+                                    password: password,
+                                    totpUri: login.totpUri,
+                                    urls: login.urls,
+                                    autofillUrls: login.resolvedAutofillUrls,
+                                    allowedAndroidApps: login.allowedAndroidApps,
+                                    passkeys: login.passkeys)
+        let newContent = ItemContentProtobuf(name: content.name,
+                                             note: content.note,
+                                             itemUuid: content.itemUuid,
+                                             data: .login(newData),
+                                             customFields: content.customFields)
         try await itemRepository.updateItem(userId: content.userId,
                                             oldItem: content.item,
                                             newItemContent: newContent,

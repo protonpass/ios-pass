@@ -33,7 +33,8 @@ struct UpdateLoginPasswordTests {
     }
 
     @Test func `replaces only the password`() async throws {
-        let content = loginContent(password: "old-pass")
+        let content = loginContent(password: "old-pass",
+                                   autofillUrls: [.init(url: "https://example.com", mode: .exact)])
         itemRepository.stubbedGetItemContentResult = content
 
         _ = try await UpdateLoginPassword(itemRepository: itemRepository)(item: content, password: "new-pass")
@@ -44,6 +45,18 @@ struct UpdateLoginPasswordTests {
         expected.content.login.password = "new-pass"
         #expect(sent == expected)
         #expect(sent.content.login.password == "new-pass")
+    }
+
+    @Test func `fills the autofill urls of a login saved before they existed`() async throws {
+        let content = loginContent(password: "old-pass")
+        itemRepository.stubbedGetItemContentResult = content
+
+        _ = try await UpdateLoginPassword(itemRepository: itemRepository)(item: content, password: "new-pass")
+
+        let parameters = try #require(itemRepository.invokedUpdateItemParameters)
+        let sent = try #require(parameters.newItemContent as? ItemContentProtobuf)
+        #expect(sent.content.login.urls == ["https://example.com"])
+        #expect(sent.content.login.autofillUrls.map(\.url) == ["https://example.com"])
     }
 
     @Test func `updates with the item's user and share`() async throws {
@@ -127,11 +140,11 @@ struct UpdateLoginPasswordTests {
 
 private struct UpdateFailure: Error {}
 
-private func loginContent(password: String) -> ItemContent {
+private func loginContent(password: String, autofillUrls: [AutofillUrl] = []) -> ItemContent {
     ItemContent(shareId: "share", itemUuid: "uuid", userId: "user",
                 item: .random(itemId: "item"),
                 name: "Netflix", note: "Family account",
-                contentData: .login(.mock(password: password)),
+                contentData: .login(.mock(password: password, autofillUrls: autofillUrls)),
                 customFields: [],
                 simpleLoginNote: nil)
 }
