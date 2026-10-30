@@ -459,7 +459,7 @@ private extension CreateEditLoginView {
                     .foregroundStyle(PassColor.textNorm)
                     .keyboardType(.emailAddress)
                     .submitLabel(.next)
-                    .onSubmit { focusedField = .password }
+                    .onSubmit { focusedField = viewModel.isPasswordLocked ? .totp : .password }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -516,7 +516,7 @@ private extension CreateEditLoginView {
                     .focused($focusedField, equals: .username)
                     .foregroundStyle(PassColor.textNorm)
                     .submitLabel(.next)
-                    .onSubmit { focusedField = .password }
+                    .onSubmit { focusedField = viewModel.isPasswordLocked ? .totp : .password }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 

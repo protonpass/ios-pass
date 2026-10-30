@@ -357,6 +357,8 @@ private extension CredentialProviderCoordinator {
 
     func handleSavePasswordItemCreation(_ type: ItemContentType) {
         addNewEvent(type: .create(type))
+        // Covers the create screen, whose Create button comes back before the request completes
+        showLoadingHud()
         Task { [weak self] in
             guard let self, let context else { return }
             if getSharedPreferences().quickTypeBar {
