@@ -60,13 +60,14 @@ final class SavePasswordViewModel {
     func reloadMatches() async {
         guard let user = selectedUser else { return }
         matches = .fetching
-        // A retry runs outside `.task(id:)`, so cancellation alone can't drop a load for a deselected account
+        // Both checks: a retry runs outside `.task(id:)` so it is never cancelled, and a cancelled load
+        // can still find its account selected again (A → B → A)
         do {
             let items = try await loadMatches(user)
-            guard selectedUser == user else { return }
+            guard !Task.isCancelled, selectedUser == user else { return }
             matches = .fetched(items)
         } catch {
-            guard selectedUser == user else { return }
+            guard !Task.isCancelled, selectedUser == user else { return }
             matches = .error(error)
         }
     }
