@@ -63,7 +63,7 @@ public struct UpdatePasswordView: View {
                 }
 
                 Text(verbatim: item.title)
-                    .font(.largeTitle.bold())
+                    .font(.title.bold())
                     .foregroundStyle(PassColor.textNorm)
 
                 VStack(spacing: 0) {

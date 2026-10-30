@@ -55,7 +55,7 @@ public struct SavePasswordView: View {
                                    onClose: onClose)
 
                 Text("Save new password", bundle: .module)
-                    .font(.largeTitle.bold())
+                    .font(.title.bold())
                     .foregroundStyle(PassColor.textNorm)
 
                 CreateNewItemCard(serviceName: viewModel.serviceName,
@@ -125,7 +125,7 @@ private struct CreateNewItemCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("Create new item for \(serviceName):", bundle: .module)
-                .font(.callout.bold())
+                .font(.subheadline.weight(.semibold))
                 .foregroundStyle(PassColor.textNorm)
                 .padding(.bottom, DesignConstant.sectionPadding / 2)
 
@@ -134,14 +134,14 @@ private struct CreateNewItemCard: View {
                 .padding(.bottom, 12)
 
             CapsuleTextButton(title: #localized("Create new item", bundle: .module),
-                              titleColor: PassColor.textInvert,
-                              backgroundColor: PassColor.loginInteractionNormMajor1,
+                              titleColor: PassColor.loginInteractionNormMinor1,
+                              backgroundColor: PassColor.loginInteractionNormMajor2,
                               height: 50,
                               action: onCreate)
                 .padding(.top, DesignConstant.sectionPadding)
         }
         .padding()
-        .roundedDetailSection()
+        .roundedEditableSection()
     }
 }
 
@@ -159,7 +159,7 @@ private struct UpdateExistingItemSection: View {
         case let .fetched(items) where !items.isEmpty:
             VStack(alignment: .leading, spacing: 0) {
                 Text("Update existing item", bundle: .module)
-                    .font(.callout.bold())
+                    .font(.subheadline.weight(.semibold))
                     .foregroundStyle(PassColor.textNorm)
                     .padding(.vertical, DesignConstant.sectionPadding)
 
@@ -170,11 +170,13 @@ private struct UpdateExistingItemSection: View {
                                 SavePasswordItemRow(thumbnail: item.thumbnailData(),
                                                     title: item.title,
                                                     username: item.description)
-                                Image(systemName: "chevron.right")
+                                IconProvider.chevronRight
+                                    .resizable()
+                                    .frame(width: 20, height: 20)
                                     .foregroundStyle(PassColor.textWeak)
                             }
                             .padding()
-                            .roundedDetailSection()
+                            .roundedEditableSection()
                         })
                         .buttonStyle(.plain)
                     }
