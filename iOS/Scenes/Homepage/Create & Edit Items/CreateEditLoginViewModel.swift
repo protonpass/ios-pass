@@ -147,9 +147,7 @@ final class CreateEditLoginViewModel: BaseCreateEditItemViewModel, DeinitPrintab
                     .map { .init(value: .init(url: $0, mode: .default)) }
             }
 
-            // We only show upsell button when in create mode
-            // because we want to let users access their data in edit mode
-            // even when they've reached limitations
+            // Edit mode skips this check so users past the 2FA limit keep access to their data
             Task { [weak self] in
                 guard let self else { return }
                 do {
@@ -253,7 +251,6 @@ final class CreateEditLoginViewModel: BaseCreateEditItemViewModel, DeinitPrintab
     }
 
     override func additionalEdit() async throws -> AdditionalItemEditResult {
-        // Create new alias item if applicable
         let userId = try await userManager.getActiveUserId()
         guard let aliasCreationInfo = generateAliasCreationInfo(),
               let aliasItemContent = generateAliasItemContent() else { return .default }
@@ -269,7 +266,7 @@ final class CreateEditLoginViewModel: BaseCreateEditItemViewModel, DeinitPrintab
         if originalTotpUri.isEmpty, !totpUri.isEmpty {
             [.twoFaCreation]
         } else if totpUri != sanitizeTotpUriForEditing(originalTotpUri) {
-            // The edited URI != the URI for editing
+            // totpUri was loaded sanitized, so compare against the sanitized original
             [.twoFaUpdate]
         } else {
             []

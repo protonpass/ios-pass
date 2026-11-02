@@ -80,6 +80,21 @@ struct PasswordSaveRequestTests {
         #expect(request().appName == nil)
     }
 
+    @Test func `the service name is the host even when the request has a title`() {
+        let sut = request(identifier: .init(identifier: "https://www.netflix.com/login", type: .URL),
+                          title: "Netflix")
+
+        #expect(sut.serviceName == "www.netflix.com")
+    }
+
+    @Test func `a domain identifier is its own service name`() {
+        #expect(request().serviceName == "netflix.com")
+    }
+
+    @Test func `an identifier without a host is its own service name`() {
+        #expect(request(identifier: .init(identifier: "about:blank", type: .URL)).serviceName == "about:blank")
+    }
+
     #if os(iOS)
     @available(iOS 26.2, *)
     @Test func `an app identifier proposes the display name as title and no website`() {
@@ -105,6 +120,16 @@ struct PasswordSaveRequestTests {
 
         #expect(sut.appName == "ABCDE12345.com.netflix.Netflix")
         #expect(sut.website == nil)
+    }
+
+    @available(iOS 26.2, *)
+    @Test func `an app identifier is named by its display name`() {
+        let sut = request(identifier: .init(identifier: "ABCDE12345.com.netflix.Netflix",
+                                            type: .app,
+                                            displayName: "Netflix"),
+                          title: "Sign in")
+
+        #expect(sut.serviceName == "Netflix")
     }
 
     @available(iOS 26.2, *)

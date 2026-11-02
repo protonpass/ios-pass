@@ -58,7 +58,7 @@ public struct SavePasswordView: View {
                     .font(.title.bold())
                     .foregroundStyle(PassColor.textNorm)
 
-                CreateNewItemCard(serviceName: viewModel.serviceName,
+                CreateNewItemCard(serviceName: viewModel.request.serviceName,
                                   title: viewModel.request.proposedTitle,
                                   username: viewModel.request.username,
                                   thumbnail: viewModel.newItemThumbnail,

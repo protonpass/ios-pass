@@ -31,7 +31,6 @@ public struct UpdatePasswordView: View {
     private let onUpdate: () async -> Void
     private let onClose: () -> Void
 
-    /// The Update button comes back when `onUpdate` returns: a successful update completes the request instead
     public init(item: ItemUiModel,
                 onUpdate: @escaping () async -> Void,
                 onClose: @escaping () -> Void) {

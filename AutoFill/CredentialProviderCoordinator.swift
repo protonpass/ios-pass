@@ -638,9 +638,6 @@ private extension CredentialProviderCoordinator {
             }
             logOut(userId: userId) { [weak self] in
                 guard let self else { return }
-                // swiftlint:disable:next todo
-                // TODO: should we always call the cancelAutoFill as we will be able to have multiple account for one user
-                // this means we should in some case only reload the data to remove the deleted content.
                 cancelAutoFill(reason: .failed, context: context)
             }
             return

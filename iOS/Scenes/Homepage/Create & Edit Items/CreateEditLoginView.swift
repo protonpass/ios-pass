@@ -219,7 +219,7 @@ private extension CreateEditLoginView {
             switch focusedField {
             case .email, .emailOrUsername:
                 emailTextFieldToolbar
-                    .animationsDisabled() // Disable animation when switching between toolbars
+                    .animationsDisabled()
 
             case .username:
                 generateUsernameButton
@@ -777,7 +777,6 @@ private struct WebsiteSection<Field: Hashable>: View {
         if viewModel.autofillUrls.first?.value.url.isEmpty == false {
             Button(action: {
                 if viewModel.autofillUrls.last?.value.url.isEmpty == false {
-                    // Only add new URL when last URL has value to avoid adding blank URLs
                     viewModel.autofillUrls.append(.init(value: .init(url: "",
                                                                      mode: .default)))
                 }

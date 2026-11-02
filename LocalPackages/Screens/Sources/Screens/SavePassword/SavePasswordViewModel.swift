@@ -30,7 +30,6 @@ final class SavePasswordViewModel {
     var selectedUser: UserUiModel?
     private(set) var matches: FetchableObject<[ItemUiModel]> = .fetching
 
-    @ObservationIgnored
     private let loadMatches: (UserUiModel) async throws -> [ItemUiModel]
 
     init(request: PasswordSaveRequest,
@@ -41,12 +40,6 @@ final class SavePasswordViewModel {
         self.users = users
         self.selectedUser = selectedUser
         self.loadMatches = loadMatches
-    }
-
-    var serviceName: String {
-        request.appName
-            ?? request.website.flatMap { URL(string: $0)?.host }
-            ?? request.serviceIdentifier.identifier
     }
 
     var newItemThumbnail: ItemThumbnailData {
@@ -60,8 +53,6 @@ final class SavePasswordViewModel {
     func reloadMatches() async {
         guard let user = selectedUser else { return }
         matches = .fetching
-        // Both checks: a retry runs outside `.task(id:)` so it is never cancelled, and a cancelled load
-        // can still find its account selected again (A → B → A)
         do {
             let items = try await loadMatches(user)
             guard !Task.isCancelled, selectedUser == user else { return }

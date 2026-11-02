@@ -26,8 +26,6 @@ import Entities
 import Foundation
 import UseCases
 
-/// Fetch credentials from the database to display to users.
-/// Runs off the caller's actor because it decrypts every login item.
 protocol FetchCredentialsUseCase: Sendable {
     @concurrent
     func execute(userId: String,

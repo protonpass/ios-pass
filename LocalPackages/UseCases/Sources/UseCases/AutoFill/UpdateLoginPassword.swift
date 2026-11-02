@@ -22,7 +22,6 @@ import Client
 import Entities
 
 public protocol UpdateLoginPasswordUseCase: Sendable {
-    /// Every other field of the login is left unchanged.
     func callAsFunction(item: any ItemIdentifiable, password: String) async throws -> ItemContent
 }
 
