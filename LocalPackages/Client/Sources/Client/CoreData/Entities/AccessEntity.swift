@@ -62,6 +62,20 @@ extension AccessEntity {
     @NSManaged var folderMaxCount: Int64
     @NSManaged var folderMaxChildren: Int64
     @NSManaged var folderMaxDepth: Int64
+
+    @NSManaged var storageMaxFileSize: Int64
+
+    @NSManaged var customFields: Bool
+    @NSManaged var itemHistory: Bool
+    @NSManaged var itemSharing: Bool
+    @NSManaged var folderSharing: Bool
+    @NSManaged var publicLinkCreationAllowed: Bool
+
+    @NSManaged var monitorInactive2FA: Bool
+    @NSManaged var monitorDarkWeb: Bool
+    @NSManaged var monitorMaxCustomEmails: Int64
+    @NSManaged var monitorCompromisedPasswords: Bool
+    @NSManaged var monitorDeduplication: Bool
 }
 
 extension AccessEntity {
@@ -76,12 +90,23 @@ extension AccessEntity {
                         aliasLimit: aliasLimit == -1 ? nil : Int(aliasLimit),
                         totpLimit: totpLimit == -1 ? nil : Int(totpLimit),
                         storageAllowed: storageAllowed,
+                        storageMaxFileSize: Int(storageMaxFileSize),
                         storageUsed: Int(storageUsed),
                         storageQuota: Int(storageQuota),
                         folderAllowed: folderAllowed,
                         folderMaxCount: folderMaxCount == -1 ? nil : Int(folderMaxCount),
                         folderMaxChildren: folderMaxChildren == -1 ? nil : Int(folderMaxChildren),
-                        folderMaxDepth: folderMaxDepth == -1 ? nil : Int(folderMaxDepth))
+                        folderMaxDepth: folderMaxDepth == -1 ? nil : Int(folderMaxDepth),
+                        customFields: customFields,
+                        itemHistory: itemHistory,
+                        itemSharing: itemSharing,
+                        folderSharing: folderSharing,
+                        publicLinkCreationAllowed: publicLinkCreationAllowed,
+                        monitorInactive2FA: monitorInactive2FA,
+                        monitorDarkWeb: monitorDarkWeb,
+                        monitorMaxCustomEmails: Int(monitorMaxCustomEmails),
+                        monitorCompromisedPasswords: monitorCompromisedPasswords,
+                        monitorDeduplication: monitorDeduplication)
 
         let userAliasSyncData = UserAliasSyncData(defaultShareID: defaultShareID,
                                                   aliasSyncEnabled: aliasSyncEnabled,
@@ -127,5 +152,19 @@ extension AccessEntity {
         folderMaxCount = Int64(plan.folderMaxCount ?? -1)
         folderMaxDepth = Int64(plan.folderMaxDepth ?? -1)
         folderMaxChildren = Int64(plan.folderMaxChildren ?? -1)
+
+        storageMaxFileSize = Int64(plan.storageMaxFileSize)
+
+        customFields = plan.customFields
+        itemHistory = plan.itemHistory
+        itemSharing = plan.itemSharing
+        folderSharing = plan.folderSharing
+        publicLinkCreationAllowed = plan.publicLinkCreationAllowed
+
+        monitorInactive2FA = plan.monitorInactive2FA
+        monitorDarkWeb = plan.monitorDarkWeb
+        monitorMaxCustomEmails = Int64(plan.monitorMaxCustomEmails)
+        monitorCompromisedPasswords = plan.monitorCompromisedPasswords
+        monitorDeduplication = plan.monitorDeduplication
     }
 }

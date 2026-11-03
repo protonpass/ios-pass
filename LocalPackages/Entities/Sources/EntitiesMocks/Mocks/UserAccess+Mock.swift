@@ -32,12 +32,23 @@ public extension Plan {
         aliasLimit: Int? = 50,
         totpLimit: Int? = 10,
         storageAllowed: Bool = false,
+        storageMaxFileSize: Int = 100,
         storageUsed: Int = 100,
         storageQuota: Int = 200,
         folderAllowed: Bool = false,
         folderMaxCount: Int =  5,
         folderMaxChildren: Int = 10,
-        folderMaxDepth: Int = 10
+        folderMaxDepth: Int = 10,
+        customFields: Bool = true,
+        itemHistory: Bool = true,
+        itemSharing: Bool = true,
+        folderSharing: Bool = false,
+        publicLinkCreationAllowed: Bool = true,
+        monitorInactive2FA: Bool = true,
+        monitorDarkWeb: Bool = true,
+        monitorMaxCustomEmails: Int = 10,
+        monitorCompromisedPasswords: Bool = true,
+        monitorDeduplication: Bool = true
     ) -> Plan {
         Plan(
             type: type,
@@ -50,12 +61,23 @@ public extension Plan {
             aliasLimit: aliasLimit,
             totpLimit: totpLimit,
             storageAllowed: storageAllowed,
+            storageMaxFileSize: storageMaxFileSize,
             storageUsed: storageUsed,
             storageQuota: storageQuota,
             folderAllowed: folderAllowed,
             folderMaxCount: folderMaxCount,
             folderMaxChildren: folderMaxChildren,
-            folderMaxDepth: folderMaxDepth
+            folderMaxDepth: folderMaxDepth,
+            customFields: customFields,
+            itemHistory: itemHistory,
+            itemSharing: itemSharing,
+            folderSharing: folderSharing,
+            publicLinkCreationAllowed: publicLinkCreationAllowed,
+            monitorInactive2FA: monitorInactive2FA,
+            monitorDarkWeb: monitorDarkWeb,
+            monitorMaxCustomEmails: monitorMaxCustomEmails,
+            monitorCompromisedPasswords: monitorCompromisedPasswords,
+            monitorDeduplication: monitorDeduplication
         )
     }
     static let mockBusinessPlan: Plan = .mock(type: "business")

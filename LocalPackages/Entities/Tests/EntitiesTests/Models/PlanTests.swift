@@ -19,6 +19,7 @@
 // along with Proton Pass. If not, see https://www.gnu.org/licenses/.
 
 @testable import Entities
+import EntitiesMocks
 import Testing
 
 @Suite(.tags(.entity))
@@ -32,21 +33,6 @@ struct PlanTests {
 
 private extension PlanTests {
     func plan(type: String, trialEnd: Int?) -> Plan {
-        Plan(type: type,
-             internalName: "test",
-             displayName: "test",
-             hideUpgrade: false,
-             manageAlias: false,
-             trialEnd: trialEnd,
-             vaultLimit: nil,
-             aliasLimit: nil,
-             totpLimit: nil,
-             storageAllowed: false,
-             storageUsed: 1,
-             storageQuota: 2,
-             folderAllowed: false,
-             folderMaxCount: 5,
-             folderMaxChildren: 5,
-             folderMaxDepth: 5)
+        .mock(type: type, trialEnd: trialEnd)
     }
 }

@@ -44,12 +44,25 @@ public struct Plan: Decodable, Hashable, Sendable {
     public let manageAlias: Bool
 
     public let storageAllowed: Bool
+    public let storageMaxFileSize: Int
     public let storageUsed: Int
     public let storageQuota: Int
     public let folderAllowed: Bool
     public let folderMaxCount: Int?
     public let folderMaxChildren: Int?
     public let folderMaxDepth: Int?
+
+    public let customFields: Bool
+    public let itemHistory: Bool
+    public let itemSharing: Bool
+    public let folderSharing: Bool
+    public let publicLinkCreationAllowed: Bool
+
+    public let monitorInactive2FA: Bool
+    public let monitorDarkWeb: Bool
+    public let monitorMaxCustomEmails: Int
+    public let monitorCompromisedPasswords: Bool
+    public let monitorDeduplication: Bool
 
     /// Enum representation of `type`
     public enum PlanType {
@@ -98,6 +111,29 @@ public struct Plan: Decodable, Hashable, Sendable {
                             maxFolderDepth: folderMaxDepth)
     }
 
+    public var storage: StorageLimits {
+        StorageLimits(allowed: storageAllowed,
+                      maxFileSizeInBytes: storageMaxFileSize,
+                      used: storageUsed,
+                      quota: storageQuota)
+    }
+
+    public var features: PlanFeatures {
+        PlanFeatures(customFields: customFields,
+                     itemHistory: itemHistory,
+                     itemSharing: itemSharing,
+                     folderSharing: folderSharing,
+                     publicLinkCreation: publicLinkCreationAllowed)
+    }
+
+    public var monitorFeatures: MonitorFeatures {
+        MonitorFeatures(inactive2FA: monitorInactive2FA,
+                        darkWeb: monitorDarkWeb,
+                        maxCustomEmails: monitorMaxCustomEmails,
+                        compromisedPasswords: monitorCompromisedPasswords,
+                        deduplication: monitorDeduplication)
+    }
+
     public init(type: String,
                 internalName: String,
                 displayName: String,
@@ -108,12 +144,23 @@ public struct Plan: Decodable, Hashable, Sendable {
                 aliasLimit: Int? = nil,
                 totpLimit: Int? = nil,
                 storageAllowed: Bool,
+                storageMaxFileSize: Int,
                 storageUsed: Int,
                 storageQuota: Int,
                 folderAllowed: Bool,
                 folderMaxCount: Int?,
                 folderMaxChildren: Int?,
-                folderMaxDepth: Int?) {
+                folderMaxDepth: Int?,
+                customFields: Bool,
+                itemHistory: Bool,
+                itemSharing: Bool,
+                folderSharing: Bool,
+                publicLinkCreationAllowed: Bool,
+                monitorInactive2FA: Bool,
+                monitorDarkWeb: Bool,
+                monitorMaxCustomEmails: Int,
+                monitorCompromisedPasswords: Bool,
+                monitorDeduplication: Bool) {
         self.type = type
         self.internalName = internalName
         self.displayName = displayName
@@ -124,11 +171,22 @@ public struct Plan: Decodable, Hashable, Sendable {
         self.totpLimit = totpLimit
         self.manageAlias = manageAlias
         self.storageAllowed = storageAllowed
+        self.storageMaxFileSize = storageMaxFileSize
         self.storageUsed = storageUsed
         self.storageQuota = storageQuota
         self.folderAllowed = folderAllowed
         self.folderMaxCount = folderMaxCount
         self.folderMaxChildren = folderMaxChildren
         self.folderMaxDepth = folderMaxDepth
+        self.customFields = customFields
+        self.itemHistory = itemHistory
+        self.itemSharing = itemSharing
+        self.folderSharing = folderSharing
+        self.publicLinkCreationAllowed = publicLinkCreationAllowed
+        self.monitorInactive2FA = monitorInactive2FA
+        self.monitorDarkWeb = monitorDarkWeb
+        self.monitorMaxCustomEmails = monitorMaxCustomEmails
+        self.monitorCompromisedPasswords = monitorCompromisedPasswords
+        self.monitorDeduplication = monitorDeduplication
     }
 }
