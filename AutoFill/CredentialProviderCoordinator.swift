@@ -338,21 +338,9 @@ private extension CredentialProviderCoordinator {
                 handle(error: error)
             }
         }
-        let handleCancellation: () -> Void = { [weak self] in
-            guard let self else { return }
-            cancelAutoFill(reason: .userCanceled, context: context)
+        showViewWithLocalAuthentication(context: context) { onClose in
+            PasswordGeneratorView(mode: .autofill, onResult: handleResult, onClose: onClose)
         }
-        let handleAuthenticationFailure: (String?) -> Void = { [weak self] errorMessage in
-            guard let self else { return }
-            handle(error: PassError.credentialProvider(.failedToAuthenticate(errorMessage)))
-        }
-        let view = PasswordGeneratorView(mode: .autofill,
-                                         onResult: handleResult,
-                                         onClose: handleCancellation)
-            .localAuthentication(delayed: true,
-                                 logOutButtonMode: .topBarTrailing(onClose: handleCancellation),
-                                 onFailure: handleAuthenticationFailure)
-        showView(view)
     }
 
     func handleSavePasswordItemCreation(_ type: ItemContentType) {
@@ -384,33 +372,40 @@ private extension CredentialProviderCoordinator {
             return
         }
 
-        let handleCancellation: () -> Void = { [weak self] in
+        showViewWithLocalAuthentication(context: context) { onClose in
+            SavePasswordView(request: request,
+                             users: users,
+                             selectedUser: activeUser,
+                             loadMatches: { [weak self] user in
+                                 guard let self else { return [] }
+                                 return try await savePasswordMatches(for: request, userId: user.id)
+                             },
+                             onCreate: { [weak self] user in
+                                 guard let self else { return }
+                                 createLoginForSavePassword(request, userId: user.id)
+                             },
+                             onSelect: { [weak self] item in
+                                 guard let self, #available(iOS 26.2, *) else { return }
+                                 presentUpdatePassword(item, request: request, context: context)
+                             },
+                             onClose: onClose)
+        }
+    }
+
+    func showViewWithLocalAuthentication(context: ASCredentialProviderExtensionContext,
+                                         _ makeView: (_ onClose: @escaping () -> Void) -> some View) {
+        let onClose: () -> Void = { [weak self] in
             guard let self else { return }
             cancelAutoFill(reason: .userCanceled, context: context)
         }
-        let handleAuthenticationFailure: (String?) -> Void = { [weak self] errorMessage in
-            guard let self else { return }
-            handle(error: PassError.credentialProvider(.failedToAuthenticate(errorMessage)))
-        }
-        let view = SavePasswordView(request: request,
-                                    users: users,
-                                    selectedUser: activeUser,
-                                    loadMatches: { [weak self] user in
-                                        guard let self else { return [] }
-                                        return try await savePasswordMatches(for: request, userId: user.id)
-                                    },
-                                    onCreate: { [weak self] user in
-                                        guard let self else { return }
-                                        createLoginForSavePassword(request, userId: user.id)
-                                    },
-                                    onSelect: { [weak self] item in
-                                        guard let self, #available(iOS 26.2, *) else { return }
-                                        presentUpdatePassword(item, request: request, context: context)
-                                    },
-                                    onClose: handleCancellation)
+        let view = makeView(onClose)
             .localAuthentication(delayed: true,
-                                 logOutButtonMode: .topBarTrailing(onClose: handleCancellation),
-                                 onFailure: handleAuthenticationFailure)
+                                 logOutButtonMode: .topBarTrailing(onClose: onClose),
+                                 onFailure: { [weak self] errorMessage in
+                                     guard let self else { return }
+                                     handle(error: PassError
+                                         .credentialProvider(.failedToAuthenticate(errorMessage)))
+                                 })
         showView(view)
     }
 
