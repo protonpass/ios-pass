@@ -42,25 +42,6 @@ public struct UpdatePasswordView: View {
     public var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DesignConstant.sectionPadding) {
-                HStack {
-                    CircleButton(icon: IconProvider.cross,
-                                 iconColor: PassColor.loginInteractionNormMajor2,
-                                 backgroundColor: PassColor.loginInteractionNormMinor1,
-                                 accessibilityLabel: "Close",
-                                 action: onClose)
-                        .disabled(isUpdating)
-                    Spacer()
-                    if isUpdating {
-                        ProgressView()
-                    } else {
-                        CapsuleTextButton(title: #localized("Update", bundle: .module),
-                                          titleColor: PassColor.textInvert,
-                                          backgroundColor: PassColor.loginInteractionNormMajor1,
-                                          maxWidth: nil,
-                                          action: update)
-                    }
-                }
-
                 Text(verbatim: item.title)
                     .font(.title.bold())
                     .foregroundStyle(PassColor.textNorm)
@@ -86,6 +67,8 @@ public struct UpdatePasswordView: View {
             .padding()
         }
         .background(PassColor.backgroundNorm)
+        .toolbar { toolbarContent }
+        .navigationStackEmbeded()
     }
 
     private func update() {
@@ -93,6 +76,32 @@ public struct UpdatePasswordView: View {
         Task {
             await onUpdate()
             isUpdating = false
+        }
+    }
+}
+
+private extension UpdatePasswordView {
+    @ToolbarContentBuilder
+    var toolbarContent: some ToolbarContent {
+        ToolbarItem(placement: .topBarLeading) {
+            CircleButton(icon: IconProvider.cross,
+                         iconColor: PassColor.loginInteractionNormMajor2,
+                         backgroundColor: PassColor.loginInteractionNormMinor1,
+                         accessibilityLabel: "Close",
+                         action: onClose)
+                .disabled(isUpdating)
+        }
+
+        ToolbarItem(placement: .topBarTrailing) {
+            if isUpdating {
+                ProgressView()
+            } else {
+                CapsuleTextButton(title: #localized("Update", bundle: .module),
+                                  titleColor: PassColor.textInvert,
+                                  backgroundColor: PassColor.loginInteractionNormMajor1,
+                                  maxWidth: nil,
+                                  action: update)
+            }
         }
     }
 }
@@ -108,9 +117,14 @@ private struct UpdatePasswordRow: View {
             VStack(alignment: .leading, spacing: DesignConstant.sectionPadding / 4) {
                 Text(verbatim: title)
                     .sectionTitleText()
-                Text(verbatim: value)
-                    .sectionContentText()
-                    .lineLimit(2)
+
+                if value.isEmpty {
+                    Text("Empty")
+                        .placeholderText()
+                } else {
+                    Text(verbatim: value)
+                        .sectionContentText()
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
