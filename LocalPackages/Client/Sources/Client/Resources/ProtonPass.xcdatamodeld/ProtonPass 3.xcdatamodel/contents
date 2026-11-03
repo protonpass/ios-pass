@@ -3,30 +3,30 @@
     <entity name="AccessEntity" representedClassName="AccessEntity" syncable="YES">
         <attribute name="aliasLimit" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
         <attribute name="aliasSyncEnabled" optional="YES" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
-        <attribute name="customFields" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="customFields" attributeType="Boolean" defaultValueString="YES" usesScalarValueType="YES"/>
         <attribute name="defaultShareID" optional="YES" attributeType="String"/>
         <attribute name="displayName" attributeType="String"/>
         <attribute name="folderAllowed" attributeType="Boolean" defaultValueString="YES" usesScalarValueType="YES"/>
         <attribute name="folderMaxChildren" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
         <attribute name="folderMaxCount" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
         <attribute name="folderMaxDepth" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
-        <attribute name="folderSharing" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="folderSharing" attributeType="Boolean" defaultValueString="YES" usesScalarValueType="YES"/>
         <attribute name="hideUpgrade" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
         <attribute name="internalName" attributeType="String"/>
-        <attribute name="itemHistory" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
-        <attribute name="itemSharing" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="itemHistory" attributeType="Boolean" defaultValueString="YES" usesScalarValueType="YES"/>
+        <attribute name="itemSharing" attributeType="Boolean" defaultValueString="YES" usesScalarValueType="YES"/>
         <attribute name="manageAlias" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
         <attribute name="minVersionUpgrade" optional="YES" attributeType="String"/>
         <attribute name="monitorAliases" attributeType="Boolean" defaultValueString="YES" usesScalarValueType="YES"/>
-        <attribute name="monitorCompromisedPasswords" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
-        <attribute name="monitorDarkWeb" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
-        <attribute name="monitorDeduplication" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
-        <attribute name="monitorInactive2FA" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="monitorCompromisedPasswords" attributeType="Boolean" defaultValueString="YES" usesScalarValueType="YES"/>
+        <attribute name="monitorDarkWeb" attributeType="Boolean" defaultValueString="YES" usesScalarValueType="YES"/>
+        <attribute name="monitorDeduplication" attributeType="Boolean" defaultValueString="YES" usesScalarValueType="YES"/>
+        <attribute name="monitorInactive2FA" attributeType="Boolean" defaultValueString="YES" usesScalarValueType="YES"/>
         <attribute name="monitorMaxCustomEmails" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
         <attribute name="monitorProtonAddress" attributeType="Boolean" defaultValueString="YES" usesScalarValueType="YES"/>
         <attribute name="pendingAliasToSync" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
         <attribute name="pendingInvites" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
-        <attribute name="publicLinkCreationAllowed" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="publicLinkCreationAllowed" attributeType="Boolean" defaultValueString="YES" usesScalarValueType="YES"/>
         <attribute name="storageAllowed" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
         <attribute name="storageMaxFileSize" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
         <attribute name="storageQuota" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
