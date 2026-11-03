@@ -50,13 +50,15 @@ public struct SavePasswordView: View {
     public var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DesignConstant.sectionPadding) {
-                SavePasswordTopBar(users: viewModel.users,
-                                   selectedUser: $viewModel.selectedUser,
-                                   onClose: onClose)
-
                 Text("Save new password", bundle: .module)
                     .font(.title.bold())
                     .foregroundStyle(PassColor.textNorm)
+                if viewModel.users.count > 1 {
+                    UserAccountSelectionMenu(selectedUser: $viewModel.selectedUser,
+                                             users: viewModel.users,
+                                             allowNoSelection: false,
+                                             alignment: .leading)
+                }
 
                 CreateNewItemCard(serviceName: viewModel.request.serviceName,
                                   title: viewModel.request.proposedTitle,
@@ -76,42 +78,24 @@ public struct SavePasswordView: View {
         }
         .background(PassColor.backgroundNorm)
         .animation(.default, value: viewModel.matches)
+        .toolbar { toolbarContent }
+        .navigationStackEmbeded()
         .task(id: viewModel.selectedUser) {
             await viewModel.reloadMatches()
         }
     }
 }
 
-private struct SavePasswordTopBar: View {
-    let users: [UserUiModel]
-    @Binding var selectedUser: UserUiModel?
-    let onClose: () -> Void
-
-    var body: some View {
-        HStack {
-            SavePasswordCloseButton(action: onClose)
-            if users.count > 1 {
-                UserAccountSelectionMenu(selectedUser: $selectedUser,
-                                         users: users,
-                                         allowNoSelection: false,
-                                         alignment: .center)
-                // Mirrors the close button so the switcher stays centred on screen
-                SavePasswordCloseButton(action: {})
-                    .hidden()
-            }
+private extension SavePasswordView {
+    @ToolbarContentBuilder
+    var toolbarContent: some ToolbarContent {
+        ToolbarItem(placement: .topBarLeading) {
+            CircleButton(icon: IconProvider.cross,
+                         iconColor: PassColor.loginInteractionNormMajor2,
+                         backgroundColor: PassColor.loginInteractionNormMinor1,
+                         accessibilityLabel: "Close",
+                         action: onClose)
         }
-    }
-}
-
-private struct SavePasswordCloseButton: View {
-    let action: () -> Void
-
-    var body: some View {
-        CircleButton(icon: IconProvider.cross,
-                     iconColor: PassColor.loginInteractionNormMajor2,
-                     backgroundColor: PassColor.loginInteractionNormMinor1,
-                     accessibilityLabel: "Close",
-                     action: action)
     }
 }
 
@@ -157,7 +141,7 @@ private struct UpdateExistingItemSection: View {
                 .frame(maxWidth: .infinity)
 
         case let .fetched(items) where !items.isEmpty:
-            VStack(alignment: .leading, spacing: 0) {
+            LazyVStack(alignment: .leading, spacing: 0) {
                 Text("Update existing item", bundle: .module)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(PassColor.textNorm)
