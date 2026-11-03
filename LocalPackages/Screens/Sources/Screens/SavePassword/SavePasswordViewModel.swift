@@ -25,14 +25,14 @@ import Foundation
 
 @Observable
 final class SavePasswordViewModel {
-    let request: PasswordSaveRequest
+    let request: SavePasswordRequest
     let users: [UserUiModel]
     var selectedUser: UserUiModel?
     private(set) var matches: FetchableObject<[ItemUiModel]> = .fetching
 
     private let loadMatches: (UserUiModel) async throws -> [ItemUiModel]
 
-    init(request: PasswordSaveRequest,
+    init(request: SavePasswordRequest,
          users: [UserUiModel],
          selectedUser: UserUiModel,
          loadMatches: @escaping (UserUiModel) async throws -> [ItemUiModel]) {

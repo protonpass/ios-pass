@@ -31,7 +31,7 @@ public struct SavePasswordView: View {
     private let onSelect: (ItemUiModel) -> Void
     private let onClose: () -> Void
 
-    public init(request: PasswordSaveRequest,
+    public init(request: SavePasswordRequest,
                 users: [UserUiModel],
                 selectedUser: UserUiModel,
                 loadMatches: @escaping (UserUiModel) async throws -> [ItemUiModel],

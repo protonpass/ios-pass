@@ -98,12 +98,12 @@ extension CredentialProviderViewController {
 @available(iOS 26.2, *)
 extension CredentialProviderViewController {
     override func performWithoutUserInteractionIfPossible(savePasswordRequest: ASSavePasswordRequest) {
-        let request = PasswordSaveRequest(savePasswordRequest)
+        let request = SavePasswordRequest(savePasswordRequest)
         cancelAutoFill(reason: request.canPromptUser ? .userInteractionRequired : .failed,
                        context: extensionContext)
     }
 
     override func prepareInterface(for request: ASSavePasswordRequest) {
-        coordinator.setUpAndStart(mode: .savePassword(PasswordSaveRequest(request)))
+        coordinator.setUpAndStart(mode: .savePassword(SavePasswordRequest(request)))
     }
 }

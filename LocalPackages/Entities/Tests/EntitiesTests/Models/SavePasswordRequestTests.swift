@@ -1,5 +1,5 @@
 //
-// PasswordSaveRequestTests.swift
+// SavePasswordRequestTests.swift
 // Proton Pass - Created on 29/10/2026.
 // Copyright (c) 2026 Proton Technologies AG
 //
@@ -23,13 +23,13 @@ import Entities
 import Testing
 
 @Suite(.tags(.entity))
-struct PasswordSaveRequestTests {
+struct SavePasswordRequestTests {
     @Test func `a filled generated password cannot prompt the user`() {
         #expect(!request(event: .generatedPasswordFilled).canPromptUser)
     }
 
-    @Test(arguments: [PasswordSaveRequest.Event.userInitiated, .formDidDisappear])
-    func `user initiated and form disappearance can prompt the user`(event: PasswordSaveRequest.Event) {
+    @Test(arguments: [SavePasswordRequest.Event.userInitiated, .formDidDisappear])
+    func `user initiated and form disappearance can prompt the user`(event: SavePasswordRequest.Event) {
         #expect(request(event: event).canPromptUser)
     }
 
@@ -134,7 +134,7 @@ struct PasswordSaveRequestTests {
 
     @available(iOS 26.2, *)
     @Test func `username and password come from the request credential`() {
-        let sut = PasswordSaveRequest(asRequest(title: "Netflix", event: .userInitiated))
+        let sut = SavePasswordRequest(asRequest(title: "Netflix", event: .userInitiated))
 
         #expect(sut.username == "eric@proton.me")
         #expect(sut.password == "s3cret-Pass")
@@ -144,17 +144,17 @@ struct PasswordSaveRequestTests {
 
     @available(iOS 26.2, *)
     @Test func `each save request event maps to its own event`() {
-        #expect(PasswordSaveRequest(asRequest(event: .userInitiated)).event == .userInitiated)
-        #expect(PasswordSaveRequest(asRequest(event: .formDidDisappear)).event == .formDidDisappear)
-        #expect(PasswordSaveRequest(asRequest(event: .generatedPasswordFilled)).event == .generatedPasswordFilled)
+        #expect(SavePasswordRequest(asRequest(event: .userInitiated)).event == .userInitiated)
+        #expect(SavePasswordRequest(asRequest(event: .formDidDisappear)).event == .formDidDisappear)
+        #expect(SavePasswordRequest(asRequest(event: .generatedPasswordFilled)).event == .generatedPasswordFilled)
     }
     #endif
 }
 
-private extension PasswordSaveRequestTests {
+private extension SavePasswordRequestTests {
     func request(identifier: ASCredentialServiceIdentifier = .init(identifier: "netflix.com", type: .domain),
                  title: String? = nil,
-                 event: PasswordSaveRequest.Event = .userInitiated) -> PasswordSaveRequest {
+                 event: SavePasswordRequest.Event = .userInitiated) -> SavePasswordRequest {
         .init(serviceIdentifier: identifier,
               title: title,
               username: "eric@proton.me",

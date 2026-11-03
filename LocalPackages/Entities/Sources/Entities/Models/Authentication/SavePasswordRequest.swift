@@ -1,5 +1,5 @@
 //
-// PasswordSaveRequest.swift
+// SavePasswordRequest.swift
 // Proton Pass - Created on 29/10/2026.
 // Copyright (c) 2026 Proton Technologies AG
 //
@@ -21,7 +21,7 @@
 @preconcurrency import AuthenticationServices
 import Foundation
 
-public struct PasswordSaveRequest: Sendable, Equatable {
+public struct SavePasswordRequest: Sendable, Equatable {
     public enum Event: Sendable, Equatable {
         case userInitiated, formDidDisappear, generatedPasswordFilled
     }
@@ -84,7 +84,7 @@ public struct PasswordSaveRequest: Sendable, Equatable {
     }
 }
 
-private extension PasswordSaveRequest {
+private extension SavePasswordRequest {
     var serviceURL: URL? {
         guard appName == nil else { return nil }
         let identifier = serviceIdentifier.identifier
@@ -97,7 +97,7 @@ private extension PasswordSaveRequest {
 
 #if os(iOS)
 @available(iOS 26.2, *)
-public extension PasswordSaveRequest {
+public extension SavePasswordRequest {
     init(_ request: ASSavePasswordRequest) {
         let event: Event = switch request.event {
         case .userInitiated: .userInitiated

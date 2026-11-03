@@ -376,7 +376,7 @@ private extension CredentialProviderCoordinator {
 }
 
 private extension CredentialProviderCoordinator {
-    func handleSavePassword(_ request: PasswordSaveRequest, users: [UserUiModel]) {
+    func handleSavePassword(_ request: SavePasswordRequest, users: [UserUiModel]) {
         guard let context else { return }
         guard let activeUserId = userManager.activeUserId,
               let activeUser = users.first(where: { $0.id == activeUserId }) else {
@@ -414,7 +414,7 @@ private extension CredentialProviderCoordinator {
         showView(view)
     }
 
-    func savePasswordMatches(for request: PasswordSaveRequest, userId: String) async throws -> [ItemUiModel] {
+    func savePasswordMatches(for request: SavePasswordRequest, userId: String) async throws -> [ItemUiModel] {
         // An App ID is not a host, so it matches no login
         guard request.appName == nil else { return [] }
         do {
@@ -430,7 +430,7 @@ private extension CredentialProviderCoordinator {
         return result.matchedItems.filter { canEditItem(vaults: result.vaults, item: $0) }
     }
 
-    func createLoginForSavePassword(_ request: PasswordSaveRequest, userId: String) {
+    func createLoginForSavePassword(_ request: SavePasswordRequest, userId: String) {
         guard createLoginTask == nil else { return }
         createLoginTask = Task { [weak self] in
             guard let self else { return }
@@ -450,7 +450,7 @@ private extension CredentialProviderCoordinator {
 @available(iOS 26.2, *)
 private extension CredentialProviderCoordinator {
     func presentUpdatePassword(_ item: ItemUiModel,
-                               request: PasswordSaveRequest,
+                               request: SavePasswordRequest,
                                context: ASCredentialProviderExtensionContext) {
         let view = UpdatePasswordView(item: item,
                                       onUpdate: { [weak self] in
@@ -465,7 +465,7 @@ private extension CredentialProviderCoordinator {
     }
 
     func updatePassword(of item: ItemUiModel,
-                        request: PasswordSaveRequest,
+                        request: SavePasswordRequest,
                         context: ASCredentialProviderExtensionContext) async {
         let updatedContent: ItemContent
         do {
