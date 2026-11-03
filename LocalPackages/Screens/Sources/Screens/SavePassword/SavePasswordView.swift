@@ -109,8 +109,7 @@ private struct CreateNewItemCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("Create new item for \(serviceName):", bundle: .module)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(PassColor.textNorm)
+                .monitorSectionTitleText()
                 .padding(.bottom, DesignConstant.sectionPadding / 2)
 
             SavePasswordItemRow(thumbnail: thumbnail, title: title, username: username)
@@ -143,8 +142,7 @@ private struct UpdateExistingItemSection: View {
         case let .fetched(items) where !items.isEmpty:
             LazyVStack(alignment: .leading, spacing: 0) {
                 Text("Update existing item", bundle: .module)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(PassColor.textNorm)
+                    .monitorSectionTitleText()
                     .padding(.vertical, DesignConstant.sectionPadding)
 
                 VStack(spacing: 12) {
@@ -189,10 +187,13 @@ private struct SavePasswordItemRow: View {
                 Text(verbatim: title)
                     .foregroundStyle(PassColor.textNorm)
                     .lineLimit(2)
-                Text(verbatim: username)
-                    .font(.callout)
-                    .foregroundStyle(PassColor.textWeak)
-                    .lineLimit(1)
+
+                if !username.isEmpty {
+                    Text(verbatim: username)
+                        .font(.callout)
+                        .foregroundStyle(PassColor.textWeak)
+                        .lineLimit(1)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
