@@ -19,7 +19,6 @@
 // along with Proton Pass. If not, see https://www.gnu.org/licenses/.
 
 import AuthenticationServices
-import Entities
 import FactoryKit
 import ProtonCoreCryptoGoImplementation
 
@@ -27,7 +26,6 @@ final class CredentialProviderViewController: ASCredentialProviderViewController
     private lazy var coordinator: CredentialProviderCoordinator = .init(rootViewController: self,
                                                                         context: extensionContext)
     private let resetFactory = dependency(\AutoFillUseCaseContainer.resetFactory)
-    private let cancelAutoFill = dependency(\AutoFillUseCaseContainer.cancelAutoFill)
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -85,11 +83,11 @@ final class CredentialProviderViewController: ASCredentialProviderViewController
 @available(iOS 26.2, *)
 extension CredentialProviderViewController {
     override func performWithoutUserInteraction(generatePasswordsRequest request: ASGeneratePasswordsRequest) {
-        coordinator.setUpAndStart(mode: .generatePasswords(request.passwordRules, withUI: false))
+        coordinator.generatePasswordsWithoutUserInteraction(rules: request.passwordRules)
     }
 
     override func prepareInterface(for request: ASGeneratePasswordsRequest) {
-        coordinator.setUpAndStart(mode: .generatePasswords(request.passwordRules, withUI: true))
+        coordinator.setUpAndStart(mode: .generatePasswords(request.passwordRules))
     }
 }
 
@@ -98,12 +96,10 @@ extension CredentialProviderViewController {
 @available(iOS 26.2, *)
 extension CredentialProviderViewController {
     override func performWithoutUserInteractionIfPossible(savePasswordRequest: ASSavePasswordRequest) {
-        let request = SavePasswordRequest(savePasswordRequest)
-        cancelAutoFill(reason: request.canPromptUser ? .userInteractionRequired : .failed,
-                       context: extensionContext)
+        coordinator.savePasswordWithoutUserInteraction(.init(savePasswordRequest))
     }
 
     override func prepareInterface(for request: ASSavePasswordRequest) {
-        coordinator.setUpAndStart(mode: .savePassword(SavePasswordRequest(request)))
+        coordinator.setUpAndStart(mode: .savePassword(.init(request)))
     }
 }

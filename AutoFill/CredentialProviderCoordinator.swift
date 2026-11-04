@@ -108,6 +108,14 @@ final class CredentialProviderCoordinator: DeinitPrintable {
         print(deinitMessage)
     }
 
+    func savePasswordWithoutUserInteraction(_ request: SavePasswordRequest) {
+        startTask?.cancel()
+        startTask = nil
+        guard let context else { return }
+        cancelAutoFill(reason: request.canPromptUser ? .userInteractionRequired : .failed,
+                       context: context)
+    }
+
     /// Necessary set up like initializing preferences and theme before starting user flow
     func setUpAndStart(mode: AutoFillMode) {
         startTask?.cancel()
@@ -130,6 +138,7 @@ final class CredentialProviderCoordinator: DeinitPrintable {
                     .store(in: &cancellables)
                 try await start(mode: mode)
             } catch {
+                guard !Task.isCancelled else { return }
                 handle(error: error)
             }
         }
@@ -175,10 +184,10 @@ private extension CredentialProviderCoordinator {
             logger.info("Starting arbitrary text insertion mode")
             handleArbitraryTextInsertion(users: users)
 
-        case let .generatePasswords(rules, withUI):
-            logger.info("Starting generate passwords mode, with UI: \(withUI)")
-            if #available(iOS 26.2, *) {
-                await handleGeneratePasswords(rules, withUI)
+        case .generatePasswords:
+            logger.info("Starting generate passwords mode")
+            if #available(iOS 26.2, *), let context {
+                handleGeneratePasswordsWithUI(context)
             }
 
         case let .savePassword(request):
@@ -299,34 +308,38 @@ private extension CredentialProviderCoordinator {
 }
 
 @available(iOS 26.2, *)
-private extension CredentialProviderCoordinator {
-    func handleGeneratePasswords(_ rules: PasswordRules?, _ withUI: Bool) async {
+extension CredentialProviderCoordinator {
+    func generatePasswordsWithoutUserInteraction(rules: PasswordRules?) {
+        startTask?.cancel()
+        startTask = nil
         guard let context else { return }
-
-        if withUI {
-            handleGeneratePasswordsWithUI(context)
-            return
-        }
-
-        do {
-            let passwords = try await generatePasswords(rules: rules).map { ASGeneratedPassword($0) }
-            guard !Task.isCancelled else {
-                logger.info("Generate passwords superseded by a newer request")
-                return
-            }
-            if passwords.isEmpty {
-                logger.warning("Generate passwords produced no password satisfying the rules")
+        startTask = Task { [weak self] in
+            guard let self else { return }
+            do {
+                try Task.checkCancellation()
+                let passwords = try await generatePasswords(rules: rules).map { ASGeneratedPassword($0) }
+                guard !Task.isCancelled else {
+                    logger.info("Generate passwords superseded by a newer request")
+                    return
+                }
+                if passwords.isEmpty {
+                    logger.warning("Generate passwords produced no password satisfying the rules")
+                    cancelAutoFill(reason: .failed, context: context)
+                } else {
+                    logger.info("Completing generate passwords with kinds \(passwords.map(\.kind.rawValue))")
+                    await context.completeGeneratePasswordRequest(results: passwords)
+                }
+            } catch {
+                guard !Task.isCancelled else { return }
+                logger.error(error)
                 cancelAutoFill(reason: .failed, context: context)
-            } else {
-                logger.info("Completing generate passwords with kinds \(passwords.map(\.kind.rawValue))")
-                await context.completeGeneratePasswordRequest(results: passwords)
             }
-        } catch {
-            logger.error(error)
-            cancelAutoFill(reason: .failed, context: context)
         }
     }
+}
 
+@available(iOS 26.2, *)
+private extension CredentialProviderCoordinator {
     func handleGeneratePasswordsWithUI(_ context: ASCredentialProviderExtensionContext) {
         let handleResult: (Result<GeneratedPassword, any Error>) -> Void = { [weak self] result in
             guard let self else { return }
@@ -366,6 +379,7 @@ private extension CredentialProviderCoordinator {
 private extension CredentialProviderCoordinator {
     func handleSavePassword(_ request: SavePasswordRequest, users: [UserUiModel]) {
         guard let context else { return }
+
         guard let activeUserId = userManager.activeUserId,
               let activeUser = users.first(where: { $0.id == activeUserId }) else {
             showNotLoggedInView()
