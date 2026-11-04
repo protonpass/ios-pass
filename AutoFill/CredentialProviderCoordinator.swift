@@ -75,6 +75,7 @@ final class CredentialProviderCoordinator: DeinitPrintable {
     @LazyInjected(\UseCasesContainer.setUpBeforeLaunching) private var setUpBeforeLaunching
     @LazyInjected(\ServiceContainer.userManager) private var userManager
     @LazyInjected(\RepositoryContainer.itemRepository) private var itemRepository
+    @LazyInjected(\RepositoryContainer.passwordHistoryRepository) private var passwordHistoryRepository
     @LazyInjected(\ToolingContainer.authManager) private var authManager
     @LazyInjected(\UseCasesContainer.logOutAllAccounts) var logOutAllAccounts
     @LazyInjected(\UseCasesContainer.refreshFeatureFlags) var refreshFeatureFlags
@@ -319,7 +320,12 @@ private extension CredentialProviderCoordinator {
 
         do {
             try Task.checkCancellation()
-            let passwords = try await generatePasswords(rules: rules).map { ASGeneratedPassword($0) }
+            let generated = try await generatePasswords(rules: rules)
+            try Task.checkCancellation()
+            for password in generated {
+                try await passwordHistoryRepository.insertPassword(password.value)
+            }
+            let passwords = generated.map { ASGeneratedPassword($0) }
             guard !Task.isCancelled else {
                 logger.info("Generate passwords superseded by a newer request")
                 return
