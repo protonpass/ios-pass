@@ -83,11 +83,11 @@ final class CredentialProviderViewController: ASCredentialProviderViewController
 @available(iOS 26.2, *)
 extension CredentialProviderViewController {
     override func performWithoutUserInteraction(generatePasswordsRequest request: ASGeneratePasswordsRequest) {
-        coordinator.generatePasswordsWithoutUserInteraction(rules: request.passwordRules)
+        coordinator.setUpAndStart(mode: .generatePasswords(request.passwordRules, withUI: false))
     }
 
     override func prepareInterface(for request: ASGeneratePasswordsRequest) {
-        coordinator.setUpAndStart(mode: .generatePasswords(request.passwordRules))
+        coordinator.setUpAndStart(mode: .generatePasswords(request.passwordRules, withUI: true))
     }
 }
 
