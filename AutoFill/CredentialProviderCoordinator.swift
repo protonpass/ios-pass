@@ -109,7 +109,7 @@ final class CredentialProviderCoordinator: DeinitPrintable {
         print(deinitMessage)
     }
 
-    func savePasswordWithoutUserInteraction(_ request: SavePasswordRequest) {
+    func declineSilentPasswordSave(_ request: SavePasswordRequest) {
         startTask?.cancel()
         startTask = nil
         guard let context else { return }

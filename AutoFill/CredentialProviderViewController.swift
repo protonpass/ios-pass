@@ -96,7 +96,7 @@ extension CredentialProviderViewController {
 @available(iOS 26.2, *)
 extension CredentialProviderViewController {
     override func performWithoutUserInteractionIfPossible(savePasswordRequest: ASSavePasswordRequest) {
-        coordinator.savePasswordWithoutUserInteraction(.init(savePasswordRequest))
+        coordinator.declineSilentPasswordSave(.init(savePasswordRequest))
     }
 
     override func prepareInterface(for request: ASSavePasswordRequest) {
