@@ -119,7 +119,7 @@ private struct UpdatePasswordRow: View {
                     .sectionTitleText()
 
                 if value.isEmpty {
-                    Text("Empty")
+                    Text("Empty", bundle: .module)
                         .placeholderText()
                 } else {
                     Text(verbatim: value)
