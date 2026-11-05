@@ -94,6 +94,37 @@ struct ItemContextMenuHandlerTests {
         subscription.cancel()
     }
 
+    @Test func `item history superseded during a slow share lookup does not open`() async {
+        let login = setUp(passwordHidden: false)
+        let lookup = GatedIsPasswordHidden()
+        UseCasesContainer.shared.isPasswordHidden.register { lookup }
+        let router = RouterContainer.shared.mainUIKitSwiftUIRouter()
+        var opened = false
+        var copiedTexts: [String] = []
+        let sheets = router.newSheetDestination.sink { _ in opened = true }
+        let actions = router.actionDestination.sink { action in
+            if case let .copyToClipboard(text, _) = action {
+                copiedTexts.append(text)
+            }
+        }
+        let sut = ItemContextMenuHandler()
+
+        sut.viewHistory(login)
+        let superseded = sut.actionTask
+        while !lookup.isWaiting {
+            await Task.yield()
+        }
+        sut.copyItemUsername(login)
+        await sut.actionTask?.value
+        lookup.open()
+        await superseded?.value
+
+        #expect(!opened)
+        #expect(copiedTexts == ["Mock User"])
+        sheets.cancel()
+        actions.cancel()
+    }
+
     @Test func `item history still opens for a note under a restricted share`() async {
         let note = setUp(passwordHidden: true, contentData: .note)
         let router = RouterContainer.shared.mainUIKitSwiftUIRouter()
