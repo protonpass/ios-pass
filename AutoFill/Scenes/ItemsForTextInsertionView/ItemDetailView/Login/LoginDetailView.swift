@@ -109,7 +109,7 @@ private extension LoginDetailView {
             }
 
             if isPasswordHidden, !viewModel.password.isEmpty {
-                HiddenPasswordRow(iconColor: tintColor)
+                HiddenPasswordRow(iconColor: tintColor, showsAutofillHint: false)
             } else {
                 passwordRow
             }

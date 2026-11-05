@@ -159887,6 +159887,16 @@
         }
       }
     },
+    "Viewers can still autofill. Editors and managers always see passwords." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viewers can still autofill. Editors and managers always see passwords."
+          }
+        }
+      }
+    },
     "Vote for new features" : {
       "localizations" : {
         "be" : {

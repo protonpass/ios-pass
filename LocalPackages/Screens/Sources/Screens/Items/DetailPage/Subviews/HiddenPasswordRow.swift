@@ -24,9 +24,11 @@ import SwiftUI
 
 public struct HiddenPasswordRow: View {
     let iconColor: Color
+    let showsAutofillHint: Bool
 
-    public init(iconColor: Color) {
+    public init(iconColor: Color, showsAutofillHint: Bool = true) {
         self.iconColor = iconColor
+        self.showsAutofillHint = showsAutofillHint
     }
 
     public var body: some View {
@@ -41,7 +43,8 @@ public struct HiddenPasswordRow: View {
                     .sectionContentText()
                     .accessibilityHidden(true)
 
-                Text("Password hidden. You can still autofill it.", bundle: .module)
+                Text(showsAutofillHint ? "Password hidden. You can still autofill it." : "Password hidden.",
+                     bundle: .module)
                     .font(.footnote)
                     .foregroundStyle(PassColor.textWeak)
             }

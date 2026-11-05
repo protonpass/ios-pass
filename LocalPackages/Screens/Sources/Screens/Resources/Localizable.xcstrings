@@ -60379,6 +60379,16 @@
         }
       }
     },
+    "Password hidden." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Password hidden."
+          }
+        }
+      }
+    },
     "Password hidden. You can still autofill it." : {
       "localizations" : {
         "en" : {

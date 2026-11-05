@@ -67,7 +67,8 @@ struct UserPermissionView: View {
                 .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $showAccessSettings) {
-            AccessSettingsSheet(viewersCanSeePasswords: $viewModel.viewersCanSeePasswords)
+            AccessSettingsSheet(viewersCanSeePasswords: $viewModel.viewersCanSeePasswords,
+                                managerAsAdmin: viewModel.managerAsAdmin)
         }
     }
 
@@ -109,6 +110,7 @@ private struct AccessSettingsRow: View {
 
 private struct AccessSettingsSheet: View {
     @Binding var viewersCanSeePasswords: Bool
+    let managerAsAdmin: Bool
 
     var body: some View {
         VStack(spacing: 20) {
@@ -119,7 +121,9 @@ private struct AccessSettingsSheet: View {
                 VStack(alignment: .leading) {
                     Text("Allow viewers to see passwords")
                         .foregroundStyle(PassColor.textNorm)
-                    Text("Viewers can still autofill. Editors and admins always see passwords.")
+                    Text(managerAsAdmin ?
+                        "Viewers can still autofill. Editors and managers always see passwords." :
+                        "Viewers can still autofill. Editors and admins always see passwords.")
                         .font(.footnote)
                         .foregroundStyle(PassColor.textWeak)
                 }
