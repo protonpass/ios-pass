@@ -39,11 +39,16 @@ public extension ShareFlagable {
     var visible: Bool {
         !hidden
     }
+
+    var hidesSensitiveContent: Bool {
+        shareFlags.contains(.hideSensitiveContent)
+    }
 }
 
 public struct ShareFlags: Sendable, OptionSet {
     public var rawValue: Int
     public static let hidden = ShareFlags(rawValue: 1 << 0)
+    public static let hideSensitiveContent = ShareFlags(rawValue: 1 << 1)
 
     public init(rawValue: Int) {
         self.rawValue = rawValue
