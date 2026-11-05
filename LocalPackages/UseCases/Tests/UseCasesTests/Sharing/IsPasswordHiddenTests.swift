@@ -43,6 +43,13 @@ struct IsPasswordHiddenTests {
         #expect(await sut(shareId: restricted.shareId))
     }
 
+    @Test func `a loaded unrestricted share shows the password even if storage still restricts it`() async {
+        appContentManager.stubbedGetShareContentResult = ShareContent(share: unrestricted, elements: [])
+        shareRepository.stubbedGetShareResult = restricted
+
+        #expect(await sut(shareId: unrestricted.shareId) == false)
+    }
+
     @Test func `a share missing from memory is read from local storage`() async {
         shareRepository.stubbedGetShareResult = restricted
 

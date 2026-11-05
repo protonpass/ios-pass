@@ -66,24 +66,38 @@ struct ItemContextMenuHandlerTests {
         #expect(opened == opens)
         subscription.cancel()
     }
+
+    @Test func `item history still opens for a note under a restricted share`() async {
+        let note = setUp(passwordHidden: true, contentData: .note)
+        let router = RouterContainer.shared.mainUIKitSwiftUIRouter()
+        var opened = false
+        let subscription = router.newSheetDestination.sink { _ in opened = true }
+        let sut = ItemContextMenuHandler()
+
+        sut.viewHistory(note)
+        await sut.actionTask?.value
+
+        #expect(opened)
+        subscription.cancel()
+    }
 }
 
 private extension ItemContextMenuHandlerTests {
-    func setUp(passwordHidden: Bool) -> ItemContent {
-        let login = ItemContent(shareId: "share",
-                                itemUuid: "uuid",
-                                userId: "user",
-                                item: .random(),
-                                name: "Proton",
-                                note: "",
-                                contentData: .login(.mock()),
-                                customFields: [],
-                                simpleLoginNote: nil)
+    func setUp(passwordHidden: Bool, contentData: ItemContentData = .login(.mock())) -> ItemContent {
+        let item = ItemContent(shareId: "share",
+                               itemUuid: "uuid",
+                               userId: "user",
+                               item: .random(),
+                               name: "Proton",
+                               note: "",
+                               contentData: contentData,
+                               customFields: [],
+                               simpleLoginNote: nil)
         let itemRepository = ItemRepositoryProtocolMock()
-        itemRepository.stubbedGetItemContentResult = login
+        itemRepository.stubbedGetItemContentResult = item
         RepositoryContainer.shared.itemRepository.register { itemRepository }
         UseCasesContainer.shared.isPasswordHidden.register { IsPasswordHiddenStub(hidden: passwordHidden) }
-        return login
+        return item
     }
 }
 
@@ -91,6 +105,6 @@ private struct IsPasswordHiddenStub: IsPasswordHiddenUseCase {
     let hidden: Bool
 
     func callAsFunction(shareId: String) async -> Bool {
-        hidden
+        hidden && shareId == "share"
     }
 }

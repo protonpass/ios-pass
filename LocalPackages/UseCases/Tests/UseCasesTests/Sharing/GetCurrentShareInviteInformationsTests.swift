@@ -54,5 +54,6 @@ struct GetCurrentShareInviteInformationsTests {
         featureFlags.stubbedExecuteResult = true
 
         #expect(sut().map(\.hideSensitiveContent) == [true])
+        #expect(featureFlags.invokedExecuteParameters?.flag as? FeatureFlagType == .passShareWithHiddenPassword)
     }
 }
