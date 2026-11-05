@@ -167,7 +167,8 @@ class BaseItemDetailViewModel: ObservableObject {
     }
 
     var canViewItemHistory: Bool {
-        vault?.vault.shareRole != .read
+        guard let vault else { return false }
+        return vault.vault.shareRole != .read
     }
 
     var numberOfSharedMembers: Int {
@@ -283,8 +284,10 @@ class BaseItemDetailViewModel: ObservableObject {
                     return
                 }
                 itemContent = updatedItemContent
-                shareContent = appContentManager.getShareContent(for: shareId)
-                vault = shareContent?.toVaultListUiModel
+                if let updatedShareContent = appContentManager.getShareContent(for: shareId) {
+                    shareContent = updatedShareContent
+                    vault = updatedShareContent.toVaultListUiModel
+                }
                 bindValues()
                 await fetchAttachments()
             } catch {

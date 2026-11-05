@@ -192,17 +192,17 @@ struct ShareTests {
     @Test func `an item under a restricted viewer share hides its password`() {
         let restricted = Share.random(shareRoleID: ShareRole.read.rawValue, flags: 2)
         let shares = [Share.random(), restricted]
-        #expect(shares.hidesPassword(of: ItemRef(shareId: restricted.shareId)) == true)
+        #expect(shares.hidesPassword(of: ItemRef(shareId: restricted.shareId)))
     }
 
     @Test func `an item under an unrestricted share shows its password`() {
         let unrestricted = Share.random(shareRoleID: ShareRole.read.rawValue, flags: 0)
-        #expect([unrestricted].hidesPassword(of: ItemRef(shareId: unrestricted.shareId)) == false)
+        #expect(![unrestricted].hidesPassword(of: ItemRef(shareId: unrestricted.shareId)))
     }
 
-    @Test func `an item whose share is not loaded has no answer`() {
+    @Test func `an item whose share is not loaded is not marked hidden`() {
         let shares = [Share.random(shareRoleID: ShareRole.read.rawValue, flags: 2)]
-        #expect(shares.hidesPassword(of: ItemRef(shareId: "unknown")) == nil)
+        #expect(!shares.hidesPassword(of: ItemRef(shareId: "unknown")))
     }
 }
 

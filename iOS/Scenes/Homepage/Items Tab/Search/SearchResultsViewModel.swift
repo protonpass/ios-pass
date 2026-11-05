@@ -111,6 +111,6 @@ extension SearchResultsViewModel {
     }
 
     func isPasswordHidden(_ item: any ItemIdentifiable) -> Bool {
-        appContentManager.getAllShares().hidesPassword(of: item) == true
+        appContentManager.getAllShares().hidesPassword(of: item)
     }
 }

@@ -252,10 +252,8 @@ public extension [Share] {
         compactMap { $0.hidden ? nil : $0.shareId }
     }
 
-    /// `nil` when the item's share isn't in the list, so callers can look it up elsewhere instead of guessing.
-    // swiftlint:disable:next discouraged_optional_boolean
-    func hidesPassword(of item: any ItemIdentifiable) -> Bool? {
-        first { $0.shareId == item.shareId }?.passwordHidden
+    func hidesPassword(of item: any ItemIdentifiable) -> Bool {
+        first { $0.shareId == item.shareId }?.passwordHidden == true
     }
 }
 

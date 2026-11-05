@@ -474,7 +474,7 @@ extension ItemsTabViewModel {
     }
 
     func isPasswordHidden(_ item: any ItemIdentifiable) -> Bool {
-        appContentManager.getAllShares().hidesPassword(of: item) == true
+        appContentManager.getAllShares().hidesPassword(of: item)
     }
 
     // False negative on unhandled_throwing_task rule. Double check later with newer version of SwiftLint
