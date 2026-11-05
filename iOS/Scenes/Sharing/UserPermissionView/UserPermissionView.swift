@@ -123,6 +123,7 @@ private struct AccessSettingsSheet: View {
                         .font(.footnote)
                         .foregroundStyle(PassColor.textWeak)
                 }
+                .fixedSize(horizontal: false, vertical: true)
             }
             .toggleStyle(SwitchToggleStyle.pass)
             .padding(.vertical, 12)
