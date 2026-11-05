@@ -37,6 +37,7 @@ final class LogInDetailViewModel: BaseItemDetailViewModel, DeinitPrintable {
     @Published private(set) var username = ""
     @Published private(set) var autofillUrls: [AutofillUrl] = []
     @Published private(set) var password = ""
+    @Published private(set) var isPasswordHidden = false
     @Published private(set) var totpUri = ""
     @Published private(set) var note = ""
     @Published private(set) var passwordScore: PasswordScore?
@@ -81,10 +82,12 @@ final class LogInDetailViewModel: BaseItemDetailViewModel, DeinitPrintable {
     private let getLoginSecurityIssues = dependency(\UseCasesContainer.getLoginSecurityIssues)
     private let passMonitorRepository = dependency(\RepositoryContainer.passMonitorRepository)
     private let arePasskeysAllowed = dependency(\UseCasesContainer.arePasskeysAllowed)
+    private let isPasswordHiddenForShare = dependency(\UseCasesContainer.isPasswordHidden)
 
     let totpManager = dependency(\ServiceContainer.totpManager)
 
     private var fetchSimilarPasswordItemsTask: Task<Void, Never>?
+    private var passwordVisibilityTask: Task<Void, Never>?
 
     init(isShownAsSheet: Bool,
          itemContent: ItemContent,
@@ -146,8 +149,7 @@ final class LogInDetailViewModel: BaseItemDetailViewModel, DeinitPrintable {
             email = data.email
             username = data.username
             password = data.password
-            // swiftlint:disable:next nil_if_empty
-            passwordScore = password.isEmpty ? nil : scorePassword(password)
+            checkPasswordVisibility()
             autofillUrls = data.resolvedAutofillUrls
             totpUri = data.totpUri
             totpManager.bind(uri: data.totpUri)
@@ -167,6 +169,28 @@ final class LogInDetailViewModel: BaseItemDetailViewModel, DeinitPrintable {
 // MARK: - Private APIs
 
 private extension LogInDetailViewModel {
+    /// A share missing from the loaded state is treated as hidden until local storage says otherwise
+    func checkPasswordVisibility() {
+        passwordVisibilityTask?.cancel()
+        if let share = vault?.vault {
+            applyPasswordVisibility(hidden: share.passwordHidden)
+            return
+        }
+        applyPasswordVisibility(hidden: true)
+        let shareId = itemContent.shareId
+        passwordVisibilityTask = Task { [weak self] in
+            guard let self else { return }
+            let hidden = await isPasswordHiddenForShare(shareId: shareId)
+            guard !Task.isCancelled else { return }
+            applyPasswordVisibility(hidden: hidden)
+        }
+    }
+
+    func applyPasswordVisibility(hidden: Bool) {
+        isPasswordHidden = hidden && !password.isEmpty
+        passwordScore = password.isEmpty || isPasswordHidden ? nil : scorePassword(password)
+    }
+
     func getAliasItem(email: String, shareId: String) {
         Task { [weak self] in
             guard let self else { return }
@@ -214,7 +238,7 @@ extension LogInDetailViewModel {
     }
 
     func copyPassword() {
-        guard !password.isEmpty else { return }
+        guard !password.isEmpty, !isPasswordHidden else { return }
         copyToClipboard(text: password, message: #localized("Password copied"))
     }
 
@@ -223,6 +247,7 @@ extension LogInDetailViewModel {
     }
 
     func showLargePassword() {
+        guard !isPasswordHidden else { return }
         showLarge(.password(password))
     }
 

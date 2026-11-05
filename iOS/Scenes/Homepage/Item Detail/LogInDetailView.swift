@@ -146,7 +146,11 @@ private extension LogInDetailView {
                 }
             }
 
-            passwordRow
+            if viewModel.isPasswordHidden {
+                HiddenPasswordRow(iconColor: iconTintColor)
+            } else {
+                passwordRow
+            }
 
             if viewModel.totpAllowed {
                 switch viewModel.totpTokenState {

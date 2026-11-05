@@ -60379,6 +60379,16 @@
         }
       }
     },
+    "Password hidden. You can still autofill it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Password hidden. You can still autofill it."
+          }
+        }
+      }
+    },
     "Pending access to the shared data" : {
       "comment" : "New users have to wait for an admin to confirm his access to the shared vault",
       "localizations" : {

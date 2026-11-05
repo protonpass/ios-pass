@@ -94,8 +94,8 @@ class BaseItemDetailViewModel: ObservableObject {
     @Published var itemToBeDeleted: (any ItemTypeIdentifiable)?
 
     private(set) var customFields: [CustomField]
-    let vault: VaultListUiModel?
-    let shareContent: ShareContent?
+    private(set) var vault: VaultListUiModel?
+    private(set) var shareContent: ShareContent?
     let logger = dependency(\ToolingContainer.logger)
 
     private let appContentManager = dependency(\ServiceContainer.appContentManager)
@@ -283,6 +283,8 @@ class BaseItemDetailViewModel: ObservableObject {
                     return
                 }
                 itemContent = updatedItemContent
+                shareContent = appContentManager.getShareContent(for: shareId)
+                vault = shareContent?.toVaultListUiModel
                 bindValues()
                 await fetchAttachments()
             } catch {
