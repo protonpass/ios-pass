@@ -120,6 +120,7 @@ public extension ItemContextMenuHandler {
             if itemContent.type == .login, await isPasswordHidden(shareId: itemContent.shareId) {
                 return
             }
+            try Task.checkCancellation()
             router.present(for: .history(itemContent))
         }
     }
@@ -157,6 +158,7 @@ public extension ItemContextMenuHandler {
     func copyPassword(_ item: any ItemTypeIdentifiable) {
         performAction(on: item, showSpinner: false) { [weak self] itemContent in
             guard let self, await !isPasswordHidden(shareId: itemContent.shareId) else { return }
+            try Task.checkCancellation()
             copy(itemContent.loginItem?.password, message: #localized("Password copied", bundle: .module))
         }
     }

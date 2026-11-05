@@ -67,6 +67,33 @@ struct ItemContextMenuHandlerTests {
         subscription.cancel()
     }
 
+    @Test func `a password copy superseded during a slow share lookup copies nothing`() async {
+        let login = setUp(passwordHidden: false)
+        let lookup = GatedIsPasswordHidden()
+        UseCasesContainer.shared.isPasswordHidden.register { lookup }
+        let router = RouterContainer.shared.mainUIKitSwiftUIRouter()
+        var copiedTexts: [String] = []
+        let subscription = router.actionDestination.sink { action in
+            if case let .copyToClipboard(text, _) = action {
+                copiedTexts.append(text)
+            }
+        }
+        let sut = ItemContextMenuHandler()
+
+        sut.copyPassword(login)
+        let superseded = sut.actionTask
+        while !lookup.isWaiting {
+            await Task.yield()
+        }
+        sut.copyItemUsername(login)
+        await sut.actionTask?.value
+        lookup.open()
+        await superseded?.value
+
+        #expect(copiedTexts == ["Mock User"])
+        subscription.cancel()
+    }
+
     @Test func `item history still opens for a note under a restricted share`() async {
         let note = setUp(passwordHidden: true, contentData: .note)
         let router = RouterContainer.shared.mainUIKitSwiftUIRouter()
@@ -106,5 +133,23 @@ private struct IsPasswordHiddenStub: IsPasswordHiddenUseCase {
 
     func callAsFunction(shareId: String) async -> Bool {
         hidden && shareId == "share"
+    }
+}
+
+private final class GatedIsPasswordHidden: IsPasswordHiddenUseCase {
+    private var continuation: CheckedContinuation<Void, Never>?
+
+    var isWaiting: Bool {
+        continuation != nil
+    }
+
+    func callAsFunction(shareId: String) async -> Bool {
+        await withCheckedContinuation { continuation = $0 }
+        return false
+    }
+
+    func open() {
+        continuation?.resume()
+        continuation = nil
     }
 }
