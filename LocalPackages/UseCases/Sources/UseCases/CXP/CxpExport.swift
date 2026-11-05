@@ -62,7 +62,7 @@ public struct CxpExport: CxpExportUseCase {
 }
 
 @available(iOS 26.0, *)
-private extension CxpExport {
+extension CxpExport {
     /// Decrypts and serializes every exported item, so keep it off the main actor
     @concurrent
     func exportedCredentialData(shares: [Entities.Share]) async throws -> ASExportedCredentialData {
