@@ -116,6 +116,7 @@ struct SearchResultsView: View {
     private func itemRow(for item: ItemSearchResult) -> ResultRow {
         ResultRow(item: item,
                   isEditable: viewModel.isEditable(item),
+                  isPasswordHidden: viewModel.isPasswordHidden(item),
                   isTrash: viewModel.isTrash,
                   itemContextMenuHandler: viewModel.itemContextMenuHandler,
                   itemToBePermanentlyDeleted: $viewModel.itemToBePermanentlyDeleted,
@@ -302,6 +303,7 @@ private extension SearchResultsView {
 private struct ResultRow: View {
     let item: ItemSearchResult
     let isEditable: Bool
+    let isPasswordHidden: Bool
     let isTrash: Bool
     let itemContextMenuHandler: ItemContextMenuHandler
     @Binding var itemToBePermanentlyDeleted: (any ItemTypeIdentifiable)?
@@ -315,6 +317,7 @@ private struct ResultRow: View {
                                  isTrashed: isTrash,
                                  isEditable: isEditable,
                                  canBeTrashed: true,
+                                 isPasswordHidden: isPasswordHidden,
                                  onPermanentlyDelete: { itemToBePermanentlyDeleted = item },
                                  onAliasTrash: onAliasTrash,
                                  handler: itemContextMenuHandler)

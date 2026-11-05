@@ -356,8 +356,9 @@ private extension PassMonitorRepository {
                                                 reuseCheckEnabled: reuseCheckEnabled)
         let symmetricKey = try await symmetricKeyProvider.getSymmetricKey()
         let shares = try await shareRepository.getShares(userId: userId)
+        // A Viewer can't see a restricted password, so health checks would leak it through reuse groups
         let isOwnedByVisibleShareId = Dictionary(shares
-            .filter(\.share.visible)
+            .filter { $0.share.visible && !$0.share.passwordHidden }
             .map { ($0.share.shareID, $0.share.owner) },
             uniquingKeysWith: { first, _ in first })
 

@@ -22,6 +22,7 @@
 import Client
 import ClientMocks
 import Combine
+import Core
 import CoreMocks
 import CryptoKit
 import Entities
@@ -111,5 +112,74 @@ extension IndexAllLoginItemsTests {
         #expect(!credentialManager.inserted.contains { $0.oneTimeCode != nil })
         #expect(credentialManager.inserted.contains { $0.password != nil })
         #expect(credentialManager.inserted.contains { $0.passkey != nil })
+    }
+}
+
+@Suite(.tags(.useCase))
+struct IndexAllLoginItemsCredentialIndexTests {
+    @Test func `a login under a restricted viewer share is still indexed for autofill`() async throws {
+        let userManager = UserManagerProtocolMock()
+        userManager.stubbedAllUserAccounts = .init([.preview])
+        let restricted = Share.random(shareID: "restricted", shareRoleID: ShareRole.read.rawValue,
+                                      canAutoFill: true, flags: 2)
+        let shareRepository = ShareRepositoryProtocolMock()
+        shareRepository.stubbedGetSharesResult = [.init(encryptedContent: nil, share: restricted)]
+        let itemRepository = ItemRepositoryProtocolMock()
+        itemRepository.stubbedGetActiveLogInItemsResult = [.random(shareId: restricted.shareId)]
+        let symmetricKeyProvider = SymmetricKeyProviderMock()
+        symmetricKeyProvider.stubbedGetSymmetricKeyResult = SymmetricKey(size: .bits256)
+        let credentialManager = CredentialManagerSpy()
+        let sut = IndexAllLoginItems(userManager: userManager,
+                                     itemRepository: itemRepository,
+                                     shareRepository: shareRepository,
+                                     credentialManager: credentialManager,
+                                     mapLoginItem: MapLoginItemStub(),
+                                     arePasskeysAllowed: ArePasskeysAllowedUseCaseMock(),
+                                     symmetricKeyProvider: symmetricKeyProvider,
+                                     logManager: LogManagerProtocolMock())
+
+        try await sut()
+
+        #expect(credentialManager.inserted.map(\.passwordShareId) == [restricted.shareId])
+    }
+}
+
+private struct MapLoginItemStub: MapLoginItemUseCase {
+    func execute(item: SymmetricallyEncryptedItem,
+                 symmetricKey: SymmetricKey,
+                 includePasskeys: Bool) throws -> [CredentialIdentity] {
+        [.password(.init(shareId: item.shareId, itemId: item.itemId, username: "user", url: "https://proton.me",
+                         lastUseTime: 0))]
+    }
+}
+
+/// `@unchecked Sendable`: only the use case under test calls it, one awaited call at a time.
+private final class CredentialManagerSpy: @unchecked Sendable, CredentialManagerProtocol {
+    private(set) var inserted = [CredentialIdentity]()
+
+    var isAutoFillEnabled: Bool {
+        true
+    }
+
+    func remove(credentials: [CredentialIdentity]) async throws {}
+
+    func insert(credentials: [CredentialIdentity]) async throws {
+        inserted += credentials
+    }
+
+    func removeAllCredentials() async throws {}
+
+    func enableAutoFill() async -> Bool {
+        true
+    }
+}
+
+private extension CredentialIdentity {
+    var passwordShareId: String? {
+        if case let .password(identity) = self {
+            identity.ids.shareId
+        } else {
+            nil
+        }
     }
 }

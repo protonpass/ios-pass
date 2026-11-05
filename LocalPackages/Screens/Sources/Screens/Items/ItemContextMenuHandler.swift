@@ -34,6 +34,7 @@ public final class ItemContextMenuHandler {
     @LazyInjected(\ToolingContainer.logger) private var logger
     @LazyInjected(\UseCasesContainer.pinItems) private var pinItems
     @LazyInjected(\UseCasesContainer.unpinItems) private var unpinItems
+    @LazyInjected(\UseCasesContainer.isPasswordHidden) private var isPasswordHidden
     @LazyInjected(\RouterContainer.mainUIKitSwiftUIRouter) private var router
     private var actionTask: Task<Void, Never>?
 
@@ -115,6 +116,10 @@ public extension ItemContextMenuHandler {
     func viewHistory(_ item: any ItemTypeIdentifiable) {
         performAction(on: item, showSpinner: false) { [weak self] itemContent in
             guard let self else { return }
+            // Past revisions show the login password
+            if itemContent.type == .login, await isPasswordHidden(shareId: itemContent.shareId) {
+                return
+            }
             router.present(for: .history(itemContent))
         }
     }
@@ -151,7 +156,7 @@ public extension ItemContextMenuHandler {
 
     func copyPassword(_ item: any ItemTypeIdentifiable) {
         performAction(on: item, showSpinner: false) { [weak self] itemContent in
-            guard let self else { return }
+            guard let self, await !isPasswordHidden(shareId: itemContent.shareId) else { return }
             copy(itemContent.loginItem?.password, message: #localized("Password copied", bundle: .module))
         }
     }

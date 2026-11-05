@@ -236,6 +236,22 @@ struct PassMonitorRepositoryTests {
         #expect(state3.count(for: .missing2FA) == 0)
     }
     
+    @Test func `logins under a restricted share are left out of password checks`() async throws {
+        let items = createEncryptedLoginItems(weakness: [.reusedPasswords, .reusedPasswords, .weakPasswords],
+                                              addStrong: false)
+        let shareId = try #require(items.first?.shareId)
+        let restricted = Share.random(shareID: shareId, shareRoleID: ShareRole.read.rawValue, flags: 2)
+        shareRepository.stubbedGetSharesResult = [.init(encryptedContent: nil, share: restricted)]
+        itemRepository.stubbedGetActiveLogInItemsResult = items
+
+        try await sut.refreshSecurityChecks()
+
+        let state = try #require(sut.weaknessStats.value)
+        #expect(state.count(for: .reusedPassword) == 0)
+        #expect(state.count(for: .weakPassword) == 0)
+        #expect(sut.itemsWithSecurityIssues.value.isEmpty)
+    }
+
     @Test func `Items sharing a password share a reuse group, unique passwords have none`() async throws {
         itemRepository.stubbedGetActiveLogInItemsResult = createEncryptedLoginItems(weakness: [
             .reusedPasswords,

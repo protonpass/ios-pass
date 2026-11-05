@@ -109,4 +109,8 @@ extension SearchResultsViewModel {
     func isEditable(_ item: any ItemIdentifiable) -> Bool {
         canEditItem(vaults: appContentManager.getAllShares(), item: item)
     }
+
+    func isPasswordHidden(_ item: any ItemIdentifiable) -> Bool {
+        appContentManager.getAllShares().hidesPassword(of: item) == true
+    }
 }

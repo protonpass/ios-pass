@@ -317,6 +317,7 @@ private extension ItemsTabView {
                 showTotpBadge: item.hasTotpUri && viewModel.totpAllowed,
                 isEditMode: viewModel.isEditMode,
                 isEditable: isEditable,
+                isPasswordHidden: viewModel.isPasswordHidden(item),
                 isSelected: isSelected,
                 isTrashed: isTrashed,
                 isSwipeEnabled: isSwipeEnabled,
@@ -334,6 +335,7 @@ private struct ItemRow: View {
     let showTotpBadge: Bool
     let isEditMode: Bool
     let isEditable: Bool
+    let isPasswordHidden: Bool
     let isSelected: Bool
     let isTrashed: Bool
     let isSwipeEnabled: Bool
@@ -365,6 +367,7 @@ private struct ItemRow: View {
                                          isTrashed: isTrashed,
                                          isEditable: isEditable,
                                          canBeTrashed: isSwipeEnabled,
+                                         isPasswordHidden: isPasswordHidden,
                                          onPermanentlyDelete: {
                                              itemToBePermanentlyDeleted.wrappedValue = item
                                          },
