@@ -32,6 +32,9 @@ final class UserPermissionViewModel: ObservableObject {
     @Published private(set) var invites = [InviteRecommendationType: ShareRole]()
     @Published private(set) var canContinue = false
     @Published private(set) var currentUserEmail: String?
+    @Published var viewersCanSeePasswords = true {
+        didSet { shareInviteService.setViewersCanSeePasswords(viewersCanSeePasswords) }
+    }
 
     private let setShareInviteRole = dependency(\UseCasesContainer.setShareInviteRole)
     private let shareInviteService = dependency(\ServiceContainer.shareInviteService)
@@ -44,6 +47,10 @@ final class UserPermissionViewModel: ObservableObject {
         getFeatureFlagStatus(for: FeatureFlagType.passRenameAdminToManager)
     }
 
+    var showsAccessSettings: Bool {
+        getFeatureFlagStatus(for: FeatureFlagType.passShareWithHiddenPassword) && invites.values.includesViewer
+    }
+
     var hasOnlyOneInvite: Bool {
         invites.count == 1
     }
@@ -52,7 +59,9 @@ final class UserPermissionViewModel: ObservableObject {
         shareInviteService.currentSelectedElement.value?.isItem ?? false
     }
 
-    init() {}
+    init() {
+        viewersCanSeePasswords = shareInviteService.viewersCanSeePasswords
+    }
 
     func setUp() async {
         for invite in shareInviteService.getAllInvites() {

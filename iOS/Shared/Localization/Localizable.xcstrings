@@ -16421,6 +16421,16 @@
         }
       }
     },
+    "Access settings" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Access settings"
+          }
+        }
+      }
+    },
     "Account" : {
       "comment" : "Profile tab: Other sections",
       "localizations" : {
@@ -27863,6 +27873,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "允許項目顯示在搜尋結果中"
+          }
+        }
+      }
+    },
+    "Allow viewers to see passwords" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow viewers to see passwords"
           }
         }
       }
@@ -131214,6 +131234,16 @@
         }
       }
     },
+    "Set expiration policy and more." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set expiration policy and more."
+          }
+        }
+      }
+    },
     "Set extra password" : {
       "localizations" : {
         "be" : {
@@ -159843,6 +159873,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "檢視者"
+          }
+        }
+      }
+    },
+    "Viewers can still autofill. Editors and admins always see passwords." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viewers can still autofill. Editors and admins always see passwords."
           }
         }
       }

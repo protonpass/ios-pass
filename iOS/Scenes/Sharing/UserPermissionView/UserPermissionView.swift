@@ -31,6 +31,7 @@ struct UserPermissionView: View {
     @Environment(PathRouter.self) private var router: PathRouter
     @StateObject private var viewModel = UserPermissionViewModel()
     @State private var showMember: GroupInfo?
+    @State private var showAccessSettings = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
@@ -38,6 +39,9 @@ struct UserPermissionView: View {
                 .font(.largeTitle)
                 .fontWeight(.bold)
                 .foregroundStyle(PassColor.textNorm)
+            if viewModel.showsAccessSettings {
+                AccessSettingsRow { showAccessSettings = true }
+            }
             if viewModel.hasOnlyOneInvite,
                let invite = viewModel.invites.keys.first {
                 emailDisplayView(invite: invite)
@@ -62,6 +66,9 @@ struct UserPermissionView: View {
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
+        .sheet(isPresented: $showAccessSettings) {
+            AccessSettingsSheet(viewersCanSeePasswords: $viewModel.viewersCanSeePasswords)
+        }
     }
 
     @ViewBuilder
@@ -71,6 +78,62 @@ struct UserPermissionView: View {
                 .fill(PassColor.interactionNormMajor1)
                 .frame(width: 15, height: 15)
         }
+    }
+}
+
+private struct AccessSettingsRow: View {
+    let action: () -> Void
+
+    var body: some View {
+        OptionRow(action: action,
+                  height: .tall,
+                  horizontalPadding: 0,
+                  content: {
+                      Text("Access settings")
+                          .font(.subheadline.bold())
+                      Text("Set expiration policy and more.")
+                          .font(.footnote)
+                  },
+                  leading: {
+                      PassIcon.userLock
+                          .resizable()
+                          .scaledToFit()
+                          .frame(width: 24, height: 24)
+                          .foregroundStyle(PassColor.textWeak)
+                          .padding(.trailing, 4)
+                  },
+                  trailing: { ChevronRight() })
+            .foregroundStyle(PassColor.textNorm)
+    }
+}
+
+private struct AccessSettingsSheet: View {
+    @Binding var viewersCanSeePasswords: Bool
+
+    var body: some View {
+        VStack(spacing: 20) {
+            Text("Access settings")
+                .navigationTitleText()
+
+            Toggle(isOn: $viewersCanSeePasswords) {
+                VStack(alignment: .leading) {
+                    Text("Allow viewers to see passwords")
+                        .foregroundStyle(PassColor.textNorm)
+                    Text("Viewers can still autofill. Editors and admins always see passwords.")
+                        .font(.footnote)
+                        .foregroundStyle(PassColor.textWeak)
+                }
+            }
+            .toggleStyle(SwitchToggleStyle.pass)
+            .padding(.vertical, 12)
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 24)
+        .padding(.bottom, 32)
+        .frame(maxWidth: .infinity)
+        .background(PassColor.backgroundWeak)
+        .presentationDragIndicator(.visible)
+        .fittedPresentationDetent()
     }
 }
 
