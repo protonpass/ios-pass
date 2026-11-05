@@ -96,6 +96,8 @@ public struct ShareNewUserInvite: Decodable, Equatable, Identifiable, Sendable {
     public let signature: String
     public let createTime: Int
     public let modifyTime: Int
+    // swiftlint:disable:next discouraged_optional_boolean
+    public let hideSensitiveContent: Bool?
 
     public var shareType: TargetType {
         .init(rawValue: targetType) ?? .unknown
@@ -126,7 +128,9 @@ public struct ShareNewUserInvite: Decodable, Equatable, Identifiable, Sendable {
                 inviterEmail: String,
                 signature: String,
                 createTime: Int,
-                modifyTime: Int) {
+                modifyTime: Int,
+                // swiftlint:disable:next discouraged_optional_boolean
+                hideSensitiveContent: Bool? = nil) {
         self.newUserInviteID = newUserInviteID
         self.state = state
         self.targetType = targetType
@@ -137,5 +141,6 @@ public struct ShareNewUserInvite: Decodable, Equatable, Identifiable, Sendable {
         self.signature = signature
         self.createTime = createTime
         self.modifyTime = modifyTime
+        self.hideSensitiveContent = hideSensitiveContent
     }
 }

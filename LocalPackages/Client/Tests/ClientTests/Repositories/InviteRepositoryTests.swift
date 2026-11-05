@@ -43,6 +43,20 @@ struct InviteRepositoryTests {
                                logManager: LogManagerProtocolMock())
     }
 
+    @Test func `re-sent new user invites keep HideSensitiveContent`() async throws {
+        remoteDatasource.stubbedInviteNewUsersResult = true
+        let invites = [true, nil].map { hidden in
+            ShareNewUserInvite(newUserInviteID: .random(), state: 2, targetType: 1, targetID: "vault",
+                               shareRoleID: "3", invitedEmail: "new@proton.me", inviterEmail: "me@proton.me",
+                               signature: "sig", createTime: 0, modifyTime: 0, hideSensitiveContent: hidden)
+        }
+
+        try await sut.sendNewShareInvites(userId: "user", shareId: "share", newShareInvites: invites)
+
+        let requests = try #require(remoteDatasource.invokedInviteNewUsersParameters?.request.newUserInvites)
+        #expect(requests.map(\.hideSensitiveContent) == [true, nil])
+    }
+
     @Test
     func `Refreshing one account does not overwrite another account's pending invites`() async throws {
         // Given

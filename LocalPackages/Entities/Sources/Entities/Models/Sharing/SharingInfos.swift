@@ -85,6 +85,7 @@ public struct SharingInfos: Sendable, Identifiable {
     public let receiverPublicKeys: [PublicKey]?
     public let itemsNum: Int
     public let groupInfo: GroupInfo?
+    public let hideSensitiveContent: Bool
     public var name: String {
         shareElement.name
     }
@@ -113,7 +114,8 @@ public struct SharingInfos: Sendable, Identifiable {
                 groupInfo: GroupInfo?,
                 role: ShareRole,
                 receiverPublicKeys: [PublicKey]?,
-                itemsNum: Int) {
+                itemsNum: Int,
+                hideSensitiveContent: Bool = false) {
         self.shareElement = shareElement
         self.email = email
         self.destinationName = destinationName
@@ -121,5 +123,6 @@ public struct SharingInfos: Sendable, Identifiable {
         self.role = role
         self.receiverPublicKeys = receiverPublicKeys
         self.itemsNum = itemsNum
+        self.hideSensitiveContent = hideSensitiveContent
     }
 }

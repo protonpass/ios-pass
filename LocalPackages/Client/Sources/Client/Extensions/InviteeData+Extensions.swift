@@ -23,12 +23,13 @@ import Entities
 extension [InviteeData] {
     func existingUserInvitesRequests(targetType: TargetType, itemId: String?) -> [InviteUserToShareRequest] {
         compactMap {
-            if case let .existing(email, keys, role) = $0 {
+            if case let .existing(email, keys, role, hideSensitiveContent) = $0 {
                 return InviteUserToShareRequest(keys: keys,
                                                 email: email,
                                                 targetType: targetType,
                                                 shareRole: role,
-                                                itemId: itemId)
+                                                itemId: itemId,
+                                                hideSensitiveContent: hideSensitiveContent)
             }
             return nil
         }
@@ -36,12 +37,13 @@ extension [InviteeData] {
 
     func newUserInvitesRequests(targetType: TargetType, itemId: String?) -> [InviteNewUserToShareRequest] {
         compactMap {
-            if case let .new(email, signature, role) = $0 {
+            if case let .new(email, signature, role, hideSensitiveContent) = $0 {
                 return InviteNewUserToShareRequest(email: email,
                                                    targetType: targetType,
                                                    signature: signature,
                                                    shareRole: role,
-                                                   itemId: itemId)
+                                                   itemId: itemId,
+                                                   hideSensitiveContent: hideSensitiveContent)
             }
             return nil
         }

@@ -37,12 +37,16 @@ public extension GetCurrentShareInviteInformationsUseCase {
 
 public final class GetCurrentShareInviteInformations: GetCurrentShareInviteInformationsUseCase {
     private let shareInviteService: any ShareInviteServiceProtocol
+    private let getFeatureFlagStatus: any GetFeatureFlagStatusUseCase
 
-    public init(shareInviteService: any ShareInviteServiceProtocol) {
+    public init(shareInviteService: any ShareInviteServiceProtocol,
+                getFeatureFlagStatus: any GetFeatureFlagStatusUseCase) {
         self.shareInviteService = shareInviteService
+        self.getFeatureFlagStatus = getFeatureFlagStatus
     }
 
     public func execute() -> [SharingInfos] {
-        shareInviteService.getSharingInfos()
+        let enabled = getFeatureFlagStatus(for: FeatureFlagType.passShareWithHiddenPassword)
+        return shareInviteService.getSharingInfos(hidingViewerPasswordsEnabled: enabled)
     }
 }
