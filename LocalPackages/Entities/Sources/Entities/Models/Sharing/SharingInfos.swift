@@ -126,3 +126,13 @@ public struct SharingInfos: Sendable, Identifiable {
         self.hideSensitiveContent = hideSensitiveContent
     }
 }
+
+public extension SharingInfos {
+    func existingInvitee(keys: [ItemKey]) -> InviteeData {
+        .existing(email: email, keys: keys, role: role, hideSensitiveContent: hideSensitiveContent)
+    }
+
+    func newInvitee(signature: String) -> InviteeData {
+        .new(email: email, signature: signature, role: role, hideSensitiveContent: hideSensitiveContent)
+    }
+}

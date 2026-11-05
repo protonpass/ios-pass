@@ -1,0 +1,96 @@
+//
+// ItemContextMenuHandlerTests.swift
+// Proton Pass - Created on 05/11/2026.
+// Copyright (c) 2026 Proton Technologies AG
+//
+// This file is part of Proton Pass.
+//
+// Proton Pass is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Proton Pass is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Proton Pass. If not, see https://www.gnu.org/licenses/.
+
+@testable import Screens
+import ClientMocks
+import Combine
+import DIComposition
+import Entities
+import EntitiesMocks
+import FactoryTesting
+import Testing
+import UseCases
+
+@MainActor
+@Suite(.tags(.viewModel),
+       .timeLimit(.minutes(1)),
+       .toolingContainer,
+       .repositoryContainer,
+       .useCasesContainer,
+       .routerContainer)
+struct ItemContextMenuHandlerTests {
+    @Test(arguments: [(true, false), (false, true)])
+    func `copying a password from the item menu does nothing under a restricted share`(hidden: Bool,
+                                                                                       copies: Bool) async {
+        let login = setUp(passwordHidden: hidden)
+        let router = RouterContainer.shared.mainUIKitSwiftUIRouter()
+        var copied = false
+        let subscription = router.actionDestination.sink { _ in copied = true }
+        let sut = ItemContextMenuHandler()
+
+        sut.copyPassword(login)
+        await sut.actionTask?.value
+
+        #expect(copied == copies)
+        subscription.cancel()
+    }
+
+    @Test(arguments: [(true, false), (false, true)])
+    func `item history does not open for a restricted login`(hidden: Bool, opens: Bool) async {
+        let login = setUp(passwordHidden: hidden)
+        let router = RouterContainer.shared.mainUIKitSwiftUIRouter()
+        var opened = false
+        let subscription = router.newSheetDestination.sink { _ in opened = true }
+        let sut = ItemContextMenuHandler()
+
+        sut.viewHistory(login)
+        await sut.actionTask?.value
+
+        #expect(opened == opens)
+        subscription.cancel()
+    }
+}
+
+private extension ItemContextMenuHandlerTests {
+    func setUp(passwordHidden: Bool) -> ItemContent {
+        let login = ItemContent(shareId: "share",
+                                itemUuid: "uuid",
+                                userId: "user",
+                                item: .random(),
+                                name: "Proton",
+                                note: "",
+                                contentData: .login(.mock()),
+                                customFields: [],
+                                simpleLoginNote: nil)
+        let itemRepository = ItemRepositoryProtocolMock()
+        itemRepository.stubbedGetItemContentResult = login
+        RepositoryContainer.shared.itemRepository.register { itemRepository }
+        UseCasesContainer.shared.isPasswordHidden.register { IsPasswordHiddenStub(hidden: passwordHidden) }
+        return login
+    }
+}
+
+private struct IsPasswordHiddenStub: IsPasswordHiddenUseCase {
+    let hidden: Bool
+
+    func callAsFunction(shareId: String) async -> Bool {
+        hidden
+    }
+}

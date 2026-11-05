@@ -36,7 +36,7 @@ public final class ItemContextMenuHandler {
     @LazyInjected(\UseCasesContainer.unpinItems) private var unpinItems
     @LazyInjected(\UseCasesContainer.isPasswordHidden) private var isPasswordHidden
     @LazyInjected(\RouterContainer.mainUIKitSwiftUIRouter) private var router
-    private var actionTask: Task<Void, Never>?
+    private(set) var actionTask: Task<Void, Never>?
 
     init() {}
 }
