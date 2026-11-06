@@ -89,26 +89,22 @@ private extension EditDomainMatchingView {
             VStack(spacing: DesignConstant.sectionPadding) {
                 descriptionText
 
-                if url.value.mode.isBasic {
+                SegmentedPicker(selection: $selectedType,
+                                options: [
+                                    .init(value: .basic, title: DomainMatchingType.basic.title),
+                                    .init(value: .advanced, title: DomainMatchingType.advanced.title)
+                                ],
+                                textColor: itemContentType.normMajor2Color,
+                                highlightTextColor: PassColor.textInvert,
+                                mainColor: itemContentType.normMajor1Color,
+                                backgroundColor: itemContentType.normMinor1Color)
+
+                switch selectedType {
+                case .basic:
                     basicContent
-                } else {
-                    SegmentedPicker(selection: $selectedType,
-                                    options: [
-                                        .init(value: .basic, title: DomainMatchingType.basic.title),
-                                        .init(value: .advanced, title: DomainMatchingType.advanced.title)
-                                    ],
-                                    textColor: itemContentType.normMajor2Color,
-                                    highlightTextColor: PassColor.textInvert,
-                                    mainColor: itemContentType.normMajor1Color,
-                                    backgroundColor: itemContentType.normMinor1Color)
 
-                    switch selectedType {
-                    case .basic:
-                        basicContent
-
-                    case .advanced:
-                        advancedContent
-                    }
+                case .advanced:
+                    advancedContent
                 }
 
                 Spacer()
@@ -165,7 +161,6 @@ private extension EditDomainMatchingView {
             row(for: .regularExpression)
             row(for: .pattern)
             row(for: .exactPath)
-            unavailableText("Advanced rules are not available on iOS due to limitations in the operating system APIs.")
         }
     }
 
@@ -196,8 +191,6 @@ private extension EditDomainMatchingView {
             }
             .contentShape(.rect)
         }
-        .disabled(!mode.isSupported)
-        .opacity(mode.isSupported ? 1.0 : 0.5)
     }
 
     @ViewBuilder
@@ -248,15 +241,6 @@ private extension EditDomainMatchingView {
         .background(PassColor.inputBackgroundNorm)
         .clipShape(RoundedRectangle(cornerRadius: 12))
     }
-
-    func unavailableText(_ text: LocalizedStringKey) -> some View {
-        Text(text, bundle: .module)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .foregroundStyle(PassColor.textNorm)
-            .padding()
-            .background(PassColor.inputBackgroundNorm)
-            .clipShape(RoundedRectangle(cornerRadius: 12))
-    }
 }
 
 private extension AutofillUrlMode {
@@ -265,9 +249,5 @@ private extension AutofillUrlMode {
         case .default, .exact, .never: true
         default: false
         }
-    }
-
-    var isSupported: Bool {
-        isBasic
     }
 }

@@ -79,7 +79,7 @@ final class CredentialsViewModel: AutoFillViewModel<CredentialsFetchResult> {
         if let passkeyRequestParams {
             passkeyRequestParams.relyingPartyIdentifier
         } else {
-            urls.first?.host() ?? ""
+            urls.first?.absoluteString ?? ""
         }
     }
 

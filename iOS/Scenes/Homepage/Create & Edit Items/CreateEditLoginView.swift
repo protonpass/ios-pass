@@ -738,10 +738,6 @@ private struct WebsiteSection<Field: Hashable>: View {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(verbatim: title)
                                     .foregroundStyle(viewModel.itemContentType.normMajor2Color)
-
-                                if let warning = url.value.mode.autofillWarning {
-                                    AutofillUrlWarning(warning)
-                                }
                             }
                             .font(.callout)
                             .frame(maxWidth: .infinity, alignment: .leading)
