@@ -158,7 +158,13 @@ private extension EditDomainMatchingView {
     var advancedContent: some View {
         VStack(spacing: DesignConstant.sectionPadding) {
             row(for: .startWith)
+            if selectedMode == .startWith {
+                warningBanner(for: .startWith)
+            }
             row(for: .regularExpression)
+            if selectedMode == .regularExpression {
+                warningBanner(for: .regularExpression)
+            }
             row(for: .pattern)
             row(for: .exactPath)
         }
@@ -209,6 +215,27 @@ private extension EditDomainMatchingView {
                 .background(itemContentType.normMinor1Color)
                 .clipShape(RoundedRectangle(cornerRadius: 6))
         }
+    }
+
+    func warningBanner(for mode: AutofillUrlMode) -> some View {
+        let title = mode.title ?? ""
+        let message =
+            // swiftlint:disable:next line_length
+            #localized("%@ provides powerful control, but a single error can cause autofill to match and fill data on fraudulent or phishing websites.",
+                       bundle: .module,
+                       title)
+        var attributedString = AttributedString(message)
+        if let range = attributedString.range(of: title) {
+            attributedString[range].font = .body.bold()
+        }
+        return Text(attributedString) // ignore:missing_bundle
+            .foregroundStyle(PassColor.textNorm)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding()
+            .background(PassColor.signalDanger.opacity(0.1))
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(PassColor.signalDanger))
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .padding(.leading, 32)
     }
 
     var suggestionExamples: some View {
