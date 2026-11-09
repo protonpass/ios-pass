@@ -90,3 +90,16 @@ extension CredentialProviderViewController {
         coordinator.setUpAndStart(mode: .generatePasswords(request.passwordRules, withUI: true))
     }
 }
+
+// MARK: - Password Saving (iOS 26.2+)
+
+@available(iOS 26.2, *)
+extension CredentialProviderViewController {
+    override func performWithoutUserInteractionIfPossible(savePasswordRequest: ASSavePasswordRequest) {
+        coordinator.declineSilentPasswordSave(.init(savePasswordRequest))
+    }
+
+    override func prepareInterface(for request: ASSavePasswordRequest) {
+        coordinator.setUpAndStart(mode: .savePassword(.init(request)))
+    }
+}

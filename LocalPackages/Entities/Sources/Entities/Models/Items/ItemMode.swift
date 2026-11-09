@@ -67,7 +67,8 @@ public enum ItemCreationType: Equatable, Hashable {
                note: String? = nil,
                totpUri: String? = nil,
                autofill: Bool,
-               passkeyCredentialRequest: PasskeyCredentialRequest? = nil)
+               passkeyCredentialRequest: PasskeyCredentialRequest? = nil,
+               passwordLocked: Bool = false)
     case creditCard
     case identity
     case sshKey

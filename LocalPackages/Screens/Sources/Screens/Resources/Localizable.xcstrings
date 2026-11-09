@@ -24805,6 +24805,26 @@
         }
       }
     },
+    "Create new item" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create new item"
+          }
+        }
+      }
+    },
+    "Create new item for %@:" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create new item for %@:"
+          }
+        }
+      }
+    },
     "Create new vault" : {
       "localizations" : {
         "be" : {
@@ -69486,6 +69506,16 @@
         }
       }
     },
+    "Save new password" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save new password"
+          }
+        }
+      }
+    },
     "Scan documents" : {
       "localizations" : {
         "be" : {
@@ -88093,6 +88123,26 @@
         }
       }
     },
+    "Update" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update"
+          }
+        }
+      }
+    },
+    "Update existing item" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update existing item"
+          }
+        }
+      }
+    },
     "Upgrade" : {
       "localizations" : {
         "be" : {
@@ -90800,6 +90850,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已複製使用者名稱"
+          }
+        }
+      }
+    },
+    "Username or email" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Username or email"
           }
         }
       }

@@ -51,6 +51,7 @@ final class CreateEditLoginViewModel: BaseCreateEditItemViewModel, DeinitPrintab
     @Published private(set) var emailUsernameExpanded = false
 
     @Published var password = ""
+    private(set) var isPasswordLocked = false
     @Published private(set) var passwordScore: PasswordScore?
     private var originalTotpUri = ""
     @Published var totpUri = ""
@@ -131,8 +132,9 @@ final class CreateEditLoginViewModel: BaseCreateEditItemViewModel, DeinitPrintab
             }
 
         case let .create(type):
-            if case let .login(title, email, password, url, note, totpUri, _, request) = type {
+            if case let .login(title, email, password, url, note, totpUri, _, request, passwordLocked) = type {
                 passkeyRequest = request
+                isPasswordLocked = passwordLocked
                 self.title = title ?? request?.relyingPartyIdentifier ?? ""
                 emailOrUsername = email ?? ""
                 self.password = password ?? ""
@@ -145,9 +147,7 @@ final class CreateEditLoginViewModel: BaseCreateEditItemViewModel, DeinitPrintab
                     .map { .init(value: .init(url: $0, mode: .default)) }
             }
 
-            // We only show upsell button when in create mode
-            // because we want to let users access their data in edit mode
-            // even when they've reached limitations
+            // Edit mode skips this check so users past the 2FA limit keep access to their data
             Task { [weak self] in
                 guard let self else { return }
                 do {
@@ -166,7 +166,7 @@ final class CreateEditLoginViewModel: BaseCreateEditItemViewModel, DeinitPrintab
 
     override func saveButtonTitle() -> String {
         guard case let .create(type) = mode,
-              case let .login(_, _, _, _, _, _, autofill, _) = type,
+              case let .login(_, _, _, _, _, _, autofill, _, _) = type,
               autofill else {
             return super.saveButtonTitle()
         }
@@ -251,7 +251,6 @@ final class CreateEditLoginViewModel: BaseCreateEditItemViewModel, DeinitPrintab
     }
 
     override func additionalEdit() async throws -> AdditionalItemEditResult {
-        // Create new alias item if applicable
         let userId = try await userManager.getActiveUserId()
         guard let aliasCreationInfo = generateAliasCreationInfo(),
               let aliasItemContent = generateAliasItemContent() else { return .default }
@@ -267,7 +266,7 @@ final class CreateEditLoginViewModel: BaseCreateEditItemViewModel, DeinitPrintab
         if originalTotpUri.isEmpty, !totpUri.isEmpty {
             [.twoFaCreation]
         } else if totpUri != sanitizeTotpUriForEditing(originalTotpUri) {
-            // The edited URI != the URI for editing
+            // totpUri was loaded sanitized, so compare against the sanitized original
             [.twoFaUpdate]
         } else {
             []

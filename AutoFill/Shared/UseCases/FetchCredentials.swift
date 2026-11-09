@@ -26,22 +26,14 @@ import Entities
 import Foundation
 import UseCases
 
-/// Fetch credentials from the database to display to users
 protocol FetchCredentialsUseCase: Sendable {
-    func execute(userId: String,
-                 identifiers: [ASCredentialServiceIdentifier],
-                 params: ASPasskeyCredentialRequestParameters?) async throws -> CredentialsFetchResult
-}
-
-extension FetchCredentialsUseCase {
+    @concurrent
     func callAsFunction(userId: String,
                         identifiers: [ASCredentialServiceIdentifier],
-                        params: ASPasskeyCredentialRequestParameters?) async throws -> CredentialsFetchResult {
-        try await execute(userId: userId, identifiers: identifiers, params: params)
-    }
+                        params: ASPasskeyCredentialRequestParameters?) async throws -> CredentialsFetchResult
 }
 
-final class FetchCredentials: FetchCredentialsUseCase {
+struct FetchCredentials: FetchCredentialsUseCase {
     private let symmetricKeyProvider: any SymmetricKeyProvider
     private let accessRepository: any AccessRepositoryProtocol
     private let itemRepository: any ItemRepositoryProtocol
@@ -66,9 +58,10 @@ final class FetchCredentials: FetchCredentialsUseCase {
         logger = .init(manager: logManager)
     }
 
-    func execute(userId: String,
-                 identifiers: [ASCredentialServiceIdentifier],
-                 params: ASPasskeyCredentialRequestParameters?) async throws -> CredentialsFetchResult {
+    @concurrent
+    func callAsFunction(userId: String,
+                        identifiers: [ASCredentialServiceIdentifier],
+                        params: ASPasskeyCredentialRequestParameters?) async throws -> CredentialsFetchResult {
         async let symmetricKey = symmetricKeyProvider.getSymmetricKey()
         async let plan = accessRepository.getPlan(userId: userId)
         async let shares = shareRepository.getDecryptedShares(userId: userId)

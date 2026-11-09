@@ -47,6 +47,7 @@ final class CredentialProviderCoordinator: DeinitPrintable {
     private weak var rootViewController: UIViewController?
     private weak var context: ASCredentialProviderExtensionContext?
     private var cancellables = Set<AnyCancellable>()
+    private var createLoginTask: Task<Void, Never>?
 
     // Use cases
     private let completeConfiguration = dependency(\AutoFillUseCaseContainer.completeConfiguration)
@@ -62,6 +63,11 @@ final class CredentialProviderCoordinator: DeinitPrintable {
     @LazyInjected(\AutoFillUseCaseContainer.completeTextAutoFill) private var completeTextAutoFill
     @LazyInjected(\AutoFillUseCaseContainer.completePasskeyRegistration) private var completePasskeyRegistration
     @LazyInjected(\AutoFillUseCaseContainer.generateAutofillPasswords) private var generatePasswords
+    @LazyInjected(\AutoFillUseCaseContainer.fetchCredentials) private var fetchCredentials
+    @LazyInjected(\UseCasesContainer.canEditItem) private var canEditItem
+    @LazyInjected(\ServiceContainer.userEventsSynchronizer) private var userEventsSynchronizer
+    @LazyInjected(\UseCasesContainer.updateLoginPassword) private var updateLoginPassword
+    @LazyInjected(\AutoFillUseCaseContainer.reindexLoginItem) private var reindexLoginItem
     @LazyInjected(\UIComponentsContainer.bannerManager) private var bannerManager
     @LazyInjected(\ServiceContainer.upgradeChecker) private var upgradeChecker
     @LazyInjected(\ServiceContainer.appContentManager) private var appContentManager
@@ -69,6 +75,7 @@ final class CredentialProviderCoordinator: DeinitPrintable {
     @LazyInjected(\UseCasesContainer.setUpBeforeLaunching) private var setUpBeforeLaunching
     @LazyInjected(\ServiceContainer.userManager) private var userManager
     @LazyInjected(\RepositoryContainer.itemRepository) private var itemRepository
+    @LazyInjected(\RepositoryContainer.passwordHistoryRepository) private var passwordHistoryRepository
     @LazyInjected(\ToolingContainer.authManager) private var authManager
     @LazyInjected(\UseCasesContainer.logOutAllAccounts) var logOutAllAccounts
     @LazyInjected(\UseCasesContainer.refreshFeatureFlags) var refreshFeatureFlags
@@ -102,6 +109,14 @@ final class CredentialProviderCoordinator: DeinitPrintable {
         print(deinitMessage)
     }
 
+    func declineSilentPasswordSave(_ request: SavePasswordRequest) {
+        startTask?.cancel()
+        startTask = nil
+        guard let context else { return }
+        cancelAutoFill(reason: request.canPromptUser ? .userInteractionRequired : .failed,
+                       context: context)
+    }
+
     /// Necessary set up like initializing preferences and theme before starting user flow
     func setUpAndStart(mode: AutoFillMode) {
         startTask?.cancel()
@@ -124,6 +139,7 @@ final class CredentialProviderCoordinator: DeinitPrintable {
                     .store(in: &cancellables)
                 try await start(mode: mode)
             } catch {
+                guard !Task.isCancelled else { return }
                 handle(error: error)
             }
         }
@@ -174,6 +190,10 @@ private extension CredentialProviderCoordinator {
             if #available(iOS 26.2, *) {
                 await handleGeneratePasswords(rules, withUI)
             }
+
+        case let .savePassword(request):
+            logger.info("Starting save password mode, event \(request.event)")
+            handleSavePassword(request, users: users)
         }
     }
 
@@ -299,7 +319,13 @@ private extension CredentialProviderCoordinator {
         }
 
         do {
-            let passwords = try await generatePasswords(rules: rules).map { ASGeneratedPassword($0) }
+            try Task.checkCancellation()
+            let generated = try await generatePasswords(rules: rules)
+            try Task.checkCancellation()
+            for password in generated {
+                try await passwordHistoryRepository.insertPassword(password.value)
+            }
+            let passwords = generated.map { ASGeneratedPassword($0) }
             guard !Task.isCancelled else {
                 logger.info("Generate passwords superseded by a newer request")
                 return
@@ -312,6 +338,7 @@ private extension CredentialProviderCoordinator {
                 await context.completeGeneratePasswordRequest(results: passwords)
             }
         } catch {
+            guard !Task.isCancelled else { return }
             logger.error(error)
             cancelAutoFill(reason: .failed, context: context)
         }
@@ -328,21 +355,151 @@ private extension CredentialProviderCoordinator {
                 handle(error: error)
             }
         }
-        let handleCancellation: () -> Void = { [weak self] in
+        showViewWithLocalAuthentication(context: context) { onClose in
+            PasswordGeneratorView(mode: .autofill, onResult: handleResult, onClose: onClose)
+        }
+    }
+
+    func handleSavePasswordItemCreation(_ type: ItemContentType) {
+        addNewEvent(type: .create(type))
+        // Covers the create screen, whose Create button comes back before the request completes
+        showLoadingHud()
+        Task { [weak self] in
+            guard let self, let context else { return }
+            if getSharedPreferences().quickTypeBar {
+                // The item is already saved, so a failed reindex must not keep the request open
+                do {
+                    try await indexAllLoginItems()
+                } catch {
+                    logger.error(error)
+                }
+            }
+            logger.info("Completing save password request after creating a login")
+            await context.completeSavePasswordRequest()
+        }
+    }
+}
+
+private extension CredentialProviderCoordinator {
+    func handleSavePassword(_ request: SavePasswordRequest, users: [UserUiModel]) {
+        guard let context else { return }
+
+        guard let activeUserId = userManager.activeUserId,
+              let activeUser = users.first(where: { $0.id == activeUserId }) else {
+            showNotLoggedInView()
+            return
+        }
+
+        showViewWithLocalAuthentication(context: context) { onClose in
+            SavePasswordView(request: request,
+                             users: users,
+                             selectedUser: activeUser,
+                             loadMatches: { [weak self] user in
+                                 guard let self else { return [] }
+                                 return try await savePasswordMatches(for: request, userId: user.id)
+                             },
+                             onCreate: { [weak self] user in
+                                 guard let self else { return }
+                                 createLoginForSavePassword(request, userId: user.id)
+                             },
+                             onSelect: { [weak self] item in
+                                 guard let self, #available(iOS 26.2, *) else { return }
+                                 presentUpdatePassword(item, request: request, context: context)
+                             },
+                             onClose: onClose)
+        }
+    }
+
+    func showViewWithLocalAuthentication(context: ASCredentialProviderExtensionContext,
+                                         _ makeView: (_ onClose: @escaping () -> Void) -> some View) {
+        let onClose: () -> Void = { [weak self] in
             guard let self else { return }
             cancelAutoFill(reason: .userCanceled, context: context)
         }
-        let handleAuthenticationFailure: (String?) -> Void = { [weak self] errorMessage in
-            guard let self else { return }
-            handle(error: PassError.credentialProvider(.failedToAuthenticate(errorMessage)))
-        }
-        let view = PasswordGeneratorView(mode: .autofill,
-                                         onResult: handleResult,
-                                         onClose: handleCancellation)
+        let view = makeView(onClose)
             .localAuthentication(delayed: true,
-                                 logOutButtonMode: .topBarTrailing(onClose: handleCancellation),
-                                 onFailure: handleAuthenticationFailure)
+                                 logOutButtonMode: .topBarTrailing(onClose: onClose),
+                                 onFailure: { [weak self] errorMessage in
+                                     guard let self else { return }
+                                     handle(error: PassError
+                                         .credentialProvider(.failedToAuthenticate(errorMessage)))
+                                 })
         showView(view)
+    }
+
+    func savePasswordMatches(for request: SavePasswordRequest, userId: String) async throws -> [ItemUiModel] {
+        // An App ID is not a host, so it matches no login
+        guard request.appName == nil else { return [] }
+        do {
+            _ = try await userEventsSynchronizer.sync(userId: userId, readOnly: true)
+        } catch let error as CancellationError {
+            throw error
+        } catch {
+            logger.error(error)
+        }
+        let result = try await fetchCredentials(userId: userId,
+                                                identifiers: [request.serviceIdentifier],
+                                                params: nil)
+        return result.matchedItems.filter { canEditItem(vaults: result.vaults, item: $0) }
+    }
+
+    func createLoginForSavePassword(_ request: SavePasswordRequest, userId: String) {
+        guard createLoginTask == nil else { return }
+        createLoginTask = Task { [weak self] in
+            guard let self else { return }
+            defer { createLoginTask = nil }
+            do {
+                try await userManager.switchActiveUser(with: userId, onMemory: true)
+                await appContentManager.refresh(userId: userId)
+                presentCreateLoginView(creationType: request.creationType, dismissBeforePresenting: false)
+            } catch {
+                logger.error(error)
+                bannerManager.displayTopErrorMessage(error)
+            }
+        }
+    }
+}
+
+@available(iOS 26.2, *)
+private extension CredentialProviderCoordinator {
+    func presentUpdatePassword(_ item: ItemUiModel,
+                               request: SavePasswordRequest,
+                               context: ASCredentialProviderExtensionContext) {
+        let view = UpdatePasswordView(item: item,
+                                      onUpdate: { [weak self] in
+                                          guard let self else { return }
+                                          await updatePassword(of: item, request: request, context: context)
+                                      },
+                                      onClose: { [weak self] in
+                                          guard let self else { return }
+                                          topMostViewController?.dismiss(animated: true)
+                                      })
+        present(view, dismissBeforePresenting: false)
+    }
+
+    func updatePassword(of item: ItemUiModel,
+                        request: SavePasswordRequest,
+                        context: ASCredentialProviderExtensionContext) async {
+        let updatedContent: ItemContent
+        do {
+            updatedContent = try await updateLoginPassword(item: item, password: request.password)
+        } catch {
+            // Shown as a banner over the update screen, which stays open: an alert from the root would be dropped
+            logger.error(error)
+            bannerManager.displayTopErrorMessage(error)
+            return
+        }
+        if getSharedPreferences().quickTypeBar {
+            do {
+                try await reindexLoginItem(item: updatedContent,
+                                           identifiers: [request.serviceIdentifier],
+                                           lastUseTime: .now)
+            } catch {
+                logger.error(error)
+            }
+        }
+        logger.info("Completing save password request after updating a login")
+        await context.completeSavePasswordRequest()
     }
 }
 
@@ -396,7 +553,7 @@ private extension CredentialProviderCoordinator {
                     startUpgradeFlow()
 
                 case let .createItem(item, type, _, response):
-                    handleItemCreation(item, type: type, response: response)
+                    routeItemCreation(item, type: type, response: response)
 
                 default:
                     break
@@ -494,9 +651,6 @@ private extension CredentialProviderCoordinator {
             }
             logOut(userId: userId) { [weak self] in
                 guard let self else { return }
-                // swiftlint:disable:next todo
-                // TODO: should we always call the cancelAutoFill as we will be able to have multiple account for one user
-                // this means we should in some case only reload the data to remove the deleted content.
                 cancelAutoFill(reason: .failed, context: context)
             }
             return
@@ -543,17 +697,13 @@ private extension CredentialProviderCoordinator {
         showView(view)
     }
 
-    func presentCreateLoginView(url: URL?,
-                                request: PasskeyCredentialRequest?) {
+    func presentCreateLoginView(creationType: ItemCreationType,
+                                dismissBeforePresenting: Bool) {
         do {
-            let creationType = ItemCreationType.login(title: url?.host,
-                                                      url: url?.schemeAndHost,
-                                                      autofill: true,
-                                                      passkeyCredentialRequest: request)
             let viewModel = try CreateEditLoginViewModel(mode: .create(creationType),
                                                          upgradeChecker: upgradeChecker)
             viewModel.delegate = self
-            present(CreateEditLoginView(viewModel: viewModel), dismissBeforePresenting: true)
+            present(CreateEditLoginView(viewModel: viewModel), dismissBeforePresenting: dismissBeforePresenting)
         } catch {
             logger.error(error)
             bannerManager.displayTopErrorMessage(error)
@@ -615,6 +765,16 @@ private extension CredentialProviderCoordinator {
 }
 
 extension CredentialProviderCoordinator {
+    func routeItemCreation(_ item: SymmetricallyEncryptedItem,
+                           type: ItemContentType,
+                           response: CreatePasskeyResponse?) {
+        if case .savePassword = mode, #available(iOS 26.2, *) {
+            handleSavePasswordItemCreation(type)
+        } else {
+            handleItemCreation(item, type: type, response: response)
+        }
+    }
+
     func handleItemCreation(_ item: SymmetricallyEncryptedItem,
                             type: ItemContentType,
                             response: CreatePasskeyResponse?) {
@@ -697,8 +857,11 @@ extension CredentialProviderCoordinator: AutoFillViewModelDelegate {
 
                 switch info.data {
                 case let .login(url, passkeyCredentialRequest):
-                    presentCreateLoginView(url: url,
-                                           request: passkeyCredentialRequest)
+                    let creationType = ItemCreationType.login(title: url?.host,
+                                                              url: url?.schemeAndHost,
+                                                              autofill: true,
+                                                              passkeyCredentialRequest: passkeyCredentialRequest)
+                    presentCreateLoginView(creationType: creationType, dismissBeforePresenting: true)
 
                 case .alias:
                     presentCreateAliasView()

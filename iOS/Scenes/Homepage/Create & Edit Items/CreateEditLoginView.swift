@@ -219,7 +219,7 @@ private extension CreateEditLoginView {
             switch focusedField {
             case .email, .emailOrUsername:
                 emailTextFieldToolbar
-                    .animationsDisabled() // Disable animation when switching between toolbars
+                    .animationsDisabled()
 
             case .username:
                 generateUsernameButton
@@ -459,7 +459,7 @@ private extension CreateEditLoginView {
                     .foregroundStyle(PassColor.textNorm)
                     .keyboardType(.emailAddress)
                     .submitLabel(.next)
-                    .onSubmit { focusedField = .password }
+                    .onSubmit { focusedField = viewModel.isPasswordLocked ? .totp : .password }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -516,7 +516,7 @@ private extension CreateEditLoginView {
                     .focused($focusedField, equals: .username)
                     .foregroundStyle(PassColor.textNorm)
                     .submitLabel(.next)
-                    .onSubmit { focusedField = .password }
+                    .onSubmit { focusedField = viewModel.isPasswordLocked ? .totp : .password }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -600,11 +600,14 @@ private extension CreateEditLoginView {
                     .autocorrectionDisabled()
                     .foregroundStyle(PassColor.textNorm)
                     .submitLabel(.done)
+                    .disabled(viewModel.isPasswordLocked)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(.rect)
 
-            ClearTextButton(text: $viewModel.password)
+            if !viewModel.isPasswordLocked {
+                ClearTextButton(text: $viewModel.password)
+            }
         }
         .padding(.horizontal, DesignConstant.sectionPadding)
         .animation(.default, value: viewModel.password.isEmpty)
@@ -774,7 +777,6 @@ private struct WebsiteSection<Field: Hashable>: View {
         if viewModel.autofillUrls.first?.value.url.isEmpty == false {
             Button(action: {
                 if viewModel.autofillUrls.last?.value.url.isEmpty == false {
-                    // Only add new URL when last URL has value to avoid adding blank URLs
                     viewModel.autofillUrls.append(.init(value: .init(url: "",
                                                                      mode: .default)))
                 }

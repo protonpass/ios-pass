@@ -80,6 +80,8 @@ enum AutoFillMode {
 
     case generatePasswords(PasswordRules?, withUI: Bool)
 
+    case savePassword(SavePasswordRequest)
+
     var isArbitraryTextInsertion: Bool {
         if case .arbitraryTextInsertion = self {
             true
