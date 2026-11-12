@@ -82,6 +82,8 @@ private extension UserEvents {
                      sharesCreated: [ShareEvent] = [],
                      sharesUpdated: [ShareEvent] = [],
                      sharesDeleted: [ShareEvent] = [],
+                     sharesWithInvitesToCreate: [ShareEvent] = [],
+                     foldersUpdated: [FolderEvent] = [],
                      refreshUser: Bool = false,
                      eventsPending: Bool = false,
                      fullRefresh: Bool = false) -> Self {
@@ -94,8 +96,8 @@ private extension UserEvents {
               sharesCreated: sharesCreated,
               sharesUpdated: sharesUpdated,
               sharesDeleted: sharesDeleted,
-              sharesWithInvitesToCreate: [],
-              foldersUpdated: [],
+              sharesWithInvitesToCreate: sharesWithInvitesToCreate,
+              foldersUpdated: foldersUpdated,
               foldersDeleted: [],
               pendingAliasToCreateChanged: nil,
               breachUpdate: nil,
@@ -293,30 +295,24 @@ private extension UserEventsSynchronizerTests {
         #expect(!localUserEventIdDatasource.invokedUpsertLastEventIdfunction)
     }
 
-    @Test(arguments: [
+    @Test(arguments: [PassApiError.disabledShare, .itemDoesNotExist], [
         UserEvents.make(lastEventID: "Stored", itemsUpdated: .random(count: 3)),
+        UserEvents.make(lastEventID: "Stored", aliasNoteChanged: .random(count: 3)),
         UserEvents.make(lastEventID: "Stored", sharesCreated: .random(count: 2)),
-        UserEvents.make(lastEventID: "Stored", sharesUpdated: .random(count: 3))
+        UserEvents.make(lastEventID: "Stored", sharesUpdated: .random(count: 3)),
+        UserEvents.make(lastEventID: "Stored", sharesWithInvitesToCreate: .random(count: 2)),
+        UserEvents.make(lastEventID: "Stored", foldersUpdated: .random(count: 3))
     ])
-    func `losing access to a share still advances the last event ID`(events: UserEvents) async throws {
+    func `a share, folder or item that is gone still advances the last event ID`(code: PassApiError,
+                                                                                events: UserEvents) async throws {
         await slNoteSynchronizer.stubResults()
-        localUserEventIdDatasource.stubbedGetLastEventIdResult = .random()
-        itemRepository.refreshItemUserIdShareIdItemIdEventTokenThrowableError13 = apiError(.disabledShare)
-        await shareRepository.stubRefreshShareDisabledShare()
-        remoteUserEventsDatasource.stubbedGetUserEventsResult = events
-
-        _ = try await sut.sync(userId: .random())
-
-        #expect(localUserEventIdDatasource.invokedUpsertLastEventIdParameters?.lastEventId == "Stored")
-    }
-
-    @Test(arguments: [PassApiError.itemDoesNotExist, .invalidId])
-    func `an updated item that no longer exists still advances the last event ID`(code: PassApiError) async throws {
-        await slNoteSynchronizer.stubResults()
+        await slNoteSynchronizer.stubSyncAliasesError(apiError(code))
         localUserEventIdDatasource.stubbedGetLastEventIdResult = .random()
         itemRepository.refreshItemUserIdShareIdItemIdEventTokenThrowableError13 = apiError(code)
-        remoteUserEventsDatasource.stubbedGetUserEventsResult =
-            .make(lastEventID: "Stored", itemsUpdated: .random(count: 3))
+        await shareRepository.stubRefreshShareError(apiError(code))
+        folderRepositoryProtocolMock.refreshFoldersUserIdFoldersIdsThrowableError10 = apiError(code)
+        inviteRepository.getAllPendingInvitesUserIdShareIdThrowableError1 = apiError(code)
+        remoteUserEventsDatasource.stubbedGetUserEventsResult = events
 
         _ = try await sut.sync(userId: .random())
 
@@ -349,6 +345,12 @@ extension ShareEvent: Randomable {
     }
 }
 
+extension FolderEvent: Randomable {
+    public static func random() -> Self {
+        .init(shareID: .random(), folderID: .random())
+    }
+}
+
 private func apiError(_ code: PassApiError) -> ResponseError {
     .init(httpCode: nil,
           responseCode: code.rawValue,
@@ -357,8 +359,8 @@ private func apiError(_ code: PassApiError) -> ResponseError {
 }
 
 private extension ShareRepositoryProtocolMock {
-    func stubRefreshShareDisabledShare() {
-        refreshShareUserIdShareIdEventTokenThrowableError9 = apiError(.disabledShare)
+    func stubRefreshShareError(_ error: ResponseError) {
+        refreshShareUserIdShareIdEventTokenThrowableError9 = error
     }
 }
 
@@ -366,5 +368,9 @@ private extension SimpleLoginNoteSynchronizerProtocolMock {
     func stubResults() async {
         stubbedSyncAllAliasesResult = true
         stubbedSyncAliasesResult = true
+    }
+
+    func stubSyncAliasesError(_ error: ResponseError) {
+        syncAliasesUserIdAliasesThrowableError2 = error
     }
 }

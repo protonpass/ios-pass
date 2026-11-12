@@ -203,7 +203,19 @@ private extension UserEventsSynchronizer {
             return
         }
         logger.trace("Refreshing \(updatedFolders.count) updated folder for user \(userId)")
-        try await folderRepository.refreshFolders(userId: userId, foldersIds: updatedFolders)
+
+        for batch in updatedFolders.chunked(into: maxConcurrentItemRefreshes) {
+            try await withThrowingTaskGroup(of: Void.self) { taskGroup in
+                for folder in batch {
+                    taskGroup.addTask { [self] in
+                        try await skippingGoneResource("folder \(folder.folderID) of share \(folder.shareID)") {
+                            try await folderRepository.refreshFolders(userId: userId, foldersIds: [folder])
+                        }
+                    }
+                }
+                try await taskGroup.waitForAll()
+            }
+        }
     }
 
     func processDeletedFolder(_ deletedFolders: [FolderEvent], userId: String) async throws {
@@ -255,7 +267,9 @@ private extension UserEventsSynchronizer {
             return
         }
         logger.trace("Syncing SL note for \(events.count) items for user \(userId)")
-        _ = try await simpleLoginNoteSynchronizer.syncAliases(userId: userId, aliases: events)
+        try await skippingGoneResource("SL notes of \(events.count) aliases") {
+            _ = try await simpleLoginNoteSynchronizer.syncAliases(userId: userId, aliases: events)
+        }
     }
 
     func processUpdatedShares(_ updatedShares: [ShareEvent], userId: String) async throws {
@@ -309,15 +323,15 @@ private extension UserEventsSynchronizer {
         }
     }
 
-    /// The event cursor only advances once the whole batch is applied, so a share the user lost access to or an
-    /// item deleted after the event (its deletion is in the same batch or a later page) would otherwise make the
-    /// batch replay forever. 2501 and 2061 are the not-found codes the web clients also treat as gone.
+    /// The event cursor only advances once the whole batch is applied, so a share, folder or item deleted or made
+    /// inaccessible after the event (its deletion is in the same batch or a later page) would otherwise make the
+    /// batch replay forever.
     func skippingGoneResource(_ resource: String, _ operation: () async throws -> Void) async throws {
         do {
             try await operation()
         } catch {
             guard let apiError = error.asPassApiError,
-                  [.disabledShare, .itemDoesNotExist, .invalidId].contains(apiError) else { throw error }
+                  [.disabledShare, .itemDoesNotExist].contains(apiError) else { throw error }
             logger.warning("Skipping \(resource), it is gone (API code \(apiError.rawValue))")
         }
     }
@@ -390,14 +404,16 @@ private extension UserEventsSynchronizer {
         for batch in events.chunked(into: maxConcurrentShareCreations) {
             try await withThrowingTaskGroup(of: Void.self) { taskGroup in
                 for event in batch {
-                    taskGroup.addTask { [inviteRepository] in
+                    taskGroup.addTask { [self] in
                         let shareId = event.shareID
-                        let pendingInvites = try await inviteRepository.getAllPendingInvites(userId: userId,
-                                                                                             shareId: shareId)
-                        try await inviteRepository.sendNewShareInvites(userId: userId,
-                                                                       shareId: shareId,
-                                                                       newShareInvites: pendingInvites
-                                                                           .newUserInvites)
+                        try await skippingGoneResource("new user invites of share \(shareId)") {
+                            let pendingInvites = try await inviteRepository.getAllPendingInvites(userId: userId,
+                                                                                                 shareId: shareId)
+                            try await inviteRepository.sendNewShareInvites(userId: userId,
+                                                                           shareId: shareId,
+                                                                           newShareInvites: pendingInvites
+                                                                               .newUserInvites)
+                        }
                     }
                 }
                 try await taskGroup.waitForAll()
