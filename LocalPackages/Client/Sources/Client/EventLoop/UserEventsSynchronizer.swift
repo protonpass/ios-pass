@@ -169,8 +169,8 @@ private extension UserEventsSynchronizer {
 
         async let pendingAliasToCreate: () = processPendingAliasToCreateChanged(events.pendingAliasToCreateChanged,
                                                                                 userId: userId)
-        async let breachUpdate: () = processBreachesChanges(events.breachUpdate)
-        async let organizationUpdate: () = processOrgaChanges(events.organizationUpdate, userId: userId)
+        async let breachUpdate: () = processBreachesChanges(events.breachUpdate ?? events.breachesChanged.first)
+        async let organizationUpdate: () = processOrgaChanges(events.organizationInfoChanged, userId: userId)
         async let userChange: () = processUserChanged(events.refreshUser, userId: userId)
 
         _ = try await (serializedParsing,
@@ -370,12 +370,18 @@ private extension UserEventsSynchronizer {
         _ = try await passMonitorRepository.refreshUserBreaches()
     }
 
-    func processOrgaChanges(_ event: ChangeEvent?, userId: String) async throws {
+    func processOrgaChanges(_ event: ChangeEvent?, userId: String) async {
         guard event != nil else {
             logger.trace("No organizations changes for user")
             return
         }
-        _ = try await organizationRepository.refreshOrganization(userId: userId)
+        // Not rethrown: a failure would replay the whole batch on every loop,
+        // and the app refreshes the organization again on launch and foreground.
+        do {
+            _ = try await organizationRepository.refreshOrganization(userId: userId)
+        } catch {
+            logger.error(message: "Failed to refresh organization of user \(userId)", error: error)
+        }
     }
 
     func processNewShareWithInviteChanges(_ events: [ShareEvent],
