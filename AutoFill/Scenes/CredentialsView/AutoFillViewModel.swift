@@ -60,7 +60,6 @@ class AutoFillViewModel<T: AutoFillCredentialsFetchResult>: ObservableObject {
     let users: [UserUiModel]
 
     @LazyInjected(\ServiceContainer.userEventsSynchronizer) private var userEventsSynchronizer
-    @LazyInjected(\RepositoryContainer.organizationRepository) private var organizationRepository
     @LazyInjected(\ToolingContainer.logger) var logger
     @LazyInjected(\RouterContainer.mainUIKitSwiftUIRouter) var router
     @LazyInjected(\UseCasesContainer.canEditItem) var canEditItem
@@ -132,16 +131,6 @@ class AutoFillViewModel<T: AutoFillCredentialsFetchResult>: ObservableObject {
             .sink { [weak self] user in
                 guard let self else { return }
                 createNewItem(userId: user.id)
-            }
-            .store(in: &cancellables)
-
-        let userIds = Set(users.map(\.id))
-        organizationRepository.passkeyPolicyChanges
-            .filter { userIds.contains($0) }
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in
-                guard let self else { return }
-                Task { await fetchItems() }
             }
             .store(in: &cancellables)
     }

@@ -19,7 +19,6 @@
 // along with Proton Pass. If not, see https://www.gnu.org/licenses/.
 
 import Client
-import Combine
 import Core
 import Entities
 import Foundation
@@ -28,27 +27,6 @@ public final class OrganizationRepositoryProtocolMock: @unchecked Sendable, Orga
 
     public init() {}
 
-    // MARK: - passkeyPolicyChanges
-    public var invokedPasskeyPolicyChangesSetter = false
-    public var invokedPasskeyPolicyChangesSetterCount = 0
-    public var invokedPasskeyPolicyChanges: PassthroughSubject<String, Never>?
-    public var invokedPasskeyPolicyChangesList = [PassthroughSubject<String, Never>?]()
-    public var invokedPasskeyPolicyChangesGetter = false
-    public var invokedPasskeyPolicyChangesGetterCount = 0
-    public var stubbedPasskeyPolicyChanges: PassthroughSubject<String, Never>!
-
-    public var passkeyPolicyChanges: PassthroughSubject<String, Never> {
-        set {
-            invokedPasskeyPolicyChangesSetter = true
-            invokedPasskeyPolicyChangesSetterCount += 1
-            invokedPasskeyPolicyChanges = newValue
-            invokedPasskeyPolicyChangesList.append(newValue)
-        } get {
-            invokedPasskeyPolicyChangesGetter = true
-            invokedPasskeyPolicyChangesGetterCount += 1
-            return stubbedPasskeyPolicyChanges
-        }
-    }
     // MARK: - getOrganization
     public var getOrganizationUserIdThrowableError1: Error?
     public var closureGetOrganization: () -> () = {}

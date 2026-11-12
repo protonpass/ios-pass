@@ -152,7 +152,7 @@ private struct PasswordPreferencesDatasourceStub: LocalPasswordPreferencesDataso
 }
 
 private struct OrganizationSettingsStub: GetOrganizationSettingsUseCase {
-    func execute(userId: String?) async throws -> Organization.Settings? {
+    func execute() async throws -> Organization.Settings? {
         nil
     }
 }

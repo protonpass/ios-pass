@@ -264,7 +264,7 @@ private struct GeneratePassphraseStub: GeneratePassphraseUseCase {
 private struct OrganizationSettingsStub: GetOrganizationSettingsUseCase {
     let result: Result<Organization.Settings?, any Error>
 
-    func execute(userId: String?) async throws -> Organization.Settings? {
+    func execute() async throws -> Organization.Settings? {
         try result.get()
     }
 }

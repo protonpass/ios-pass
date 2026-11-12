@@ -48,7 +48,6 @@ final class CredentialProviderCoordinator: DeinitPrintable {
     private weak var context: ASCredentialProviderExtensionContext?
     private var cancellables = Set<AnyCancellable>()
     private var createLoginTask: Task<Void, Never>?
-    private var passkeyPolicyCancellable: AnyCancellable?
 
     // Use cases
     private let completeConfiguration = dependency(\AutoFillUseCaseContainer.completeConfiguration)
@@ -140,14 +139,6 @@ final class CredentialProviderCoordinator: DeinitPrintable {
                                sessionId: sessionInfos.sessionId)
                     }
                     .store(in: &cancellables)
-                // The credential store is shared with the main app, which won't see a change consumed here.
-                // Assigned rather than stored so calling `setUpAndStart` again doesn't add a subscription.
-                passkeyPolicyCancellable = organizationRepository.passkeyPolicyChanges
-                    .receive(on: DispatchQueue.main)
-                    .sink { [weak self] _ in
-                        guard let self else { return }
-                        Task { await appContentManager.indexForAutoFill() }
-                    }
                 try await start(mode: mode)
             } catch {
                 guard !Task.isCancelled else { return }
@@ -347,17 +338,7 @@ private extension CredentialProviderCoordinator {
 
     func usersAllowingPasskeys(_ users: [UserUiModel]) async -> [UserUiModel] {
         let arePasskeysAllowed = arePasskeysAllowed
-        let allowedUserIds = await withTaskGroup(of: String?.self) { group in
-            for userId in users.map(\.id) {
-                group.addTask { await arePasskeysAllowed(userId: userId) ? userId : nil }
-            }
-            var ids = Set<String>()
-            for await case let userId? in group {
-                ids.insert(userId)
-            }
-            return ids
-        }
-        return users.filter { allowedUserIds.contains($0.id) }
+        return await users.asyncCompactMap { await arePasskeysAllowed(userId: $0.id) ? $0 : nil }
     }
 
     func refreshOrganizations(of users: [UserUiModel]) async {

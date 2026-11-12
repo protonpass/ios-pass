@@ -23,13 +23,12 @@ import Client
 import Entities
 
 public protocol GetOrganizationSettingsUseCase: Sendable {
-    /// Pass `nil` to target the current user.
-    func execute(userId: String?) async throws -> Organization.Settings?
+    func execute() async throws -> Organization.Settings?
 }
 
 public extension GetOrganizationSettingsUseCase {
-    func callAsFunction(userId: String? = nil) async throws -> Organization.Settings? {
-        try await execute(userId: userId)
+    func callAsFunction() async throws -> Organization.Settings? {
+        try await execute()
     }
 }
 
@@ -43,24 +42,17 @@ public final class GetOrganizationSettings: GetOrganizationSettingsUseCase {
         self.organizationRepository = organizationRepository
     }
 
-    public func execute(userId: String?) async throws -> Organization.Settings? {
-        let cachedAccess = if let userId {
-            accessRepository.accesses.value.first { $0.userId == userId }
+    public func execute() async throws -> Organization.Settings? {
+        // `access` is only published once something loads it, which the extensions never do
+        let access = if let access = accessRepository.access.value {
+            access
         } else {
-            accessRepository.access.value
+            try await accessRepository.getAccess(userId: nil)
         }
-
-        // Prefer the in-memory access: `getAccess` reads the database and can hit the network.
-        // The extensions never publish `access`, so they always take the slow path.
-        let access = if let cachedAccess {
-            cachedAccess
-        } else {
-            try await accessRepository.getAccess(userId: userId)
-        }
-
-        guard access.access.plan.planType == .business else {
+        guard access.access.plan.planType == .business,
+              let organization = try await organizationRepository.getOrganization(userId: access.userId) else {
             return nil
         }
-        return try await organizationRepository.getOrganization(userId: access.userId)?.settings
+        return organization.settings
     }
 }

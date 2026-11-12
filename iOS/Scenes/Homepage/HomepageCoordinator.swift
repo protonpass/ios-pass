@@ -175,15 +175,6 @@ private extension HomepageCoordinator {
             }
             .store(in: &cancellables)
 
-        // Covers every organization refresh, including the ones done by the event loop
-        organizationRepository.passkeyPolicyChanges
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in
-                guard let self else { return }
-                Task { await appContentManager.indexForAutoFill() }
-            }
-            .store(in: &cancellables)
-
         var isFirstLaunched = true
         userManager.currentActiveUser
             .receive(on: DispatchQueue.main)
@@ -461,12 +452,25 @@ private extension HomepageCoordinator {
                 // The credential database is shared by every account, so a passkey policy change
                 // on any of them matters, including an account that just left its organization.
                 // One account failing must not stop the others.
-                await withTaskGroup(of: Void.self) { group in
+                let hasOrganization = await withTaskGroup(of: Bool.self) { group in
                     for userId in userManager.allUserAccounts.value.map(\.user.ID) {
                         group.addTask {
                             await self.refreshOrganization(userId: userId, isActiveUser: userId == activeUserId)
                         }
                     }
+                    var hasOrganization = false
+                    for await isMember in group where isMember {
+                        hasOrganization = true
+                    }
+                    return hasOrganization
+                }
+
+                // The content load on launch and foreground indexes while this refresh is still running,
+                // so its index may hold the passkey policy the refresh just replaced.
+                // shortcut: an account that left its organization waits for the next index run,
+                // compare the policy before and after the refresh if that lag matters
+                if hasOrganization {
+                    await appContentManager.indexForAutoFill()
                 }
             } catch {
                 logger.error(message: "Failed to refresh organization", error: error)
@@ -474,14 +478,20 @@ private extension HomepageCoordinator {
         }
     }
 
-    func refreshOrganization(userId: String, isActiveUser: Bool) async {
+    /// Returns whether the user belongs to an organization
+    func refreshOrganization(userId: String, isActiveUser: Bool) async -> Bool {
+        var hasOrganization = false
         do {
-            guard let organization = try await organizationRepository.refreshOrganization(userId: userId),
-                  isActiveUser else { return }
-            try await overrideSecuritySettings(with: organization)
+            if let organization = try await organizationRepository.refreshOrganization(userId: userId) {
+                hasOrganization = true
+                if isActiveUser {
+                    try await overrideSecuritySettings(with: organization)
+                }
+            }
         } catch {
             logger.error(message: "Failed to refresh organization of user \(userId)", error: error)
         }
+        return hasOrganization
     }
 
     func refreshSettings() {

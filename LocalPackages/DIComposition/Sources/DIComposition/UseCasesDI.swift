@@ -739,7 +739,7 @@ public extension UseCasesContainer {
                                   shareRepository: self.shareRepository,
                                   credentialManager: self.credentialManager,
                                   mapLoginItem: self.mapLoginItem(),
-                                  arePasskeysAllowed: self.arePasskeysAllowedLocally(),
+                                  arePasskeysAllowed: self.arePasskeysAllowed(),
                                   symmetricKeyProvider: self.symmetricKeyProvider,
                                   logManager: self.logManager) }
     }
@@ -917,16 +917,11 @@ public extension UseCasesContainer {
     }
 
     var arePasskeysAllowed: Factory<any ArePasskeysAllowedUseCase> {
-        self { ArePasskeysAllowed(getOrganizationSettings: self.getOrganizationSettings(),
-                                  logManager: self.logManager) }
-    }
-
-    var arePasskeysAllowedLocally: Factory<any ArePasskeysAllowedUseCase> {
         self {
-            ArePasskeysAllowedLocally(localAccessDatasource: self.localAccessDatasource,
-                                      localOrganizationDatasource: RepositoryContainer.shared
-                                          .localOrganizationDatasource(),
-                                      logManager: self.logManager)
+            ArePasskeysAllowed(localAccessDatasource: self.localAccessDatasource,
+                               localOrganizationDatasource: RepositoryContainer.shared
+                                   .localOrganizationDatasource(),
+                               logManager: self.logManager)
         }
     }
 

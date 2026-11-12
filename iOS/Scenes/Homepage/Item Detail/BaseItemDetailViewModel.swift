@@ -214,18 +214,6 @@ class BaseItemDetailViewModel: ObservableObject {
         setup()
         addItemReadEvent(itemContent)
 
-        if itemContent.type == .login {
-            let userId = itemContent.userId
-            organizationRepository.passkeyPolicyChanges
-                .filter { $0 == userId }
-                .receive(on: DispatchQueue.main)
-                .sink { [weak self] _ in
-                    guard let self else { return }
-                    loadPasskeyPolicy()
-                }
-                .store(in: &cancellables)
-        }
-
         assert(superBindValuesCalled, "bindValues must be overridden with call to super")
     }
 
@@ -478,17 +466,10 @@ private extension BaseItemDetailViewModel {
             } catch {
                 handle(error)
             }
-            // After the fetch above, so a missing organization is refreshed once rather than twice
+            // After the fetch above, which stores a missing organization for this stored-only read
             if itemContent.type == .login {
                 passkeysAllowed = await arePasskeysAllowed(userId: itemContent.userId)
             }
-        }
-    }
-
-    func loadPasskeyPolicy() {
-        Task { [weak self] in
-            guard let self else { return }
-            passkeysAllowed = await arePasskeysAllowed(userId: itemContent.userId)
         }
     }
 }

@@ -23,37 +23,16 @@ import Client
 import Core
 
 public protocol ArePasskeysAllowedUseCase: Sendable {
-    /// Deliberately non throwing: reading the policy can hit the database and the network, and a
-    /// failed read must never take down the caller. Several call sites run after destructive work
-    /// (an emptied credential index, removed identities) or hold an open extension request.
+    /// Deliberately non throwing: a failed read must never take down the caller. Several call sites
+    /// run after destructive work (an emptied credential index, removed identities) or hold an open
+    /// extension request.
     func callAsFunction(userId: String) async -> Bool
 }
 
+/// Reads the stored access and organization only, never the network: gates hold an open extension request
+/// and `IndexAllLoginItems` holds its run queue while reading. A user without a stored organization counts
+/// as allowed until the app's launch or foreground refresh stores one, after which the app indexes again.
 public struct ArePasskeysAllowed: ArePasskeysAllowedUseCase {
-    private let getOrganizationSettings: any GetOrganizationSettingsUseCase
-    private let logger: Logger
-
-    public init(getOrganizationSettings: any GetOrganizationSettingsUseCase,
-                logManager: any LogManagerProtocol) {
-        self.getOrganizationSettings = getOrganizationSettings
-        logger = .init(manager: logManager)
-    }
-
-    public func callAsFunction(userId: String) async -> Bool {
-        do {
-            return try await getOrganizationSettings(userId: userId)?.passkeysAllowed ?? true
-        } catch {
-            logger.error(message: "Failed to read the passkey policy for user \(userId), defaulting to allowed",
-                         error: error)
-            return true
-        }
-    }
-}
-
-/// Reads the stored access and organization only, never the network, for `IndexAllLoginItems`, which holds its
-/// run queue while reading. A user without a stored organization counts as allowed: storing one publishes
-/// `OrganizationRepository.passkeyPolicyChanges`, which reindexes.
-public struct ArePasskeysAllowedLocally: ArePasskeysAllowedUseCase {
     private let localAccessDatasource: any LocalAccessDatasourceProtocol
     private let localOrganizationDatasource: any LocalOrganizationDatasourceProtocol
     private let logger: Logger
