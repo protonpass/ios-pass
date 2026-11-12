@@ -153,7 +153,7 @@ private struct Args {
               deleteItemsInvokeCount: 1,
               refreshShareInvokeCount: 19,
               deleteShareInvokeCount: 21,
-              syncSimpleLoginNoteInvokeCount: 1,
+              syncSimpleLoginNoteInvokeCount: 14,
               storedLastEventId: "TestID")
     }
 
@@ -183,7 +183,7 @@ private struct Args {
               refreshShareInvokeCount: 30,
               deleteShareInvokeCount: 22,
               refreshInviteInvokeCount: 1,
-              syncSimpleLoginNoteInvokeCount: 2,
+              syncSimpleLoginNoteInvokeCount: 93,
               storedLastEventId: "TestID2")
     }
 
@@ -300,22 +300,36 @@ private extension UserEventsSynchronizerTests {
         UserEvents.make(lastEventID: "Stored", aliasNoteChanged: .random(count: 3)),
         UserEvents.make(lastEventID: "Stored", sharesCreated: .random(count: 2)),
         UserEvents.make(lastEventID: "Stored", sharesUpdated: .random(count: 3)),
-        UserEvents.make(lastEventID: "Stored", sharesWithInvitesToCreate: .random(count: 2)),
-        UserEvents.make(lastEventID: "Stored", foldersUpdated: .random(count: 3))
+        UserEvents.make(lastEventID: "Stored", sharesWithInvitesToCreate: .random(count: 2))
     ])
-    func `a share, folder or item that is gone still advances the last event ID`(code: PassApiError,
-                                                                                events: UserEvents) async throws {
+    func `a share or item that is gone still advances the last event ID`(code: PassApiError,
+                                                                        events: UserEvents) async throws {
         await slNoteSynchronizer.stubResults()
         await slNoteSynchronizer.stubSyncAliasesError(apiError(code))
         localUserEventIdDatasource.stubbedGetLastEventIdResult = .random()
         itemRepository.refreshItemUserIdShareIdItemIdEventTokenThrowableError13 = apiError(code)
         await shareRepository.stubRefreshShareError(apiError(code))
-        folderRepositoryProtocolMock.refreshFoldersUserIdFoldersIdsThrowableError10 = apiError(code)
         inviteRepository.getAllPendingInvitesUserIdShareIdThrowableError1 = apiError(code)
         remoteUserEventsDatasource.stubbedGetUserEventsResult = events
 
         _ = try await sut.sync(userId: .random())
 
+        #expect(localUserEventIdDatasource.invokedUpsertLastEventIdParameters?.lastEventId == "Stored")
+    }
+
+    @Test func `a gone share does not stop the SL notes of other shares from syncing`() async throws {
+        await slNoteSynchronizer.stubResults()
+        await slNoteSynchronizer.stubSyncAliasesError(apiError(.disabledShare))
+        localUserEventIdDatasource.stubbedGetLastEventIdResult = .random()
+        remoteUserEventsDatasource.stubbedGetUserEventsResult =
+            .make(lastEventID: "Stored", aliasNoteChanged: [ItemEvent(shareID: "A", itemID: "1", eventToken: ""),
+                                                            ItemEvent(shareID: "A", itemID: "2", eventToken: ""),
+                                                            ItemEvent(shareID: "B", itemID: "3", eventToken: ""),
+                                                            ItemEvent(shareID: "C", itemID: "4", eventToken: "")])
+
+        _ = try await sut.sync(userId: .random())
+
+        await #expect(slNoteSynchronizer.invokedSyncAliasesCount == 3)
         #expect(localUserEventIdDatasource.invokedUpsertLastEventIdParameters?.lastEventId == "Stored")
     }
 

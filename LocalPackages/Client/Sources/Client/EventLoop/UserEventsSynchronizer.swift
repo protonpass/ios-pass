@@ -203,19 +203,7 @@ private extension UserEventsSynchronizer {
             return
         }
         logger.trace("Refreshing \(updatedFolders.count) updated folder for user \(userId)")
-
-        for batch in updatedFolders.chunked(into: maxConcurrentItemRefreshes) {
-            try await withThrowingTaskGroup(of: Void.self) { taskGroup in
-                for folder in batch {
-                    taskGroup.addTask { [self] in
-                        try await skippingGoneResource("folder \(folder.folderID) of share \(folder.shareID)") {
-                            try await folderRepository.refreshFolders(userId: userId, foldersIds: [folder])
-                        }
-                    }
-                }
-                try await taskGroup.waitForAll()
-            }
-        }
+        try await folderRepository.refreshFolders(userId: userId, foldersIds: updatedFolders)
     }
 
     func processDeletedFolder(_ deletedFolders: [FolderEvent], userId: String) async throws {
@@ -267,8 +255,10 @@ private extension UserEventsSynchronizer {
             return
         }
         logger.trace("Syncing SL note for \(events.count) items for user \(userId)")
-        try await skippingGoneResource("SL notes of \(events.count) aliases") {
-            _ = try await simpleLoginNoteSynchronizer.syncAliases(userId: userId, aliases: events)
+        for (shareId, aliases) in Dictionary(grouping: events, by: \.shareID) {
+            try await skippingGoneResource("SL notes of share \(shareId)") {
+                _ = try await simpleLoginNoteSynchronizer.syncAliases(userId: userId, aliases: aliases)
+            }
         }
     }
 
@@ -323,16 +313,24 @@ private extension UserEventsSynchronizer {
         }
     }
 
-    /// The event cursor only advances once the whole batch is applied, so a share, folder or item deleted or made
+    /// The event cursor only advances once the whole batch is applied, so a share or item deleted or made
     /// inaccessible after the event (its deletion is in the same batch or a later page) would otherwise make the
-    /// batch replay forever.
-    func skippingGoneResource(_ resource: String, _ operation: () async throws -> Void) async throws {
+    /// batch replay forever. Gone folders are skipped by `FolderRepository`.
+    func skippingGoneResource(_ resource: String,
+                              file: String = #file,
+                              function: String = #function,
+                              line: UInt = #line,
+                              column: UInt = #column,
+                              _ operation: () async throws -> Void) async throws {
         do {
             try await operation()
         } catch {
-            guard let apiError = error.asPassApiError,
-                  [.disabledShare, .itemDoesNotExist].contains(apiError) else { throw error }
-            logger.warning("Skipping \(resource), it is gone (API code \(apiError.rawValue))")
+            guard let apiError = error.asPassApiError, apiError.isGoneResource else { throw error }
+            logger.warning("Skipping \(resource), it is gone (API code \(apiError.rawValue))",
+                           file: file,
+                           function: function,
+                           line: line,
+                           column: column)
         }
     }
 
