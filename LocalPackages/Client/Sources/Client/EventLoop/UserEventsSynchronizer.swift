@@ -226,7 +226,7 @@ private extension UserEventsSynchronizer {
             try await withThrowingTaskGroup(of: Void.self) { taskGroup in
                 for updatedItem in batch {
                     taskGroup.addTask { [self] in
-                        try await skippingDisabledShare(updatedItem.shareID) {
+                        try await skippingGoneResource("item \(updatedItem.itemID) of share \(updatedItem.shareID)") {
                             try await itemRepository.refreshItem(userId: userId,
                                                                  shareId: updatedItem.shareID,
                                                                  itemId: updatedItem.itemID,
@@ -269,7 +269,7 @@ private extension UserEventsSynchronizer {
             try await withThrowingTaskGroup(of: Void.self) { taskGroup in
                 for updatedShare in batch {
                     taskGroup.addTask { [self] in
-                        try await skippingDisabledShare(updatedShare.shareID) {
+                        try await skippingGoneResource("share \(updatedShare.shareID)") {
                             _ = try await shareRepository.refreshShare(userId: userId,
                                                                        shareId: updatedShare.shareID,
                                                                        eventToken: updatedShare.eventToken)
@@ -292,7 +292,7 @@ private extension UserEventsSynchronizer {
             try await withThrowingTaskGroup(of: Void.self) { taskGroup in
                 for newShare in batch {
                     taskGroup.addTask { [self] in
-                        try await skippingDisabledShare(newShare.shareID) {
+                        try await skippingGoneResource("share \(newShare.shareID)") {
                             let share = try await shareRepository.refreshShare(userId: userId,
                                                                                shareId: newShare.shareID,
                                                                                eventToken: newShare.eventToken)
@@ -309,14 +309,16 @@ private extension UserEventsSynchronizer {
         }
     }
 
-    /// The event cursor only advances once the whole batch is applied, so a share the user lost access to
-    /// (e.g. its deletion is in the same batch or a later page) would otherwise make the batch replay forever.
-    func skippingDisabledShare(_ shareId: String, _ operation: () async throws -> Void) async throws {
+    /// The event cursor only advances once the whole batch is applied, so a share the user lost access to or an
+    /// item deleted after the event (its deletion is in the same batch or a later page) would otherwise make the
+    /// batch replay forever. 2501 and 2061 are the not-found codes the web clients also treat as gone.
+    func skippingGoneResource(_ resource: String, _ operation: () async throws -> Void) async throws {
         do {
             try await operation()
         } catch {
-            guard error.asPassApiError == .disabledShare else { throw error }
-            logger.warning("Skipping share \(shareId), access to it is gone")
+            guard let apiError = error.asPassApiError,
+                  [.disabledShare, .itemDoesNotExist, .invalidId].contains(apiError) else { throw error }
+            logger.warning("Skipping \(resource), it is gone (API code \(apiError.rawValue))")
         }
     }
 
