@@ -115,6 +115,19 @@ extension LocalItemDatasourceTests {
         #expect(item == givenInsertedItem)
     }
 
+    @Test func `get items only returns the requested share and item pairs`() async throws {
+        // Given
+        let itemInShareA = try await sut.givenInsertedItem(itemId: "1", shareId: "A")
+        _ = try await sut.givenInsertedItem(itemId: "1", shareId: "B")
+        let itemInShareB = try await sut.givenInsertedItem(itemId: "3", shareId: "B")
+
+        // When
+        let items = try await sut.getItems([itemInShareA, itemInShareB])
+
+        // Then
+        #expect(Set(items) == [itemInShareA, itemInShareB])
+    }
+
     @Test func `get alias item`() async throws {
         // Given
         let givenShareId = String.random()

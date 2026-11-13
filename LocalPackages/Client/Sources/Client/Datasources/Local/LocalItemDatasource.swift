@@ -153,9 +153,10 @@ public extension LocalItemDatasource {
     func getItems(_ ids: [any ItemIdentifiable]) async throws -> [SymmetricallyEncryptedItem] {
         let context = newTaskContext(type: .fetch)
         let request = ItemEntity.fetchRequest()
-        request.predicate = .init(format: "itemID IN %@ AND shareID IN %@",
-                                  ids.map(\.itemId),
-                                  ids.map(\.shareId))
+        request.predicate = NSCompoundPredicate(orPredicateWithSubpredicates:
+            Dictionary(grouping: ids, by: \.shareId).map { shareId, items in
+                NSPredicate(format: "shareID = %@ AND itemID IN %@", shareId, items.map(\.itemId))
+            })
         request.sortDescriptors = [.init(key: "modifyTime", ascending: false)]
         let entities = try await execute(fetchRequest: request, context: context)
         return try entities.map { try $0.toEncryptedItem() }
