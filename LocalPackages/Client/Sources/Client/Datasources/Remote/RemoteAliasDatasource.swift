@@ -21,6 +21,7 @@
 import Entities
 import Foundation
 
+// sourcery: AutoMockable
 public protocol RemoteAliasDatasourceProtocol: Sendable {
     func getAliasOptions(userId: String, shareId: String) async throws -> AliasOptions
     func getAliasDetails(userId: String, shareId: String, itemId: String) async throws -> Alias
