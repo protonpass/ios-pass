@@ -51,8 +51,6 @@ class BaseItemDetailViewModel: ObservableObject {
     @Published var deleteShareItemAlert = false
     @Published var showingVaultMoveAlert = false
 
-    @Published private(set) var passkeysAllowed = true
-
     private var superBindValuesCalled = false
     private var publicLinkAllowed = true
     private var itemSharingAllowed = true
@@ -105,8 +103,6 @@ class BaseItemDetailViewModel: ObservableObject {
     private let unpinItems = dependency(\UseCasesContainer.unpinItems)
     private let toggleItemMonitoring = dependency(\UseCasesContainer.toggleItemMonitoring)
     private let addItemReadEvent = dependency(\UseCasesContainer.addItemReadEvent)
-    private let organizationRepository = dependency(\RepositoryContainer.organizationRepository)
-    private let arePasskeysAllowed = dependency(\UseCasesContainer.arePasskeysAllowed)
     @LazyInjected(\RepositoryContainer.itemRepository) private(set) var itemRepository
     @LazyInjected(\RouterContainer.mainUIKitSwiftUIRouter) private(set) var router
     @LazyInjected(\UIComponentsContainer.itemContextMenuHandler) var itemContextMenuHandler
@@ -119,6 +115,7 @@ class BaseItemDetailViewModel: ObservableObject {
     @LazyInjected(\UseCasesContainer.generateFileTempUrl) private var generateFileTempUrl
     @LazyInjected(\UseCasesContainer.downloadAndDecryptFile) private var downloadAndDecryptFile
     @LazyInjected(\ToolingContainer.preferencesManager) var preferencesManager
+    @LazyInjected(\RepositoryContainer.organizationRepository) private var organizationRepository
     @LazyInjected(\UseCasesContainer.getFeatureFlagStatus)
     var getFeatureFlagStatus
 
@@ -213,7 +210,6 @@ class BaseItemDetailViewModel: ObservableObject {
         checkIfFreeUser()
         setup()
         addItemReadEvent(itemContent)
-
         assert(superBindValuesCalled, "bindValues must be overridden with call to super")
     }
 
@@ -465,10 +461,6 @@ private extension BaseItemDetailViewModel {
                 }
             } catch {
                 handle(error)
-            }
-            // After the fetch above, which stores a missing organization for this stored-only read
-            if itemContent.type == .login {
-                passkeysAllowed = await arePasskeysAllowed(userId: itemContent.userId)
             }
         }
     }

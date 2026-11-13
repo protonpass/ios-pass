@@ -44,6 +44,7 @@ final class LogInDetailViewModel: BaseItemDetailViewModel, DeinitPrintable {
     @Published private var aliasItem: SymmetricallyEncryptedItem?
     @Published private(set) var securityIssues: [ItemWeaknessDisplay]?
     @Published private(set) var reusedItems: FetchableObject<[ItemContent]> = .fetching
+    @Published private(set) var passkeysAllowed = true
 
     var isAlias: Bool {
         aliasItem != nil
@@ -79,6 +80,7 @@ final class LogInDetailViewModel: BaseItemDetailViewModel, DeinitPrintable {
     private let scorePassword = dependency(\UseCasesContainer.scorePassword)
     private let getLoginSecurityIssues = dependency(\UseCasesContainer.getLoginSecurityIssues)
     private let passMonitorRepository = dependency(\RepositoryContainer.passMonitorRepository)
+    private let arePasskeysAllowed = dependency(\UseCasesContainer.arePasskeysAllowed)
 
     let totpManager = dependency(\ServiceContainer.totpManager)
 
@@ -195,6 +197,10 @@ private extension LogInDetailViewModel {
 // MARK: - Public actions
 
 extension LogInDetailViewModel {
+    func loadPasskeyPolicy() async {
+        passkeysAllowed = await arePasskeysAllowed(userId: itemContent.userId)
+    }
+
     func viewPasskey(_ passkey: Passkey) {
         router.present(for: .passkeyDetail(passkey))
     }

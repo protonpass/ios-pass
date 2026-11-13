@@ -37,14 +37,15 @@ struct OrganizationRepositoryTests {
                                      logManager: LogManagerProtocolMock())
     }
 
-    @Test func `refreshing to no organization removes the stored one`() async throws {
+    /// The server keeps returning an organization, without settings, to a user no policy applies to anymore.
+    @Test func `refreshing to an organization without settings clears the stored policies`() async throws {
         try await local.upsertOrganization(.mock(settings: .mock(canStorePasskey: .disabled)), userId: userId)
-        await remote.set(nil)
+        await remote.set(.mock(settings: nil))
 
-        let refreshed = try await sut.refreshOrganization(userId: userId)
+        try await sut.refreshOrganization(userId: userId)
 
-        #expect(refreshed == nil)
-        #expect(try await local.getOrganization(userId: userId) == nil)
+        let stored = try #require(try await local.getOrganization(userId: userId))
+        #expect(stored.settings == nil)
     }
 }
 

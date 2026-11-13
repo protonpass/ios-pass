@@ -123,6 +123,9 @@ private extension LogInDetailView {
         .animation(.default, value: viewModel.moreInfoSectionExpanded)
         .animation(.default, value: viewModel.securityIssues)
         .itemDetailSetUp(viewModel)
+        .task {
+            await viewModel.loadPasskeyPolicy()
+        }
     }
 }
 

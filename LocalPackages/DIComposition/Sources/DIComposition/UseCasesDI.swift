@@ -918,10 +918,8 @@ public extension UseCasesContainer {
 
     var arePasskeysAllowed: Factory<any ArePasskeysAllowedUseCase> {
         self {
-            ArePasskeysAllowed(localAccessDatasource: self.localAccessDatasource,
-                               localOrganizationDatasource: RepositoryContainer.shared
-                                   .localOrganizationDatasource(),
-                               logManager: self.logManager)
+            let datasource = RepositoryContainer.shared.localOrganizationDatasource()
+            return ArePasskeysAllowed(localOrganizationDatasource: datasource, logManager: self.logManager)
         }
     }
 

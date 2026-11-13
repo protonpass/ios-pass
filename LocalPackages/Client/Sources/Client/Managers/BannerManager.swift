@@ -102,7 +102,7 @@ public final class BannerManager: BannerDisplayProtocol {
     }
 
     public func displayTopErrorMessage(_ error: any Error) {
-        displayTopErrorMessage(Self.customizedMessage(for: error) ?? error.localizedDebugDescription)
+        displayTopErrorMessage(customizedMessage(for: error) ?? error.localizedDebugDescription)
     }
 }
 
@@ -127,10 +127,8 @@ private extension BannerManager {
         }
         banner.show(at: position, on: host)
     }
-}
 
-extension BannerManager {
-    static func customizedMessage(for error: any Error) -> String? {
+    func customizedMessage(for error: any Error) -> String? {
         if let passError = error as? PassError {
             switch passError {
             case let .vault(reason):

@@ -210,13 +210,16 @@ private extension CredentialProviderCoordinator {
             return
         }
 
-        if passkeyRequestParams != nil, !users.isEmpty, await usersAllowingPasskeysAfterRefresh(users).isEmpty {
+        if passkeyRequestParams != nil, !users.isEmpty {
+            let allowedUsers = await usersAllowingPasskeysAfterRefresh(users)
             guard !Task.isCancelled else { return }
-            showView(PasskeysDisabledView(request: .assertion, onCancel: { [weak self] in
-                guard let self else { return }
-                cancelAutoFill(reason: .userCanceled, context: context)
-            }))
-            return
+            if allowedUsers.isEmpty {
+                showView(PasskeysDisabledView(request: .assertion, onCancel: { [weak self] in
+                    guard let self else { return }
+                    cancelAutoFill(reason: .userCanceled, context: context)
+                }))
+                return
+            }
         }
 
         var identifiers = identifiers

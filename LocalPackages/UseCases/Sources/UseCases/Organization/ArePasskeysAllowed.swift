@@ -29,32 +29,23 @@ public protocol ArePasskeysAllowedUseCase: Sendable {
     func callAsFunction(userId: String) async -> Bool
 }
 
-/// Reads the stored access and organization only, never the network: gates hold an open extension request
+/// Reads the stored organization only, never the network: gates hold an open extension request
 /// and `IndexAllLoginItems` holds its run queue while reading. A user without a stored organization counts
 /// as allowed until the app's launch or foreground refresh stores one, after which the app indexes again.
 public struct ArePasskeysAllowed: ArePasskeysAllowedUseCase {
-    private let localAccessDatasource: any LocalAccessDatasourceProtocol
     private let localOrganizationDatasource: any LocalOrganizationDatasourceProtocol
     private let logger: Logger
 
-    public init(localAccessDatasource: any LocalAccessDatasourceProtocol,
-                localOrganizationDatasource: any LocalOrganizationDatasourceProtocol,
+    public init(localOrganizationDatasource: any LocalOrganizationDatasourceProtocol,
                 logManager: any LogManagerProtocol) {
-        self.localAccessDatasource = localAccessDatasource
         self.localOrganizationDatasource = localOrganizationDatasource
         logger = .init(manager: logManager)
     }
 
     public func callAsFunction(userId: String) async -> Bool {
         do {
-            // Same plan gate as `GetOrganizationSettings`. Without a stored access, the stored
-            // organization alone decides, as only members get one.
-            if let plan = try await localAccessDatasource.getAccess(userId: userId)?.access.plan,
-               plan.planType != .business {
-                return true
-            }
-            return try await localOrganizationDatasource.getOrganization(userId: userId)?
-                .settings?.passkeysAllowed ?? true
+            let organization = try await localOrganizationDatasource.getOrganization(userId: userId)
+            return organization?.settings?.passkeysAllowed ?? true
         } catch {
             logger
                 .error(message: "Failed to read the stored passkey policy for user \(userId), defaulting to allowed",

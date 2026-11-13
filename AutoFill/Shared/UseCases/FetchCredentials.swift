@@ -65,15 +65,6 @@ struct FetchCredentials: FetchCredentialsUseCase {
     func callAsFunction(userId: String,
                         identifiers: [ASCredentialServiceIdentifier],
                         params: ASPasskeyCredentialRequestParameters?) async throws -> CredentialsFetchResult {
-        if params != nil, await !arePasskeysAllowed(userId: userId) {
-            logger.info("Passkeys are disabled by the organization of user \(userId)")
-            return try await CredentialsFetchResult(userId: userId,
-                                                    vaults: shareRepository.getDecryptedShares(userId: userId),
-                                                    searchableItems: [],
-                                                    matchedItems: [],
-                                                    notMatchedItems: [])
-        }
-
         async let symmetricKey = symmetricKeyProvider.getSymmetricKey()
         async let plan = accessRepository.getPlan(userId: userId)
         async let shares = shareRepository.getDecryptedShares(userId: userId)
@@ -173,6 +164,15 @@ private extension FetchCredentials {
                        vaults: [Share],
                        encryptedItems: [SymmetricallyEncryptedItem],
                        plan: Plan) async throws -> CredentialsFetchResult {
+        guard await arePasskeysAllowed(userId: userId) else {
+            logger.info("Passkeys are disabled by the organization of user \(userId)")
+            return CredentialsFetchResult(userId: userId,
+                                          vaults: vaults,
+                                          searchableItems: [],
+                                          matchedItems: [],
+                                          notMatchedItems: [])
+        }
+
         var searchableItems = [SearchableItem]()
         var matchedEncryptedItems = [SymmetricallyEncryptedItem]()
         var notMatchedEncryptedItems = [SymmetricallyEncryptedItem]()

@@ -452,24 +452,24 @@ private extension HomepageCoordinator {
                 // The credential database is shared by every account, so a passkey policy change
                 // on any of them matters, including an account that just left its organization.
                 // One account failing must not stop the others.
-                let hasOrganization = await withTaskGroup(of: Bool.self) { group in
+                let hasPolicies = await withTaskGroup(of: Bool.self) { group in
                     for userId in userManager.allUserAccounts.value.map(\.user.ID) {
                         group.addTask {
                             await self.refreshOrganization(userId: userId, isActiveUser: userId == activeUserId)
                         }
                     }
-                    var hasOrganization = false
-                    for await isMember in group where isMember {
-                        hasOrganization = true
+                    var hasPolicies = false
+                    for await userHasPolicies in group where userHasPolicies {
+                        hasPolicies = true
                     }
-                    return hasOrganization
+                    return hasPolicies
                 }
 
                 // The content load on launch and foreground indexes while this refresh is still running,
                 // so its index may hold the passkey policy the refresh just replaced.
                 // shortcut: an account that left its organization waits for the next index run,
                 // compare the policy before and after the refresh if that lag matters
-                if hasOrganization {
+                if hasPolicies {
                     await appContentManager.indexForAutoFill()
                 }
             } catch {
@@ -478,12 +478,13 @@ private extension HomepageCoordinator {
         }
     }
 
-    /// Returns whether the user belongs to an organization
+    /// Returns whether organization policies apply to the user.
+    /// Every plan gets an organization, only its `settings` tell.
     func refreshOrganization(userId: String, isActiveUser: Bool) async -> Bool {
-        var hasOrganization = false
+        var hasPolicies = false
         do {
             if let organization = try await organizationRepository.refreshOrganization(userId: userId) {
-                hasOrganization = true
+                hasPolicies = organization.settings != nil
                 if isActiveUser {
                     try await overrideSecuritySettings(with: organization)
                 }
@@ -491,7 +492,7 @@ private extension HomepageCoordinator {
         } catch {
             logger.error(message: "Failed to refresh organization of user \(userId)", error: error)
         }
-        return hasOrganization
+        return hasPolicies
     }
 
     func refreshSettings() {

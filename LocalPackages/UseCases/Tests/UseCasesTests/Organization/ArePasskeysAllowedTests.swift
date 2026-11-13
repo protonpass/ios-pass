@@ -20,7 +20,6 @@
 
 @testable import UseCases
 import Client
-import ClientMocks
 import CoreMocks
 import Entities
 import EntitiesMocks
@@ -29,12 +28,10 @@ import Testing
 
 @Suite(.tags(.useCase))
 struct ArePasskeysAllowedTests {
-    private let accessDatasource = LocalAccessDatasourceProtocolMock()
     private let datasource = LocalOrganizationDatasourceStub()
 
     private var sut: ArePasskeysAllowed {
-        ArePasskeysAllowed(localAccessDatasource: accessDatasource,
-                           localOrganizationDatasource: datasource,
+        ArePasskeysAllowed(localOrganizationDatasource: datasource,
                            logManager: LogManagerProtocolMock())
     }
 
@@ -43,16 +40,9 @@ struct ArePasskeysAllowedTests {
         #expect(await sut(userId: "user1") == false)
     }
 
-    @Test func `Allowed when a stored non business plan has a disabling organization`() async {
-        accessDatasource.stubbedGetAccessResult = .mock(userId: "user1", access: .mock(plan: .mockFreePlan))
-        datasource.organization = .mock(settings: .mock(canStorePasskey: .disabled))
+    @Test func `Allowed when the stored organization has no settings`() async {
+        datasource.organization = .mock(settings: nil)
         #expect(await sut(userId: "user1") == true)
-    }
-
-    @Test func `Not allowed when a stored business plan has a disabling organization`() async {
-        accessDatasource.stubbedGetAccessResult = .mock(userId: "user1", access: .mock(plan: .mockBusinessPlan))
-        datasource.organization = .mock(settings: .mock(canStorePasskey: .disabled))
-        #expect(await sut(userId: "user1") == false)
     }
 
     @Test func `Allowed when no organization is stored`() async {

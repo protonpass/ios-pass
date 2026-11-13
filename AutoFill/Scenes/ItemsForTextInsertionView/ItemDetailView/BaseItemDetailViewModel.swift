@@ -27,7 +27,6 @@ import Screens
 @MainActor
 class BaseItemDetailViewModel: ObservableObject {
     @Published private(set) var isFreeUser = false
-    @Published private(set) var passkeysAllowed = true
     @Published var customSections: [CustomSection] = []
 
     let item: SelectedItem
@@ -37,7 +36,6 @@ class BaseItemDetailViewModel: ObservableObject {
     @LazyInjected(\RouterContainer.mainUIKitSwiftUIRouter) private var router
     @LazyInjected(\ToolingContainer.logger) private var logger
     @LazyInjected(\ServiceContainer.upgradeChecker) var upgradeChecker
-    @LazyInjected(\UseCasesContainer.arePasskeysAllowed) private var arePasskeysAllowed
 
     var type: ItemContentType {
         item.content.type
@@ -49,10 +47,6 @@ class BaseItemDetailViewModel: ObservableObject {
         customFields = item.content.customFields
         bindValues()
         checkIfFreeUser()
-
-        if item.content.type == .login {
-            loadPasskeyPolicy()
-        }
     }
 
     /// To be overidden by subclasses
@@ -68,13 +62,6 @@ private extension BaseItemDetailViewModel {
             } catch {
                 handle(error)
             }
-        }
-    }
-
-    func loadPasskeyPolicy() {
-        Task { [weak self] in
-            guard let self else { return }
-            passkeysAllowed = await arePasskeysAllowed(userId: item.userId)
         }
     }
 }

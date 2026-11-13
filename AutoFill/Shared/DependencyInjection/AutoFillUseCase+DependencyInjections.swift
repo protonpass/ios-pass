@@ -64,6 +64,10 @@ private extension AutoFillUseCaseContainer {
         UseCasesContainer.shared.resolvePasskeyChallenge()
     }
 
+    var arePasskeysAllowed: any ArePasskeysAllowedUseCase {
+        UseCasesContainer.shared.arePasskeysAllowed()
+    }
+
     var matchUrls: any MatchUrlsUseCase {
         UseCasesContainer.shared.matchUrls()
     }
@@ -103,7 +107,7 @@ extension AutoFillUseCaseContainer {
                                 shareRepository: self.shareRepository,
                                 matchUrls: self.matchUrls,
                                 mapServiceIdentifierToURL: self.mapServiceIdentifierToURL(),
-                                arePasskeysAllowed: UseCasesContainer.shared.arePasskeysAllowed(),
+                                arePasskeysAllowed: self.arePasskeysAllowed,
                                 logManager: self.logManager) }
     }
 
@@ -185,7 +189,7 @@ extension AutoFillUseCaseContainer {
                                 userManager: self.userManager,
                                 copyTotpTokenAndNotify: self.copyTotpTokenAndNotify(),
                                 updateLastUseTimeAndReindex: self.updateLastUseTimeAndReindex(),
-                                arePasskeysAllowed: UseCasesContainer.shared.arePasskeysAllowed(),
+                                arePasskeysAllowed: self.arePasskeysAllowed,
                                 reindexLoginItem: self.reindexLoginItem(),
                                 cancelAutoFill: self.cancelAutoFill(),
                                 resetFactory: self.resetFactory()) }
@@ -209,7 +213,7 @@ extension AutoFillUseCaseContainer {
         self { ReindexLoginItem(manager: ServiceContainer.shared.credentialManager(),
                                 matchUrls: self.matchUrls,
                                 mapServiceIdentifierToUrl: self.mapServiceIdentifierToURL(),
-                                arePasskeysAllowed: UseCasesContainer.shared.arePasskeysAllowed()) }
+                                arePasskeysAllowed: self.arePasskeysAllowed) }
     }
 
     var updateLastUseTimeAndReindex: Factory<any UpdateLastUseTimeAndReindexUseCase> {

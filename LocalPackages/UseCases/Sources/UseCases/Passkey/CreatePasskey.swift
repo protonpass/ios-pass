@@ -26,7 +26,7 @@ import UIKit
 
 public protocol CreatePasskeyUseCase: Sendable {
     /// Throws `PassError.credentialProvider(.passkeysDisabled)` when the organization of `userId`
-    /// disables passkeys, so no flow can save one past a stale account picker
+    /// disables passkeys
     func execute(_ request: PasskeyCredentialRequest,
                  userId: String,
                  bundle: Bundle,

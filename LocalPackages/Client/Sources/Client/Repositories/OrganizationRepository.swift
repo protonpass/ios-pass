@@ -26,11 +26,11 @@ import Foundation
 // sourcery: AutoMockable
 public protocol OrganizationRepositoryProtocol: Sendable {
     /// Get from local, refresh if not exist
-    /// Could be nil if the user is not in business plan
+    /// Returned for every plan, with nil `settings` when no organization policy applies to the user
     func getOrganization(userId: String) async throws -> Organization?
 
     /// Refresh and save to local database
-    /// Could be nil if the user is not in business plan, in which case the stored organization is removed
+    /// Returned for every plan, with nil `settings` when no organization policy applies to the user
     @discardableResult
     func refreshOrganization(userId: String) async throws -> Organization?
 
@@ -74,7 +74,6 @@ public extension OrganizationRepository {
             return organization
         }
         logger.info("Refreshed and found no organization for suserId \(userId)")
-        try await localDatasource.removeOrganization(userId: userId)
         return nil
     }
 
