@@ -159,26 +159,3 @@ private extension IndexAllLoginItems {
         return items.filter { applicableSharesIds.contains($0.shareId) }
     }
 }
-
-/// Runs `operation` in the caller's task, so cancelling the caller cancels the run.
-/// A finishing run hands its turn straight to the oldest waiter.
-private actor SerialRunQueue {
-    private var isRunning = false
-    private var waiters = [CheckedContinuation<Void, Never>]()
-
-    func run(_ operation: @Sendable () async throws -> Void) async throws {
-        if isRunning {
-            await withCheckedContinuation { waiters.append($0) }
-        } else {
-            isRunning = true
-        }
-        defer {
-            if waiters.isEmpty {
-                isRunning = false
-            } else {
-                waiters.removeFirst().resume()
-            }
-        }
-        try await operation()
-    }
-}
