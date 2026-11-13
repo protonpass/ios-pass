@@ -255,11 +255,7 @@ private extension UserEventsSynchronizer {
             return
         }
         logger.trace("Syncing SL note for \(events.count) items for user \(userId)")
-        for (shareId, aliases) in Dictionary(grouping: events, by: \.shareID) {
-            try await skippingGoneResource("SL notes of share \(shareId)") {
-                _ = try await simpleLoginNoteSynchronizer.syncAliases(userId: userId, aliases: aliases)
-            }
-        }
+        _ = try await simpleLoginNoteSynchronizer.syncAliases(userId: userId, aliases: events)
     }
 
     func processUpdatedShares(_ updatedShares: [ShareEvent], userId: String) async throws {
@@ -315,7 +311,8 @@ private extension UserEventsSynchronizer {
 
     /// The event cursor only advances once the whole batch is applied, so a share or item deleted or made
     /// inaccessible after the event (its deletion is in the same batch or a later page) would otherwise make the
-    /// batch replay forever. Gone folders are skipped by `FolderRepository`.
+    /// batch replay forever. Gone folders are skipped by `FolderRepository`, gone SL note shares by
+    /// `SimpleLoginNoteSynchronizer`.
     func skippingGoneResource(_ resource: String,
                               file: String = #file,
                               function: String = #function,

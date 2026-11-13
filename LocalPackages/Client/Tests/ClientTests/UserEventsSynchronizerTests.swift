@@ -83,7 +83,6 @@ private extension UserEvents {
                      sharesUpdated: [ShareEvent] = [],
                      sharesDeleted: [ShareEvent] = [],
                      sharesWithInvitesToCreate: [ShareEvent] = [],
-                     foldersUpdated: [FolderEvent] = [],
                      refreshUser: Bool = false,
                      eventsPending: Bool = false,
                      fullRefresh: Bool = false) -> Self {
@@ -97,7 +96,7 @@ private extension UserEvents {
               sharesUpdated: sharesUpdated,
               sharesDeleted: sharesDeleted,
               sharesWithInvitesToCreate: sharesWithInvitesToCreate,
-              foldersUpdated: foldersUpdated,
+              foldersUpdated: [],
               foldersDeleted: [],
               pendingAliasToCreateChanged: nil,
               breachUpdate: nil,
@@ -153,7 +152,7 @@ private struct Args {
               deleteItemsInvokeCount: 1,
               refreshShareInvokeCount: 19,
               deleteShareInvokeCount: 21,
-              syncSimpleLoginNoteInvokeCount: 14,
+              syncSimpleLoginNoteInvokeCount: 1,
               storedLastEventId: "TestID")
     }
 
@@ -183,7 +182,7 @@ private struct Args {
               refreshShareInvokeCount: 30,
               deleteShareInvokeCount: 22,
               refreshInviteInvokeCount: 1,
-              syncSimpleLoginNoteInvokeCount: 93,
+              syncSimpleLoginNoteInvokeCount: 2,
               storedLastEventId: "TestID2")
     }
 
@@ -297,7 +296,6 @@ private extension UserEventsSynchronizerTests {
 
     @Test(arguments: [PassApiError.disabledShare, .itemDoesNotExist], [
         UserEvents.make(lastEventID: "Stored", itemsUpdated: .random(count: 3)),
-        UserEvents.make(lastEventID: "Stored", aliasNoteChanged: .random(count: 3)),
         UserEvents.make(lastEventID: "Stored", sharesCreated: .random(count: 2)),
         UserEvents.make(lastEventID: "Stored", sharesUpdated: .random(count: 3)),
         UserEvents.make(lastEventID: "Stored", sharesWithInvitesToCreate: .random(count: 2))
@@ -305,7 +303,6 @@ private extension UserEventsSynchronizerTests {
     func `a share or item that is gone still advances the last event ID`(code: PassApiError,
                                                                         events: UserEvents) async throws {
         await slNoteSynchronizer.stubResults()
-        await slNoteSynchronizer.stubSyncAliasesError(apiError(code))
         localUserEventIdDatasource.stubbedGetLastEventIdResult = .random()
         itemRepository.refreshItemUserIdShareIdItemIdEventTokenThrowableError13 = apiError(code)
         await shareRepository.stubRefreshShareError(apiError(code))
@@ -314,22 +311,6 @@ private extension UserEventsSynchronizerTests {
 
         _ = try await sut.sync(userId: .random())
 
-        #expect(localUserEventIdDatasource.invokedUpsertLastEventIdParameters?.lastEventId == "Stored")
-    }
-
-    @Test func `a gone share does not stop the SL notes of other shares from syncing`() async throws {
-        await slNoteSynchronizer.stubResults()
-        await slNoteSynchronizer.stubSyncAliasesError(apiError(.disabledShare))
-        localUserEventIdDatasource.stubbedGetLastEventIdResult = .random()
-        remoteUserEventsDatasource.stubbedGetUserEventsResult =
-            .make(lastEventID: "Stored", aliasNoteChanged: [ItemEvent(shareID: "A", itemID: "1", eventToken: ""),
-                                                            ItemEvent(shareID: "A", itemID: "2", eventToken: ""),
-                                                            ItemEvent(shareID: "B", itemID: "3", eventToken: ""),
-                                                            ItemEvent(shareID: "C", itemID: "4", eventToken: "")])
-
-        _ = try await sut.sync(userId: .random())
-
-        await #expect(slNoteSynchronizer.invokedSyncAliasesCount == 3)
         #expect(localUserEventIdDatasource.invokedUpsertLastEventIdParameters?.lastEventId == "Stored")
     }
 
@@ -359,19 +340,6 @@ extension ShareEvent: Randomable {
     }
 }
 
-extension FolderEvent: Randomable {
-    public static func random() -> Self {
-        .init(shareID: .random(), folderID: .random())
-    }
-}
-
-private func apiError(_ code: PassApiError) -> ResponseError {
-    .init(httpCode: nil,
-          responseCode: code.rawValue,
-          userFacingMessage: nil,
-          underlyingError: nil)
-}
-
 private extension ShareRepositoryProtocolMock {
     func stubRefreshShareError(_ error: ResponseError) {
         refreshShareUserIdShareIdEventTokenThrowableError9 = error
@@ -382,9 +350,5 @@ private extension SimpleLoginNoteSynchronizerProtocolMock {
     func stubResults() async {
         stubbedSyncAllAliasesResult = true
         stubbedSyncAliasesResult = true
-    }
-
-    func stubSyncAliasesError(_ error: ResponseError) {
-        syncAliasesUserIdAliasesThrowableError2 = error
     }
 }

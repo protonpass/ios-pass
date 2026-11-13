@@ -134,7 +134,8 @@ public extension ServiceContainer {
     var simpleLoginNoteSynchronizer: Factory<any SimpleLoginNoteSynchronizerProtocol> {
         self {
             SimpleLoginNoteSynchronizer(remoteDatasource: RepositoryContainer.shared.remoteAliasDatasource(),
-                                        itemRepository: self.itemRepository)
+                                        itemRepository: self.itemRepository,
+                                        logManager: self.logManager)
         }
     }
 

@@ -116,10 +116,3 @@ private extension Folder {
               content: "")
     }
 }
-
-private func apiError(_ code: PassApiError) -> ResponseError {
-    .init(httpCode: nil,
-          responseCode: code.rawValue,
-          userFacingMessage: nil,
-          underlyingError: nil)
-}
