@@ -36,7 +36,8 @@ public struct UserEvents: Sendable, Decodable {
     public let foldersDeleted: [FolderEvent]
     public let pendingAliasToCreateChanged: ChangeEvent?
     public let breachUpdate: ChangeEvent?
-    public let organizationUpdate: ChangeEvent?
+    public let breachesChanged: [ChangeEvent]
+    public let organizationInfoChanged: ChangeEvent?
     public let refreshUser: Bool
     public let eventsPending: Bool
     public let fullRefresh: Bool
@@ -52,7 +53,9 @@ public struct UserEvents: Sendable, Decodable {
             !sharesWithInvitesToCreate.isEmpty ||
             !foldersUpdated.isEmpty ||
             !foldersDeleted.isEmpty ||
-            pendingAliasToCreateChanged != nil
+            pendingAliasToCreateChanged != nil ||
+            // Organization policies filter what the lists and the QuickType index show
+            organizationInfoChanged != nil
     }
 }
 

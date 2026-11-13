@@ -454,8 +454,7 @@ private extension BaseItemDetailViewModel {
         Task { [weak self] in
             guard let self else { return }
             do {
-                let userId = try await userManager.getActiveUserId()
-                let organization = try await organizationRepository.getOrganization(userId: userId)
+                let organization = try await organizationRepository.getOrganization(userId: itemContent.userId)
                 if let settings = organization?.settings {
                     itemSharingAllowed = settings.itemShareMode == .enabled
                     publicLinkAllowed = settings.publicLinkMode == .enabled

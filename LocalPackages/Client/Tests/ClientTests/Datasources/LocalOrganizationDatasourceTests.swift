@@ -21,6 +21,7 @@
 
 import Client
 import Entities
+import EntitiesMocks
 import Testing
 
 @Suite(.tags(.localDatasource))
@@ -33,20 +34,19 @@ struct LocalOrganizationDatasourceTests {
 }
 
 extension LocalOrganizationDatasourceTests {
-    @Test
-    func `Upsert organizations`() async throws {
+    @Test func `Upsert organizations`() async throws {
         // Given
         // Insert organization for the first time
         let userId = String.random()
-        let org1 = Organization(canUpdate: true,
-                                settings: .init(shareMode: .restricted,
-                                                itemShareMode: .enabled,
-                                                publicLinkMode: .enabled,
-                                                forceLockSeconds: 100,
-                                                exportMode: .admins,
-                                                passwordPolicy: PasswordPolicy.default,
-                                                vaultCreateMode: .allowed,
-                                                aliasCreateMode: .allowedForAllMembers))
+        let org1 = Organization.mock(canUpdate: true,
+                                     settings: .mock(shareMode: .restricted,
+                                                     itemShareMode: .enabled,
+                                                     publicLinkMode: .enabled,
+                                                     forceLockSeconds: 100,
+                                                     exportMode: .admins,
+                                                     vaultCreateMode: .allowed,
+                                                     aliasCreateMode: .allowedForAllMembers,
+                                                     canStorePasskey: .allowed))
 
         // When
         try await sut.upsertOrganization(org1, userId: userId)
@@ -57,15 +57,15 @@ extension LocalOrganizationDatasourceTests {
 
         // Given
         // Override the organization
-        let org2 = Organization(canUpdate: false,
-                                settings: .init(shareMode: .unrestricted,
-                                                itemShareMode: .disabled,
-                                                publicLinkMode: .enabled,
-                                                forceLockSeconds: 300,
-                                                exportMode: .anyone,
-                                                passwordPolicy:  PasswordPolicy.default,
-                                                vaultCreateMode: .onlyOrgAdmins,
-                                                aliasCreateMode: .nobody))
+        let org2 = Organization.mock(canUpdate: false,
+                                     settings: .mock(shareMode: .unrestricted,
+                                                     itemShareMode: .disabled,
+                                                     publicLinkMode: .enabled,
+                                                     forceLockSeconds: 300,
+                                                     exportMode: .anyone,
+                                                     vaultCreateMode: .onlyOrgAdmins,
+                                                     aliasCreateMode: .nobody,
+                                                     canStorePasskey: .disabled))
 
         // When
         try await sut.upsertOrganization(org2, userId: userId)
@@ -75,19 +75,29 @@ extension LocalOrganizationDatasourceTests {
         #expect(result2 == org2)
     }
 
-    @Test
-    func `Remove organization`() async throws {
+    @Test func `Round trip optional settings`() async throws {
         // Given
         let userId = String.random()
-        let org1 = Organization(canUpdate: true,
-                                settings: .init(shareMode: .restricted,
-                                                itemShareMode: .disabled,
-                                                publicLinkMode: .enabled,
-                                                forceLockSeconds: 100,
-                                                exportMode: .admins,
-                                                passwordPolicy: PasswordPolicy.default,
-                                                vaultCreateMode: .onlyOrgAdmins,
-                                                aliasCreateMode: .allowedForAllMembers))
+        let org = Organization.mock(settings: .mock(passwordPolicy: nil,
+                                                    vaultCreateMode: nil,
+                                                    aliasCreateMode: nil,
+                                                    canStorePasskey: nil))
+
+        // When
+        try await sut.upsertOrganization(org, userId: userId)
+        let result = try #require(await sut.getOrganization(userId: userId))
+
+        // Then
+        #expect(result == org)
+        #expect(result.settings?.canStorePasskey == nil)
+        #expect(result.settings?.passkeysAllowed == true)
+    }
+
+    @Test func `Remove organization`() async throws {
+        // Given
+        let userId = String.random()
+        let org1 = Organization.mock(settings: .mock(itemShareMode: .disabled,
+                                                     vaultCreateMode: .onlyOrgAdmins))
 
         // When
         try await sut.upsertOrganization(org1, userId: userId)

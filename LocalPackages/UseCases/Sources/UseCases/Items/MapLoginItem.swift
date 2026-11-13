@@ -27,13 +27,15 @@ import Entities
 /// This use case map a login item into multiple `CredentialIdentity`
 public protocol MapLoginItemUseCase: Sendable {
     func execute(item: SymmetricallyEncryptedItem,
-                 symmetricKey: SymmetricKey) throws -> [CredentialIdentity]
+                 symmetricKey: SymmetricKey,
+                 includePasskeys: Bool) throws -> [CredentialIdentity]
 }
 
 public extension MapLoginItemUseCase {
     func callAsFunction(item: SymmetricallyEncryptedItem,
-                        symmetricKey: SymmetricKey) throws -> [CredentialIdentity] {
-        try execute(item: item, symmetricKey: symmetricKey)
+                        symmetricKey: SymmetricKey,
+                        includePasskeys: Bool) throws -> [CredentialIdentity] {
+        try execute(item: item, symmetricKey: symmetricKey, includePasskeys: includePasskeys)
     }
 }
 
@@ -41,7 +43,8 @@ public final class MapLoginItem: Sendable, MapLoginItemUseCase {
     public init() {}
 
     public func execute(item: SymmetricallyEncryptedItem,
-                        symmetricKey: SymmetricKey) throws -> [CredentialIdentity] {
+                        symmetricKey: SymmetricKey,
+                        includePasskeys: Bool) throws -> [CredentialIdentity] {
         let itemContent = try item.getItemContent(symmetricKey: symmetricKey)
         guard let data = itemContent.loginItem else {
             throw PassError.credentialProvider(.notLogInItem)
@@ -73,14 +76,14 @@ public final class MapLoginItem: Sendable, MapLoginItemUseCase {
         }
 
         // Decompose into passkeys identities
-        let passkeys = data.passkeys.map {
+        let passkeys = includePasskeys ? data.passkeys.map {
             CredentialIdentity.passkey(.init(shareId: itemContent.shareId,
                                              itemId: itemContent.itemId,
                                              relyingPartyIdentifier: $0.rpID,
                                              userName: $0.userName,
                                              userHandle: $0.userHandle,
                                              credentialId: $0.credentialID))
-        }
+        } : []
 
         return passwords + oneTimeCodes + passkeys
     }

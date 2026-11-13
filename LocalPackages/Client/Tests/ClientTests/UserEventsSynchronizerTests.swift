@@ -83,6 +83,9 @@ private extension UserEvents {
                      sharesUpdated: [ShareEvent] = [],
                      sharesDeleted: [ShareEvent] = [],
                      sharesWithInvitesToCreate: [ShareEvent] = [],
+                     breachUpdate: ChangeEvent? = nil,
+                     breachesChanged: [ChangeEvent] = [],
+                     organizationInfoChanged: ChangeEvent? = nil,
                      refreshUser: Bool = false,
                      eventsPending: Bool = false,
                      fullRefresh: Bool = false) -> Self {
@@ -99,8 +102,9 @@ private extension UserEvents {
               foldersUpdated: [],
               foldersDeleted: [],
               pendingAliasToCreateChanged: nil,
-              breachUpdate: nil,
-              organizationUpdate: nil,
+              breachUpdate: breachUpdate,
+              breachesChanged: breachesChanged,
+              organizationInfoChanged: organizationInfoChanged,
               refreshUser: refreshUser,
               eventsPending: eventsPending,
               fullRefresh: fullRefresh)
@@ -325,6 +329,61 @@ private extension UserEventsSynchronizerTests {
             try await sut.sync(userId: .random())
         }
         #expect(!localUserEventIdDatasource.invokedUpsertLastEventIdfunction)
+    }
+
+    @Test func `an organization change refreshes the organization`() async throws {
+        await slNoteSynchronizer.stubResults()
+        localUserEventIdDatasource.stubbedGetLastEventIdResult = .random()
+        remoteUserEventsDatasource.stubbedGetUserEventsResult =
+            .make(lastEventID: "Stored", organizationInfoChanged: .init(eventToken: .random()))
+
+        _ = try await sut.sync(userId: "UserId")
+
+        #expect(organizationRepository.invokedRefreshOrganizationParameters?.userId == "UserId")
+    }
+
+    /// The policy filters what the lists and the QuickType index show, so both processes must reload.
+    @Test func `an organization change counts as a data update`() async throws {
+        await slNoteSynchronizer.stubResults()
+        localUserEventIdDatasource.stubbedGetLastEventIdResult = .random()
+        remoteUserEventsDatasource.stubbedGetUserEventsResult =
+            .make(lastEventID: "Stored", organizationInfoChanged: .init(eventToken: .random()))
+
+        let result = try await sut.sync(userId: .random())
+
+        #expect(result.contains(.dataUpdated))
+    }
+
+    /// Unlike the other refreshes, a failing organization one must not replay the batch on every loop:
+    /// the app refreshes the organization again on launch and foreground.
+    @Test func `failing to refresh the organization still advances the last event ID`() async throws {
+        await slNoteSynchronizer.stubResults()
+        localUserEventIdDatasource.stubbedGetLastEventIdResult = .random()
+        organizationRepository.refreshOrganizationUserIdThrowableError2 = PassError.unexpectedError
+        remoteUserEventsDatasource.stubbedGetUserEventsResult =
+            .make(lastEventID: "Stored", organizationInfoChanged: .init(eventToken: .random()))
+
+        _ = try await sut.sync(userId: .random())
+
+        #expect(localUserEventIdDatasource.invokedUpsertLastEventIdParameters?.lastEventId == "Stored")
+    }
+
+    @Test(arguments: [
+        UserEvents.make(lastEventID: "Stored", breachUpdate: .init(eventToken: .random())),
+        UserEvents.make(lastEventID: "Stored", breachesChanged: [.init(eventToken: .random())]),
+        UserEvents.make(lastEventID: "Stored",
+                        breachUpdate: .init(eventToken: .random()),
+                        breachesChanged: [.init(eventToken: .random())])
+    ])
+    func `a breach change refreshes the user breaches once`(events: UserEvents) async throws {
+        await slNoteSynchronizer.stubResults()
+        localUserEventIdDatasource.stubbedGetLastEventIdResult = .random()
+        passMonitorRepository.stubbedRefreshUserBreachesResult = .default
+        remoteUserEventsDatasource.stubbedGetUserEventsResult = events
+
+        _ = try await sut.sync(userId: .random())
+
+        #expect(passMonitorRepository.invokedRefreshUserBreachesCount == 1)
     }
 }
 

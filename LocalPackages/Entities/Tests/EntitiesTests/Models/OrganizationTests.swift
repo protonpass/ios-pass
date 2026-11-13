@@ -38,7 +38,8 @@ struct OrganizationTests {
                                              exportMode: exportMode,
                                              passwordPolicy: nil,
                                              vaultCreateMode: nil,
-                                             aliasCreateMode: nil)
+                                             aliasCreateMode: nil,
+                                             canStorePasskey: nil)
         #expect(Organization(canUpdate: canUpdate, settings: settings).exportAllowed == expected)
     }
 

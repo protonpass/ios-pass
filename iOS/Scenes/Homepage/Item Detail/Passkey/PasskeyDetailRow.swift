@@ -27,13 +27,14 @@ import SwiftUI
 struct PasskeyDetailRow: View {
     let passkey: Passkey
     var borderColor: Color = PassColor.inputBorderNorm
+    var enabled = true
     var onTapUsername: ((String) -> Void)?
     let onTap: () -> Void
 
     var body: some View {
         HStack(spacing: DesignConstant.sectionPadding) {
             ItemDetailSectionIcon(icon: PassIcon.passkey,
-                                  color: ItemContentType.login.normColor)
+                                  color: enabled ? ItemContentType.login.normColor : PassColor.textDisabled)
 
             VStack(alignment: .leading, spacing: DesignConstant.sectionPadding / 4) {
                 Text("Passkey")
@@ -44,8 +45,10 @@ struct PasskeyDetailRow: View {
                     .sectionTitleText()
 
                 Text(passkey.userName)
-                    .sectionContentText()
+                    .foregroundStyle(enabled ? PassColor.textNorm : PassColor.textDisabled)
                     .onTapGesture {
+                        // Inserting the username as text neither creates nor uses a passkey,
+                        // so it stays available when the policy disables passkeys.
                         if let onTapUsername {
                             onTapUsername(passkey.userName)
                         }
@@ -55,12 +58,18 @@ struct PasskeyDetailRow: View {
 
             Spacer()
 
-            ItemDetailSectionIcon(icon: IconProvider.chevronRight, width: 12)
+            if enabled {
+                ItemDetailSectionIcon(icon: IconProvider.chevronRight, width: 12)
+            }
         }
         .padding(DesignConstant.sectionPadding)
         .roundedDetailSection(backgroundColor: ItemContentType.login.normMinor2Color,
                               borderColor: borderColor)
         .contentShape(.rect)
-        .onTapGesture(perform: onTap)
+        .onTapGesture {
+            if enabled {
+                onTap()
+            }
+        }
     }
 }

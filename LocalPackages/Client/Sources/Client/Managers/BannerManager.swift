@@ -138,6 +138,10 @@ private extension BannerManager {
                                       bundle: .module)
                 }
 
+            case .credentialProvider(.passkeysDisabled):
+                return #localized("Your organization doesn't allow saving passkeys in Proton Pass.",
+                                  bundle: .module)
+
             default:
                 return nil
             }

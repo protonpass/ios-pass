@@ -93,6 +93,11 @@ public extension Organization {
         case nobody = 1
     }
 
+    enum CanStorePasskeyMode: Int, Sendable, Equatable {
+        case allowed = 0
+        case disabled = 1
+    }
+
     struct Settings: Sendable, Decodable, Equatable {
         public let shareMode: ShareMode
 
@@ -111,6 +116,8 @@ public extension Organization {
 
         public let aliasCreateMode: AliasCreateMode?
 
+        public let canStorePasskey: CanStorePasskeyMode?
+
         public init(shareMode: ShareMode,
                     itemShareMode: ItemShareMode,
                     publicLinkMode: PublicLinkMode,
@@ -118,7 +125,8 @@ public extension Organization {
                     exportMode: ExportMode,
                     passwordPolicy: PasswordPolicy?,
                     vaultCreateMode: VaultCreateMode?,
-                    aliasCreateMode: AliasCreateMode?) {
+                    aliasCreateMode: AliasCreateMode?,
+                    canStorePasskey: CanStorePasskeyMode?) {
             self.shareMode = shareMode
             self.itemShareMode = itemShareMode
             self.publicLinkMode = publicLinkMode
@@ -127,6 +135,7 @@ public extension Organization {
             self.passwordPolicy = passwordPolicy
             self.vaultCreateMode = vaultCreateMode
             self.aliasCreateMode = aliasCreateMode
+            self.canStorePasskey = canStorePasskey
         }
     }
 }
@@ -229,6 +238,21 @@ public extension Organization.Settings {
         default:
             .fourHours
         }
+    }
+}
+
+extension Organization.CanStorePasskeyMode: Decodable {
+    public init(from decoder: any Decoder) throws {
+        let rawValue = try decoder.singleValueContainer().decode(Int.self)
+        // An unknown raw value must not fail the whole organization payload,
+        // which also carries the enforced lock policy.
+        self = Self(rawValue: rawValue) ?? .allowed
+    }
+}
+
+public extension Organization.Settings {
+    var passkeysAllowed: Bool {
+        canStorePasskey != .disabled
     }
 }
 

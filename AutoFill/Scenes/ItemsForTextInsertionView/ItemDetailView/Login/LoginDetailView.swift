@@ -58,6 +58,9 @@ struct LoginDetailView: View {
                                 onSelectTotpToken: viewModel.autofill,
                                 onUpgrade: viewModel.upgrade)
         }
+        .task {
+            await viewModel.loadPasskeyPolicy()
+        }
         .optionalSheet(binding: $selectedPasskey) { passkey in
             PasskeyDetailView(passkey: passkey,
                               onTapUsername: viewModel.autofill)
@@ -78,6 +81,7 @@ private extension LoginDetailView {
         if !viewModel.passkeys.isEmpty {
             ForEach(viewModel.passkeys, id: \.keyID) { passkey in
                 PasskeyDetailRow(passkey: passkey,
+                                 enabled: viewModel.passkeysAllowed,
                                  onTapUsername: viewModel.autofill,
                                  onTap: { selectedPasskey = passkey })
             }

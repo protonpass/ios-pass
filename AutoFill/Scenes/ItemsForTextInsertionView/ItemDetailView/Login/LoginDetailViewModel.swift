@@ -29,6 +29,7 @@ final class LoginDetailViewModel: BaseItemDetailViewModel {
     @Published private(set) var totpTokenState = TOTPTokenState.loading
     @Published private var aliasItem: SymmetricallyEncryptedItem?
     @Published var selectedAlias: SelectedItem?
+    @Published private(set) var passkeysAllowed = true
 
     private(set) var email = ""
     private(set) var username = ""
@@ -41,6 +42,7 @@ final class LoginDetailViewModel: BaseItemDetailViewModel {
     @LazyInjected(\UseCasesContainer.getPasswordStrength) private var getPasswordStrength
     @LazyInjected(\RepositoryContainer.itemRepository) private var itemRepository
     @LazyInjected(\RepositoryContainer.shareRepository) private var shareRepository
+    @LazyInjected(\UseCasesContainer.arePasskeysAllowed) private var arePasskeysAllowed
 
     var isAlias: Bool {
         aliasItem != nil
@@ -69,6 +71,10 @@ final class LoginDetailViewModel: BaseItemDetailViewModel {
 }
 
 extension LoginDetailViewModel {
+    func loadPasskeyPolicy() async {
+        passkeysAllowed = await arePasskeysAllowed(userId: item.userId)
+    }
+
     func viewAlias() {
         guard let aliasItem else { return }
         Task { [weak self] in

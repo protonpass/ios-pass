@@ -189,8 +189,15 @@ final class CreateEditLoginViewModel: BaseCreateEditItemViewModel, DeinitPrintab
             let sanitizedUrls = sanitizedAutofillUrls.map(\.url)
 
             var passkeys = passkeys
-            if let newPasskey = try await newPasskey() {
-                passkeys.append(newPasskey.toPasskey)
+            do {
+                // Regenerate on every save attempt so a retry re-checks the passkey policy
+                passkeyResponse = nil
+                if let newPasskey = try await newPasskey() {
+                    passkeys.append(newPasskey.toPasskey)
+                }
+            } catch {
+                handle(error)
+                return nil
             }
 
             var finalEmail = ""
@@ -227,6 +234,7 @@ final class CreateEditLoginViewModel: BaseCreateEditItemViewModel, DeinitPrintab
     override func newPasskey() async throws -> CreatePasskeyResponse? {
         if let passkeyRequest, passkeyResponse == nil {
             passkeyResponse = try await createPasskey(passkeyRequest,
+                                                      userId: userManager.getActiveUserId(),
                                                       bundle: .main,
                                                       device: .current)
         }

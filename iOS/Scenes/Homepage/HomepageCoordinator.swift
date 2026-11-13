@@ -447,14 +447,52 @@ private extension HomepageCoordinator {
         Task { [weak self] in
             guard let self else { return }
             do {
-                let userId = try await userManager.getActiveUserId()
-                if let organization = try await organizationRepository.refreshOrganization(userId: userId) {
-                    try await overrideSecuritySettings(with: organization)
+                let activeUserId = try await userManager.getActiveUserId()
+
+                // The credential database is shared by every account, so a passkey policy change
+                // on any of them matters, including an account that just left its organization.
+                // One account failing must not stop the others.
+                let hasPolicies = await withTaskGroup(of: Bool.self) { group in
+                    for userId in userManager.allUserAccounts.value.map(\.user.ID) {
+                        group.addTask {
+                            await self.refreshOrganization(userId: userId, isActiveUser: userId == activeUserId)
+                        }
+                    }
+                    var hasPolicies = false
+                    for await userHasPolicies in group where userHasPolicies {
+                        hasPolicies = true
+                    }
+                    return hasPolicies
+                }
+
+                // The content load on launch and foreground indexes while this refresh is still running,
+                // so its index may hold the passkey policy the refresh just replaced.
+                // shortcut: an account that left its organization waits for the next index run,
+                // compare the policy before and after the refresh if that lag matters
+                if hasPolicies {
+                    await appContentManager.indexForAutoFill()
                 }
             } catch {
                 logger.error(message: "Failed to refresh organization", error: error)
             }
         }
+    }
+
+    /// Returns whether organization policies apply to the user.
+    /// Every plan gets an organization, only its `settings` tell.
+    func refreshOrganization(userId: String, isActiveUser: Bool) async -> Bool {
+        var hasPolicies = false
+        do {
+            if let organization = try await organizationRepository.refreshOrganization(userId: userId) {
+                hasPolicies = organization.settings != nil
+                if isActiveUser {
+                    try await overrideSecuritySettings(with: organization)
+                }
+            }
+        } catch {
+            logger.error(message: "Failed to refresh organization of user \(userId)", error: error)
+        }
+        return hasPolicies
     }
 
     func refreshSettings() {

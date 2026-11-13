@@ -322,6 +322,16 @@ public extension AppContentManager {
 // MARK: - Items Actions Public APIs
 
 public extension AppContentManager {
+    func indexForAutoFill() async {
+        if preferencesManager.sharedPreferences.unwrapped().quickTypeBar {
+            do {
+                try await indexAllLoginItems()
+            } catch {
+                logger.error(error)
+            }
+        }
+    }
+
     func getAllActiveAndTrashedItems() -> [ItemUiModel] {
         guard let sharesData = state.loadedContent else { return [] }
         let activeItems = getAllSharesItems()
@@ -598,16 +608,6 @@ private extension AppContentManager {
         try await inviteRepository.loadLocalInvites(userId: userId)
 
         indexContent(userPreferences: userPreferences)
-    }
-
-    func indexForAutoFill() async {
-        if preferencesManager.sharedPreferences.unwrapped().quickTypeBar {
-            do {
-                try await indexAllLoginItems()
-            } catch {
-                logger.error(error)
-            }
-        }
     }
 
     func getAllEditableTrashedItems(userId: String) async throws -> [SymmetricallyEncryptedItem] {

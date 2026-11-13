@@ -66,6 +66,7 @@ private extension LogInDetailView {
                         if !viewModel.passkeys.isEmpty {
                             ForEach(viewModel.passkeys, id: \.keyID) { passkey in
                                 PasskeyDetailRow(passkey: passkey,
+                                                 enabled: viewModel.passkeysAllowed,
                                                  onTap: { viewModel.viewPasskey(passkey) })
                                     .padding(.bottom, 8)
                             }
@@ -122,6 +123,9 @@ private extension LogInDetailView {
         .animation(.default, value: viewModel.moreInfoSectionExpanded)
         .animation(.default, value: viewModel.securityIssues)
         .itemDetailSetUp(viewModel)
+        .task {
+            await viewModel.loadPasskeyPolicy()
+        }
     }
 }
 

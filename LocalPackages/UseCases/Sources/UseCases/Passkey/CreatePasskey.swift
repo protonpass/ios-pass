@@ -25,29 +25,40 @@ import PassRustCore
 import UIKit
 
 public protocol CreatePasskeyUseCase: Sendable {
+    /// Throws `PassError.credentialProvider(.passkeysDisabled)` when the organization of `userId`
+    /// disables passkeys
     func execute(_ request: PasskeyCredentialRequest,
+                 userId: String,
                  bundle: Bundle,
                  device: UIDevice) async throws -> Entities.CreatePasskeyResponse
 }
 
 public extension CreatePasskeyUseCase {
     func callAsFunction(_ request: PasskeyCredentialRequest,
+                        userId: String,
                         bundle: Bundle,
                         device: UIDevice) async throws -> Entities.CreatePasskeyResponse {
-        try await execute(request, bundle: bundle, device: device)
+        try await execute(request, userId: userId, bundle: bundle, device: device)
     }
 }
 
 public final class CreatePasskey: CreatePasskeyUseCase {
     private let managerProvider: any PasskeyManagerProvider
+    private let arePasskeysAllowed: any ArePasskeysAllowedUseCase
 
-    public init(managerProvider: any PasskeyManagerProvider) {
+    public init(managerProvider: any PasskeyManagerProvider,
+                arePasskeysAllowed: any ArePasskeysAllowedUseCase) {
         self.managerProvider = managerProvider
+        self.arePasskeysAllowed = arePasskeysAllowed
     }
 
     public func execute(_ request: PasskeyCredentialRequest,
+                        userId: String,
                         bundle: Bundle,
                         device: UIDevice) async throws -> Entities.CreatePasskeyResponse {
+        guard await arePasskeysAllowed(userId: userId) else {
+            throw PassError.credentialProvider(.passkeysDisabled)
+        }
         let supportedAlgorithms = request.supportedAlgorithms.map { Int64($0.rawValue) }
         var prf: CreatePasskeyPrfInput?
         if request.needsPrf {

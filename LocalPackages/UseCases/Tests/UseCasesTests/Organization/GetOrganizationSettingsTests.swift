@@ -36,7 +36,8 @@ struct GetOrganizationSettingsTests {
                                                  exportMode: .anyone,
                                                  passwordPolicy: nil,
                                                  vaultCreateMode: nil,
-                                                 aliasCreateMode: nil)
+                                                 aliasCreateMode: nil,
+                                                 canStorePasskey: nil)
     private let businessAccess = UserAccess.mock(access: .mock(plan: .mockBusinessPlan))
 
     init() {

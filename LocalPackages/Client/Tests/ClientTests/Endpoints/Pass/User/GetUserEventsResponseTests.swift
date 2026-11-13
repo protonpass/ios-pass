@@ -112,6 +112,13 @@ struct GetUserEventsResponseTests {
             "PendingAliasToCreateChanged": {
             "EventToken": "PendingAliasToCreateChangedToken"
             },
+                "BreachesChanged": [
+                  {
+                    "ID": "BreachID",
+                    "Type": 1,
+                    "EventToken": "BreachToken"
+                  }
+                ],
                 "RefreshUser": true,
                 "EventsPending": true,
                 "FullRefresh": false
@@ -158,10 +165,41 @@ struct GetUserEventsResponseTests {
         #expect(events.pendingAliasToCreateChanged == ChangeEvent(eventToken: "PendingAliasToCreateChangedToken"))
         #expect(events.groupInvitesChanged == ChangeEvent(eventToken: "GroupInvitesChangedToken"))
         #expect(events.invitesChanged == ChangeEvent(eventToken: "InvitesChangedToken"))
+        #expect(events.breachesChanged == [ChangeEvent(eventToken: "BreachToken")])
 
 
         #expect(events.refreshUser)
         #expect(events.eventsPending)
         #expect(!events.fullRefresh)
+    }
+
+    @Test func `decodes an organization change from the OrganizationInfoChanged key`() throws {
+        let given = """
+            {
+              "Code": 1000,
+              "Events": {
+                "LastEventID": "TestLastID",
+                "ItemsUpdated": [],
+                "ItemsDeleted": [],
+                "AliasNoteChanged": [],
+                "SharesCreated": [],
+                "SharesUpdated": [],
+                "SharesDeleted": [],
+                "SharesWithInvitesToCreate": [],
+                "FoldersUpdated": [],
+                "FoldersDeleted": [],
+                "BreachesChanged": [],
+                "OrganizationInfoChanged": {
+                  "EventToken": "OrganizationToken"
+                },
+                "RefreshUser": false,
+                "EventsPending": false,
+                "FullRefresh": false
+              }
+            }
+            """
+
+        let events = try GetUserEventsResponse.decode(from: given).events
+        #expect(events.organizationInfoChanged == ChangeEvent(eventToken: "OrganizationToken"))
     }
 }

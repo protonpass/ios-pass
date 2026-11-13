@@ -58,6 +58,7 @@ final class CredentialProviderCoordinator: DeinitPrintable {
     // which are not registered when the user is not logged in
     @LazyInjected(\UseCasesContainer.addTelemetryEvent) private var addTelemetryEvent
     @LazyInjected(\UseCasesContainer.indexAllLoginItems) private var indexAllLoginItems
+    @LazyInjected(\UseCasesContainer.arePasskeysAllowed) private var arePasskeysAllowed
     @LazyInjected(\AutoFillUseCaseContainer.checkAndAutoFill) private var checkAndAutoFill
     @LazyInjected(\AutoFillUseCaseContainer.completeAutoFill) private var completeAutoFill
     @LazyInjected(\AutoFillUseCaseContainer.completeTextAutoFill) private var completeTextAutoFill
@@ -76,6 +77,7 @@ final class CredentialProviderCoordinator: DeinitPrintable {
     @LazyInjected(\ServiceContainer.userManager) private var userManager
     @LazyInjected(\RepositoryContainer.itemRepository) private var itemRepository
     @LazyInjected(\RepositoryContainer.passwordHistoryRepository) private var passwordHistoryRepository
+    @LazyInjected(\RepositoryContainer.organizationRepository) private var organizationRepository
     @LazyInjected(\ToolingContainer.authManager) private var authManager
     @LazyInjected(\UseCasesContainer.logOutAllAccounts) var logOutAllAccounts
     @LazyInjected(\UseCasesContainer.refreshFeatureFlags) var refreshFeatureFlags
@@ -153,10 +155,10 @@ private extension CredentialProviderCoordinator {
         switch mode {
         case let .showAllLogins(identifiers, requestParams):
             logger.info("Starting show all logins mode with \(identifiers.count) service identifiers")
-            handleShowAllLoginsMode(mode: .passwords,
-                                    users: users,
-                                    identifiers: identifiers,
-                                    passkeyRequestParams: requestParams)
+            await handleShowAllLoginsMode(mode: .passwords,
+                                          users: users,
+                                          identifiers: identifiers,
+                                          passkeyRequestParams: requestParams)
 
         case let .checkAndAutoFill(request):
             logger.info("Starting check and autofill mode")
@@ -172,14 +174,14 @@ private extension CredentialProviderCoordinator {
 
         case let .passkeyRegistration(request):
             logger.info("Starting passkey registration mode")
-            handlePasskeyRegistration(users: users, request: request)
+            await handlePasskeyRegistration(users: users, request: request)
 
         case let .showOneTimeCodes(identifiers):
             logger.info("Starting show one-time codes mode with \(identifiers.count) service identifiers")
-            handleShowAllLoginsMode(mode: .oneTimeCodes,
-                                    users: users,
-                                    identifiers: identifiers,
-                                    passkeyRequestParams: nil)
+            await handleShowAllLoginsMode(mode: .oneTimeCodes,
+                                          users: users,
+                                          identifiers: identifiers,
+                                          passkeyRequestParams: nil)
 
         case .arbitraryTextInsertion:
             logger.info("Starting arbitrary text insertion mode")
@@ -200,12 +202,24 @@ private extension CredentialProviderCoordinator {
     func handleShowAllLoginsMode(mode: CredentialsMode,
                                  users: [UserUiModel],
                                  identifiers: [ASCredentialServiceIdentifier],
-                                 passkeyRequestParams: ASPasskeyCredentialRequestParameters?) {
+                                 passkeyRequestParams: ASPasskeyCredentialRequestParameters?) async {
         guard let context else { return }
 
         guard userManager.activeUserId != nil else {
             showNotLoggedInView()
             return
+        }
+
+        if passkeyRequestParams != nil, !users.isEmpty {
+            let allowedUsers = await usersAllowingPasskeysAfterRefresh(users)
+            guard !Task.isCancelled else { return }
+            if allowedUsers.isEmpty {
+                showView(PasskeysDisabledView(request: .assertion, onCancel: { [weak self] in
+                    guard let self else { return }
+                    cancelAutoFill(reason: .userCanceled, context: context)
+                }))
+                return
+            }
         }
 
         var identifiers = identifiers
@@ -287,15 +301,63 @@ private extension CredentialProviderCoordinator {
     }
 
     func handlePasskeyRegistration(users: [UserUiModel],
-                                   request: PasskeyCredentialRequest) {
+                                   request: PasskeyCredentialRequest) async {
         guard let context else { return }
-        let viewModel = PasskeyCredentialsViewModel(users: users,
+
+        let allowedUsers = await usersAllowingPasskeysAfterRefresh(users)
+        // A newer request may have replaced this one during the refresh
+        guard !Task.isCancelled else { return }
+        if !users.isEmpty, allowedUsers.isEmpty {
+            // iOS offers no way to opt out of the system "save passkey to..." sheet,
+            // so the request reaches us even when every organization forbids passkeys.
+            showView(PasskeysDisabledView(request: .registration, onCancel: { [weak self] in
+                guard let self else { return }
+                cancelAutoFill(reason: .userCanceled, context: context)
+            }))
+            return
+        }
+
+        let viewModel = PasskeyCredentialsViewModel(users: allowedUsers,
                                                     request: request,
                                                     context: context,
                                                     userForNewItemSubject: userForNewItemSubject)
         viewModel.delegate = self
         let view = PasskeyCredentialsView(viewModel: viewModel)
         showView(view)
+    }
+
+    /// Refreshes the organizations once when none allows passkeys:
+    /// the stored policies may predate a re-enable that nothing has synced yet.
+    func usersAllowingPasskeysAfterRefresh(_ users: [UserUiModel]) async -> [UserUiModel] {
+        let allowedUsers = await usersAllowingPasskeys(users)
+        guard !users.isEmpty, allowedUsers.isEmpty else { return allowedUsers }
+
+        // Nothing else is on screen while the organizations refresh over the network
+        showLoadingHud()
+        defer { hideLoadingHud() }
+        await refreshOrganizations(of: users)
+        return await usersAllowingPasskeys(users)
+    }
+
+    func usersAllowingPasskeys(_ users: [UserUiModel]) async -> [UserUiModel] {
+        let arePasskeysAllowed = arePasskeysAllowed
+        return await users.asyncCompactMap { await arePasskeysAllowed(userId: $0.id) ? $0 : nil }
+    }
+
+    func refreshOrganizations(of users: [UserUiModel]) async {
+        let organizationRepository = organizationRepository
+        let logger = logger
+        await withTaskGroup(of: Void.self) { group in
+            for userId in users.map(\.id) {
+                group.addTask {
+                    do {
+                        _ = try await organizationRepository.refreshOrganization(userId: userId)
+                    } catch {
+                        logger.error(error)
+                    }
+                }
+            }
+        }
     }
 
     func handleArbitraryTextInsertion(users: [UserUiModel]) {
