@@ -82,6 +82,7 @@ private extension UserEvents {
                      sharesCreated: [ShareEvent] = [],
                      sharesUpdated: [ShareEvent] = [],
                      sharesDeleted: [ShareEvent] = [],
+                     sharesWithInvitesToCreate: [ShareEvent] = [],
                      refreshUser: Bool = false,
                      eventsPending: Bool = false,
                      fullRefresh: Bool = false) -> Self {
@@ -94,7 +95,7 @@ private extension UserEvents {
               sharesCreated: sharesCreated,
               sharesUpdated: sharesUpdated,
               sharesDeleted: sharesDeleted,
-              sharesWithInvitesToCreate: [],
+              sharesWithInvitesToCreate: sharesWithInvitesToCreate,
               foldersUpdated: [],
               foldersDeleted: [],
               pendingAliasToCreateChanged: nil,
@@ -293,21 +294,37 @@ private extension UserEventsSynchronizerTests {
         #expect(!localUserEventIdDatasource.invokedUpsertLastEventIdfunction)
     }
 
-    @Test(arguments: [
+    @Test(arguments: [PassApiError.disabledShare, .itemDoesNotExist], [
         UserEvents.make(lastEventID: "Stored", itemsUpdated: .random(count: 3)),
         UserEvents.make(lastEventID: "Stored", sharesCreated: .random(count: 2)),
-        UserEvents.make(lastEventID: "Stored", sharesUpdated: .random(count: 3))
+        UserEvents.make(lastEventID: "Stored", sharesUpdated: .random(count: 3)),
+        UserEvents.make(lastEventID: "Stored", sharesWithInvitesToCreate: .random(count: 2))
     ])
-    func `losing access to a share still advances the last event ID`(events: UserEvents) async throws {
+    func `a share or item that is gone still advances the last event ID`(code: PassApiError,
+                                                                        events: UserEvents) async throws {
         await slNoteSynchronizer.stubResults()
         localUserEventIdDatasource.stubbedGetLastEventIdResult = .random()
-        itemRepository.refreshItemUserIdShareIdItemIdEventTokenThrowableError13 = disabledShareError()
-        await shareRepository.stubRefreshShareDisabledShare()
+        itemRepository.refreshItemUserIdShareIdItemIdEventTokenThrowableError13 = apiError(code)
+        await shareRepository.stubRefreshShareError(apiError(code))
+        inviteRepository.getAllPendingInvitesUserIdShareIdThrowableError1 = apiError(code)
         remoteUserEventsDatasource.stubbedGetUserEventsResult = events
 
         _ = try await sut.sync(userId: .random())
 
         #expect(localUserEventIdDatasource.invokedUpsertLastEventIdParameters?.lastEventId == "Stored")
+    }
+
+    @Test func `any other item refresh API error does not advance the last event ID`() async throws {
+        await slNoteSynchronizer.stubResults()
+        localUserEventIdDatasource.stubbedGetLastEventIdResult = .random()
+        itemRepository.refreshItemUserIdShareIdItemIdEventTokenThrowableError13 = apiError(.notAllowed)
+        remoteUserEventsDatasource.stubbedGetUserEventsResult =
+            .make(lastEventID: "NeverStored", itemsUpdated: .random(count: 3))
+
+        await #expect(throws: (any Error).self) {
+            try await sut.sync(userId: .random())
+        }
+        #expect(!localUserEventIdDatasource.invokedUpsertLastEventIdfunction)
     }
 }
 
@@ -323,16 +340,9 @@ extension ShareEvent: Randomable {
     }
 }
 
-private func disabledShareError() -> ResponseError {
-    .init(httpCode: nil,
-          responseCode: PassApiError.disabledShare.rawValue,
-          userFacingMessage: nil,
-          underlyingError: nil)
-}
-
 private extension ShareRepositoryProtocolMock {
-    func stubRefreshShareDisabledShare() {
-        refreshShareUserIdShareIdEventTokenThrowableError9 = disabledShareError()
+    func stubRefreshShareError(_ error: ResponseError) {
+        refreshShareUserIdShareIdEventTokenThrowableError9 = error
     }
 }
 

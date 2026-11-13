@@ -274,7 +274,7 @@ private extension FolderRepository {
                         foldersIds: [any FolderIdentifiable]) async throws {
         var folders = [Folder]()
         for batch in foldersIds.chunked(into: 20) {
-            let batch = try await withThrowingTaskGroup(of: Folder.self,
+            let batch = try await withThrowingTaskGroup(of: Folder?.self,
                                                         returning: [Folder]
                                                             .self) { [weak self] taskGroup in
                 guard let self else { throw PassError.deallocatedSelf }
@@ -283,15 +283,15 @@ private extension FolderRepository {
                         guard let self else {
                             throw PassError.deallocatedSelf
                         }
-                        return try await remoteDatasource.getFolder(userId: userId,
-                                                                    shareId: folderIds.shareId,
-                                                                    folderId: folderIds.folderId)
+                        return try await getFolderUnlessGone(userId: userId, folderIds: folderIds)
                     }
                 }
                 var encryptedFolders = [Folder]()
 
                 for try await folder in taskGroup {
-                    encryptedFolders.append(folder)
+                    if let folder {
+                        encryptedFolders.append(folder)
+                    }
                 }
 
                 return encryptedFolders
@@ -310,6 +310,22 @@ private extension FolderRepository {
         logger.trace("Saving \(symmetricallyEncryptedFolders.count) remote folders revisions to local database")
         try await localDatasource.upsertFolders(symmetricallyEncryptedFolders, userId: userId)
         logger.trace("Saved \(symmetricallyEncryptedFolders.count) remote folders revisions to local database")
+    }
+
+    /// A folder deleted after its update event would otherwise fail the whole event page on every sync loop.
+    /// Skipping it here keeps the remaining folders in one key decryption, which a child folder needs to find its
+    /// parent's key.
+    func getFolderUnlessGone(userId: String, folderIds: any FolderIdentifiable) async throws -> Folder? {
+        do {
+            return try await remoteDatasource.getFolder(userId: userId,
+                                                        shareId: folderIds.shareId,
+                                                        folderId: folderIds.folderId)
+        } catch {
+            guard let apiError = error.asPassApiError, apiError.isGoneResource else { throw error }
+            logger.warning("Skipping folder \(folderIds.folderId) of share \(folderIds.shareId), it is gone "
+                + "(API code \(apiError.rawValue))")
+            return nil
+        }
     }
 
     func batchSymmetricEncrypt(userId: String,

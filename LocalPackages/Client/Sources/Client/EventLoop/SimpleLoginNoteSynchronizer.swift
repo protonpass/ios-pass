@@ -18,6 +18,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Proton Pass. If not, see https://www.gnu.org/licenses/.
 
+import Core
 import Entities
 
 // sourcery:AutoMockable
@@ -35,12 +36,15 @@ public actor SimpleLoginNoteSynchronizer: SimpleLoginNoteSynchronizerProtocol {
     private let remoteDatasource: any RemoteAliasDatasourceProtocol
     private let itemRepository: any ItemRepositoryProtocol
     private let pageSize: Int
+    private let logger: Logger
 
     public init(remoteDatasource: any RemoteAliasDatasourceProtocol,
                 itemRepository: any ItemRepositoryProtocol,
+                logManager: any LogManagerProtocol,
                 pageSize: Int = 100) {
         self.remoteDatasource = remoteDatasource
         self.itemRepository = itemRepository
+        logger = .init(manager: logManager)
         self.pageSize = pageSize
     }
 }
@@ -66,16 +70,23 @@ private extension SimpleLoginNoteSynchronizer {
     func groupByShareIdAndSyncInBatch(userId: String,
                                       aliases: [SymmetricallyEncryptedItem]) async throws {
         let batchSync: @Sendable ([SymmetricallyEncryptedItem], String) async throws
-            -> Void = { [weak self] aliases, _ in
+            -> Void = { [weak self] aliases, shareId in
                 guard let self else { return }
 
-                for chunk in aliases.chunked(into: pageSize) {
-                    try Task.checkCancellation()
-                    let details = try await remoteDatasource.getAliasDetails(userId: userId,
-                                                                             items: chunk)
-                    try await itemRepository.updateCachedAliasInfo(userId: userId,
-                                                                   items: chunk,
-                                                                   aliases: details)
+                do {
+                    for chunk in aliases.chunked(into: pageSize) {
+                        try Task.checkCancellation()
+                        let details = try await remoteDatasource.getAliasDetails(userId: userId,
+                                                                                 items: chunk)
+                        try await itemRepository.updateCachedAliasInfo(userId: userId,
+                                                                       items: chunk,
+                                                                       aliases: details)
+                    }
+                } catch {
+                    // A share deleted or made inaccessible must not stop the notes of the other shares
+                    guard let apiError = error.asPassApiError, apiError.isGoneResource else { throw error }
+                    logger.warning("Skipping SL notes of share \(shareId), it is gone "
+                        + "(API code \(apiError.rawValue))")
                 }
             }
 
