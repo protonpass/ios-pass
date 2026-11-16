@@ -41,6 +41,13 @@ public struct NoPasskeysView: View {
                     Text("No logins with Passkeys found.", bundle: .module)
                         .font(.headline)
                         .foregroundStyle(PassColor.textNorm)
+                        .multilineTextAlignment(.center)
+                    Text("This app or website only accepts a passkey at this step. Passwords can't be filled here.",
+                         bundle: .module)
+                        .font(.callout)
+                        .foregroundStyle(PassColor.textWeak)
+                        .multilineTextAlignment(.center)
+                        .padding(.top, 4)
                     Button(action: {
                         if let url = URL(string: "https://proton.me/support/pass-autofill-fields-ios18") {
                             openURL(url)

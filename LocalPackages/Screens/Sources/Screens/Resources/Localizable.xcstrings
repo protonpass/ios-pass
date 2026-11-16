@@ -82362,6 +82362,16 @@
         }
       }
     },
+    "This app or website only accepts a passkey at this step. Passwords can't be filled here." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This app or website only accepts a passkey at this step. Passwords can't be filled here."
+          }
+        }
+      }
+    },
     "This account is vulnerable, visit the service and change your password" : {
       "localizations" : {
         "be" : {
