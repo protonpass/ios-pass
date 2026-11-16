@@ -177,6 +177,7 @@ struct CoreDataEntityStructureTests {
         verifyAttribute(named: "vaultCreateMode", on: sut, hasType: .integer64)
         verifyAttribute(named: "aliasCreateMode", on: sut, hasType: .integer64)
         verifyAttribute(named: "canStorePasskey", on: sut, hasType: .integer64)
+        verifyAttribute(named: "canStoreTotp", on: sut, hasType: .integer64)
         verifyAttribute(named: "userID", on: sut, hasType: .string)
     }
 

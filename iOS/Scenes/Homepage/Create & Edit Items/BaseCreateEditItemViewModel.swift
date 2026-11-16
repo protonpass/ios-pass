@@ -109,6 +109,7 @@ class BaseCreateEditItemViewModel: ObservableObject {
 
     @Published var isShowingScanner = false
     @Published var itemEditionAlertContent: ItemEditionAlertContent?
+    @Published private(set) var totpAllowed = true
 
     let scanResponsePublisher = ScanResponsePublisher()
 
@@ -128,6 +129,7 @@ class BaseCreateEditItemViewModel: ObservableObject {
     private let appContentManager = dependency(\ServiceContainer.appContentManager)
     private let accessRepository = dependency(\RepositoryContainer.accessRepository)
     let getFeatureFlagStatus = dependency(\UseCasesContainer.getFeatureFlagStatus)
+    private let isTotpAllowed = dependency(\UseCasesContainer.isTotpAllowed)
     @LazyInjected(\ToolingContainer.preferencesManager) var preferencesManager
     @LazyInjected(\RepositoryContainer.fileAttachmentRepository) private var fileRepository
     @LazyInjected(\UseCasesContainer.generateDatedFileName) private var generateDatedFileName
@@ -150,7 +152,7 @@ class BaseCreateEditItemViewModel: ObservableObject {
     }
 
     var supportedCustomFieldTypes: [CustomFieldType] {
-        CustomFieldType.allCases
+        CustomFieldType.creatableTypes(totpAllowed: totpAllowed)
     }
 
     var fileUiModels: [FileAttachmentUiModel] {
@@ -461,11 +463,15 @@ private extension BaseCreateEditItemViewModel {
 
     func createItem(for type: ItemContentType) async throws -> SymmetricallyEncryptedItem? {
         let shareId = selectedContainer.share.shareId
-        guard let itemContent = await generateItemContent() else {
+        guard var itemContent = await generateItemContent() else {
             logger.warning("No item content")
             return nil
         }
         let userId = try await userManager.getActiveUserId()
+        totpAllowed = await isTotpAllowed(userId: userId)
+        if !totpAllowed {
+            itemContent = itemContent.keepingTotps(of: mode.itemContent?.protobuf)
+        }
         switch type {
         case .alias:
             if let aliasCreationInfo = generateAliasCreationInfo() {
@@ -516,9 +522,13 @@ private extension BaseCreateEditItemViewModel {
         let renamedFiles = try await processPendingFileNameUpdates()
         edited = edited || renamedFiles
 
-        guard let newItemContent = await generateItemContent() else {
+        guard var newItemContent = await generateItemContent() else {
             logger.warning("No new item content")
             return edited
+        }
+        totpAllowed = await isTotpAllowed(userId: oldItem.userId)
+        if !totpAllowed {
+            newItemContent = newItemContent.keepingTotps(of: oldItemContent.protobuf)
         }
 
         var updatedItem: any ItemIdentifiable = oldItem
@@ -565,6 +575,19 @@ private extension BaseCreateEditItemViewModel {
 // MARK: - Public APIs
 
 extension BaseCreateEditItemViewModel {
+    func loadTotpPolicy() async {
+        do {
+            let userId = if case let .edit(itemContent) = mode {
+                itemContent.userId
+            } else {
+                try await userManager.getActiveUserId()
+            }
+            totpAllowed = await isTotpAllowed(userId: userId)
+        } catch {
+            handle(error)
+        }
+    }
+
     func handle(_ error: any Error,
                 file: String = #file,
                 function: String = #function,

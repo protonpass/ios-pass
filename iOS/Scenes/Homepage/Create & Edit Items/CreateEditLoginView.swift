@@ -400,11 +400,13 @@ private extension CreateEditLoginView {
             }
             PassSectionDivider()
             passwordRow
-            PassSectionDivider()
-            if viewModel.canAddOrEdit2FAURI {
-                totpAllowedRow
-            } else {
-                totpNotAllowedRow
+            if viewModel.totpEditability != .hidden {
+                PassSectionDivider()
+                if viewModel.canAddOrEdit2FAURI || viewModel.totpEditability == .readOnly {
+                    totpRow
+                } else {
+                    totpPlanLimitRow
+                }
             }
         }
         .padding(.vertical, DesignConstant.sectionPadding)
@@ -459,7 +461,7 @@ private extension CreateEditLoginView {
                     .foregroundStyle(PassColor.textNorm)
                     .keyboardType(.emailAddress)
                     .submitLabel(.next)
-                    .onSubmit { focusedField = viewModel.isPasswordLocked ? .totp : .password }
+                    .onSubmit { focusedField = viewModel.isPasswordLocked ? fieldAfterPassword : .password }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -516,7 +518,7 @@ private extension CreateEditLoginView {
                     .focused($focusedField, equals: .username)
                     .foregroundStyle(PassColor.textNorm)
                     .submitLabel(.next)
-                    .onSubmit { focusedField = viewModel.isPasswordLocked ? .totp : .password }
+                    .onSubmit { focusedField = viewModel.isPasswordLocked ? fieldAfterPassword : .password }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -594,7 +596,7 @@ private extension CreateEditLoginView {
                                    focusedField: $focusedField,
                                    field: Field.password,
                                    font: .body.monospacedFont(for: viewModel.password),
-                                   onSubmit: { focusedField = .totp })
+                                   onSubmit: { focusedField = fieldAfterPassword })
                     .keyboardType(.asciiCapable)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
@@ -616,7 +618,12 @@ private extension CreateEditLoginView {
         .id(passwordID)
     }
 
-    var totpNotAllowedRow: some View {
+    /// The 2FA row takes no focus when the organization's policy hides it or makes it read-only
+    var fieldAfterPassword: Field {
+        viewModel.totpEditability == .editable ? .totp : .websites
+    }
+
+    var totpPlanLimitRow: some View {
         HStack(spacing: DesignConstant.sectionPadding) {
             ItemDetailSectionIcon(icon: IconProvider.lock)
 
@@ -631,7 +638,7 @@ private extension CreateEditLoginView {
         .padding(.horizontal, DesignConstant.sectionPadding)
     }
 
-    var totpAllowedRow: some View {
+    var totpRow: some View {
         HStack(spacing: DesignConstant.sectionPadding) {
             ItemDetailSectionIcon(icon: IconProvider.lock)
 
@@ -640,16 +647,21 @@ private extension CreateEditLoginView {
                     .editableSectionTitleText(for: viewModel.totpUri,
                                               isValid: viewModel.totpUriErrorMessage.isEmpty)
 
-                SensitiveTextField(text: $viewModel.totpUri,
-                                   placeholder: #localized("Add 2FA secret"),
-                                   focusedField: $focusedField,
-                                   field: .totp,
-                                   font: .body.monospacedFont(for: viewModel.totpUri),
-                                   onSubmit: { focusedField = .websites })
-                    .keyboardType(.URL)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .foregroundStyle(PassColor.textNorm)
+                if viewModel.totpEditability == .readOnly {
+                    SensitiveText(viewModel.totpUri, font: .body.monospacedFont(for: viewModel.totpUri))
+                        .foregroundStyle(PassColor.textNorm)
+                } else {
+                    SensitiveTextField(text: $viewModel.totpUri,
+                                       placeholder: #localized("Add 2FA secret"),
+                                       focusedField: $focusedField,
+                                       field: .totp,
+                                       font: .body.monospacedFont(for: viewModel.totpUri),
+                                       onSubmit: { focusedField = .websites })
+                        .keyboardType(.URL)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .foregroundStyle(PassColor.textNorm)
+                }
 
                 if !viewModel.totpUriErrorMessage.isEmpty {
                     InvalidInputLabel(viewModel.totpUriErrorMessage)

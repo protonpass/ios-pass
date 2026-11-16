@@ -29,7 +29,8 @@ public extension Organization.Settings {
                      passwordPolicy: PasswordPolicy? = .default,
                      vaultCreateMode: Organization.VaultCreateMode? = .allowed,
                      aliasCreateMode: Organization.AliasCreateMode? = .allowedForAllMembers,
-                     canStorePasskey: Organization.CanStorePasskeyMode? = .allowed)
+                     canStorePasskey: Organization.CanStorePasskeyMode? = .allowed,
+                     canStoreTotp: Organization.CanStoreTotpMode? = .allowed)
         -> Organization.Settings {
         .init(shareMode: shareMode,
               itemShareMode: itemShareMode,
@@ -39,7 +40,8 @@ public extension Organization.Settings {
               passwordPolicy: passwordPolicy,
               vaultCreateMode: vaultCreateMode,
               aliasCreateMode: aliasCreateMode,
-              canStorePasskey: canStorePasskey)
+              canStorePasskey: canStorePasskey,
+              canStoreTotp: canStoreTotp)
     }
 }
 

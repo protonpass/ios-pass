@@ -231,7 +231,8 @@ private extension GenerateAutofillPasswordsTests {
                               passwordPolicy: policy,
                               vaultCreateMode: nil,
                               aliasCreateMode: nil,
-                              canStorePasskey: nil)
+                              canStorePasskey: nil,
+                              canStoreTotp: nil)
     }
 }
 

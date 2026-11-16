@@ -124,7 +124,8 @@ private extension Entities.Organization {
                               passwordPolicy: nil,
                               vaultCreateMode: mode,
                               aliasCreateMode: nil,
-                              canStorePasskey: nil))
+                              canStorePasskey: nil,
+                              canStoreTotp: nil))
     }
 }
 

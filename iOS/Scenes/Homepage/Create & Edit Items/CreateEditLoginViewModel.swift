@@ -176,8 +176,12 @@ final class CreateEditLoginViewModel: BaseCreateEditItemViewModel, DeinitPrintab
     @MainActor
     override func generateItemContent() async -> ItemContentProtobuf? {
         do {
-            let sanitizedTotpUri = try sanitizeTotpUriForSaving(originalUri: originalTotpUri,
-                                                                editedUri: totpUri)
+            // A read-only secret can't be corrected, so it is saved as is rather than rejected
+            let sanitizedTotpUri = if totpEditability == .readOnly {
+                originalTotpUri
+            } else {
+                try sanitizeTotpUriForSaving(originalUri: originalTotpUri, editedUri: totpUri)
+            }
 
             let sanitizedAutofillUrls = autofillUrls.compactMap { url -> AutofillUrl? in
                 guard !url.value.url.isEmpty else { return nil }
@@ -271,7 +275,10 @@ final class CreateEditLoginViewModel: BaseCreateEditItemViewModel, DeinitPrintab
     }
 
     override func telemetryEventTypes() -> [TelemetryEventType] {
-        if originalTotpUri.isEmpty, !totpUri.isEmpty {
+        if !totpAllowed, !totpUri.isEmpty {
+            // Under a disabling policy the save only persists a removal
+            []
+        } else if originalTotpUri.isEmpty, !totpUri.isEmpty {
             [.twoFaCreation]
         } else if totpUri != sanitizeTotpUriForEditing(originalTotpUri) {
             // totpUri was loaded sanitized, so compare against the sanitized original
@@ -285,6 +292,10 @@ final class CreateEditLoginViewModel: BaseCreateEditItemViewModel, DeinitPrintab
         if validateURLs() {
             super.checkAndSave()
         }
+    }
+
+    var totpEditability: TotpEditability {
+        .init(totpAllowed: totpAllowed, hasValue: !totpUri.isEmpty)
     }
 
     func applyAliasPolicy() async {

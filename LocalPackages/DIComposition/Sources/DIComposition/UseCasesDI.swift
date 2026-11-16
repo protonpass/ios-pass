@@ -921,6 +921,13 @@ public extension UseCasesContainer {
         }
     }
 
+    var isTotpAllowed: Factory<any IsTotpAllowedUseCase> {
+        self {
+            let datasource = RepositoryContainer.shared.localOrganizationDatasource()
+            return IsTotpAllowed(localOrganizationDatasource: datasource, logManager: self.logManager)
+        }
+    }
+
     var getOrganizationSettings: Factory<any GetOrganizationSettingsUseCase> {
         self { GetOrganizationSettings(accessRepository: self.accessRepository,
                                        organizationRepository: self.organizationRepository) }
