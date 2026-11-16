@@ -470,7 +470,8 @@ private extension BaseCreateEditItemViewModel {
         let userId = try await userManager.getActiveUserId()
         totpAllowed = await isTotpAllowed(userId: userId)
         if !totpAllowed {
-            itemContent = itemContent.keepingTotps(of: mode.itemContent?.protobuf)
+            // A clone is a new item too, so it keeps none of its source's TOTPs
+            itemContent = itemContent.keepingTotps(of: nil)
         }
         switch type {
         case .alias:

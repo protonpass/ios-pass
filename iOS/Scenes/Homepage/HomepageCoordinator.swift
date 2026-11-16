@@ -1151,11 +1151,21 @@ extension HomepageCoordinator {
     }
 
     func presentCloneItemView(for itemContent: ItemContent) {
-        dismissAllViewControllers { [weak self] in
+        Task { [weak self] in
             guard let self else { return }
             do {
-                let coordinator = makeCreateEditItemCoordinator()
-                try coordinator.presentEditOrCloneItemView(for: itemContent, isEdit: false)
+                // A clone is a new item: the form starts without the TOTPs its user may not add
+                let userId = try await userManager.getActiveUserId()
+                let source = await isTotpAllowed(userId: userId) ? itemContent : itemContent.withoutTotps
+                dismissAllViewControllers { [weak self] in
+                    guard let self else { return }
+                    do {
+                        let coordinator = makeCreateEditItemCoordinator()
+                        try coordinator.presentEditOrCloneItemView(for: source, isEdit: false)
+                    } catch {
+                        handle(error: error)
+                    }
+                }
             } catch {
                 handle(error: error)
             }

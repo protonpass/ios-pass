@@ -58,6 +58,17 @@ public extension ItemContentProtobuf {
     }
 }
 
+public extension ItemContent {
+    /// What a clone starts from when the organization forbids adding TOTPs: a clone is a new item.
+    var withoutTotps: ItemContent {
+        .init(userId: userId,
+              shareId: shareId,
+              item: item,
+              contentProtobuf: protobuf.keepingTotps(of: nil),
+              simpleLoginNote: simpleLoginNote)
+    }
+}
+
 private extension ProtonPassItemV1_ExtraField {
     var totpUri: String? {
         if case let .totp(totp) = content {

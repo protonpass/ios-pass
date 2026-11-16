@@ -19,6 +19,7 @@
 // along with Proton Pass. If not, see https://www.gnu.org/licenses/.
 
 import Entities
+import EntitiesMocks
 import Testing
 
 @Suite(.tags(.entity))
@@ -73,6 +74,24 @@ struct TotpPolicyTests {
         item.metadata.note = "note"
         #expect(item.keepingTotps(of: nil) == item)
         #expect(item.keepingTotps(of: item) == item)
+    }
+
+    @Test func `content prepared for a clone holds no totp and keeps the rest`() throws {
+        let source = ItemContent(userId: "user",
+                                 shareId: "share",
+                                 item: .random(),
+                                 contentProtobuf: login(totpUri: "otpauth://old", extraTotps: ["otpauth://extra"]),
+                                 simpleLoginNote: nil)
+        let sut = source.withoutTotps
+
+        let data = try #require(sut.loginItem)
+        #expect(data.totpUri.isEmpty)
+        #expect(data.password == "secret")
+        #expect(sut.customFields.map(\.type) == [.text])
+        #expect(sut.name == "login")
+        #expect(sut.item == source.item)
+        #expect(sut.userId == "user")
+        #expect(sut.shareId == "share")
     }
 
     @Test(arguments: [
