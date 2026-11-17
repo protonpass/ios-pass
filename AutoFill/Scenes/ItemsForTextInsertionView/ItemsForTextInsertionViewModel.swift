@@ -72,8 +72,7 @@ final class ItemsForTextInsertionViewModel: AutoFillViewModel<ItemsForTextInsert
     @LazyInjected(\AutoFillUseCaseContainer.completeTextAutoFill)
     private var completeTextAutoFill
 
-    @LazyInjected(\UseCasesContainer.isTotpAllowed)
-    private var isTotpAllowed
+    private let isTotpAllowed = dependency(\UseCasesContainer.isTotpAllowed)
 
     // Not using @Published because sinking on a @Published is triggered before the value is set
     private let filterOptionUpdated = PassthroughSubject<Void, Never>()

@@ -90,8 +90,7 @@ final class ItemsTabViewModel: ObservableObject, PullToRefreshable, DeinitPrinta
     @LazyInjected(\UseCasesContainer.checkVaultCreationAllowance)
     private var checkVaultCreationAllowance
 
-    @LazyInjected(\UseCasesContainer.isTotpAllowed)
-    private var isTotpAllowed
+    private let isTotpAllowed = dependency(\UseCasesContainer.isTotpAllowed)
 
     private let router = dependency(\RouterContainer.mainUIKitSwiftUIRouter)
     private let itemTypeSelection = dependency(\DataContainer.itemTypeSelection)

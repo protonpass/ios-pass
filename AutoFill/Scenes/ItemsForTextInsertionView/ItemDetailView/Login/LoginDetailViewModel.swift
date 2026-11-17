@@ -43,7 +43,7 @@ final class LoginDetailViewModel: BaseItemDetailViewModel {
     @LazyInjected(\RepositoryContainer.itemRepository) private var itemRepository
     @LazyInjected(\RepositoryContainer.shareRepository) private var shareRepository
     @LazyInjected(\UseCasesContainer.arePasskeysAllowed) private var arePasskeysAllowed
-    @LazyInjected(\UseCasesContainer.isTotpAllowed) private var isTotpAllowed
+    private let isTotpAllowed = dependency(\UseCasesContainer.isTotpAllowed)
 
     var isAlias: Bool {
         aliasItem != nil
