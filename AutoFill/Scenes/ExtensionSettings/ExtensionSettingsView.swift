@@ -49,20 +49,22 @@ struct ExtensionSettingsView: View {
                         .sectionTitleText()
                         .frame(maxWidth: .infinity, alignment: .leading)
 
-                    Spacer()
-                        .frame(height: 24)
+                    if viewModel.totpAllowed {
+                        Spacer()
+                            .frame(height: 24)
 
-                    OptionRow(height: .medium) {
-                        StaticToggle(#localized("Copy 2FA code"),
-                                     isOn: viewModel.automaticallyCopyTotpCode,
-                                     action: { viewModel.toggleAutomaticCopy2FACode() })
-                    }
-                    .roundedEditableSection()
+                        OptionRow(height: .medium) {
+                            StaticToggle(#localized("Copy 2FA code"),
+                                         isOn: viewModel.automaticallyCopyTotpCode,
+                                         action: { viewModel.toggleAutomaticCopy2FACode() })
+                        }
+                        .roundedEditableSection()
 
-                    if viewModel.showAutomaticCopyTotpCodeExplication {
-                        Text("Automatic copy of the 2FA code requires biometric lock or PIN code to be set up")
-                            .sectionTitleText()
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                        if viewModel.showAutomaticCopyTotpCodeExplication {
+                            Text("Automatic copy of the 2FA code requires biometric lock or PIN code to be set up")
+                                .sectionTitleText()
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
                     }
 
                     Spacer()
@@ -72,6 +74,9 @@ struct ExtensionSettingsView: View {
             .background(PassColor.backgroundNorm)
             .animation(.default, value: viewModel.showAutomaticCopyTotpCodeExplication)
             .navigationTitle("AutoFill")
+            .task {
+                await viewModel.loadTotpPolicy()
+            }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     CircleButton(icon: IconProvider.cross,

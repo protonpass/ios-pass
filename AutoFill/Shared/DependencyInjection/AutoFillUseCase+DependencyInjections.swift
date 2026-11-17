@@ -68,6 +68,10 @@ private extension AutoFillUseCaseContainer {
         UseCasesContainer.shared.arePasskeysAllowed()
     }
 
+    var isTotpAllowed: any IsTotpAllowedUseCase {
+        UseCasesContainer.shared.isTotpAllowed()
+    }
+
     var matchUrls: any MatchUrlsUseCase {
         UseCasesContainer.shared.matchUrls()
     }
@@ -108,6 +112,7 @@ extension AutoFillUseCaseContainer {
                                 matchUrls: self.matchUrls,
                                 mapServiceIdentifierToURL: self.mapServiceIdentifierToURL(),
                                 arePasskeysAllowed: self.arePasskeysAllowed,
+                                isTotpAllowed: self.isTotpAllowed,
                                 logManager: self.logManager) }
     }
 
@@ -119,6 +124,7 @@ extension AutoFillUseCaseContainer {
                                        shareRepository: self.shareRepository,
                                        textAutoFillHistoryEntryDatasource: self
                                            .localTextAutoFillHistoryEntryDatasource,
+                                       isTotpAllowed: self.isTotpAllowed,
                                        logManager: self.logManager)
         }
     }
@@ -127,7 +133,8 @@ extension AutoFillUseCaseContainer {
         self { GetItemsForPasskeyCreation(symmetricKeyProvider: self.symmetricKeyProvider,
                                           shareRepository: self.shareRepository,
                                           itemRepository: self.itemRepository,
-                                          accessRepository: self.accessRepository) }
+                                          accessRepository: self.accessRepository,
+                                          isTotpAllowed: self.isTotpAllowed) }
     }
 
     var createAndAssociatePasskey: Factory<any CreateAndAssociatePasskeyUseCase> {
@@ -190,6 +197,7 @@ extension AutoFillUseCaseContainer {
                                 copyTotpTokenAndNotify: self.copyTotpTokenAndNotify(),
                                 updateLastUseTimeAndReindex: self.updateLastUseTimeAndReindex(),
                                 arePasskeysAllowed: self.arePasskeysAllowed,
+                                isTotpAllowed: self.isTotpAllowed,
                                 reindexLoginItem: self.reindexLoginItem(),
                                 cancelAutoFill: self.cancelAutoFill(),
                                 resetFactory: self.resetFactory()) }
@@ -213,7 +221,8 @@ extension AutoFillUseCaseContainer {
         self { ReindexLoginItem(manager: ServiceContainer.shared.credentialManager(),
                                 matchUrls: self.matchUrls,
                                 mapServiceIdentifierToUrl: self.mapServiceIdentifierToURL(),
-                                arePasskeysAllowed: self.arePasskeysAllowed) }
+                                arePasskeysAllowed: self.arePasskeysAllowed,
+                                isTotpAllowed: self.isTotpAllowed) }
     }
 
     var updateLastUseTimeAndReindex: Factory<any UpdateLastUseTimeAndReindexUseCase> {

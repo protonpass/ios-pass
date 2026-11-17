@@ -94,6 +94,19 @@ struct TotpPolicyTests {
         #expect(sut.shareId == "share")
     }
 
+    @Test func `totps are shown only when allowed`() {
+        let source = ItemContent(userId: "user",
+                                 shareId: "share",
+                                 item: .random(),
+                                 contentProtobuf: login(totpUri: "otpauth://old", extraTotps: ["otpauth://extra"]),
+                                 simpleLoginNote: nil)
+
+        #expect(source.showingTotps(true).hasTotpUri)
+        #expect(source.showingTotps(true).customFields.contains { $0.type == .totp })
+        #expect(!source.showingTotps(false).hasTotpUri)
+        #expect(!source.showingTotps(false).customFields.contains { $0.type == .totp })
+    }
+
     @Test(arguments: [
         (true, true, TotpEditability.editable),
         (true, false, .editable),

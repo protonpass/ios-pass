@@ -30,13 +30,15 @@ import UseCases
 struct ReindexLoginItemTests {
     private let manager = CredentialManagerProtocolMock()
     private let arePasskeysAllowed = ArePasskeysAllowedUseCaseMock()
+    private let isTotpAllowed = IsTotpAllowedUseCaseMock()
     private let sut: ReindexLoginItem
 
     init() {
         sut = ReindexLoginItem(manager: manager,
                                matchUrls: MatchUrls(getRootDomain: GetRootDomain()),
                                mapServiceIdentifierToUrl: MapASCredentialServiceIdentifierToURL(),
-                               arePasskeysAllowed: arePasskeysAllowed)
+                               arePasskeysAllowed: arePasskeysAllowed,
+                               isTotpAllowed: isTotpAllowed)
     }
 
     @Test func `removes the one-time code identities of a website switched to never`() async throws {
@@ -80,6 +82,17 @@ struct ReindexLoginItemTests {
         #expect(!manager.inserted.contains { $0.passkey != nil })
         #expect(manager.removed.contains { $0.passkey != nil })
         #expect(manager.inserted.contains { $0.passwordUrl != nil })
+    }
+
+    @Test func `one-time codes are unindexed when TOTP is disabled by the organization`() async throws {
+        isTotpAllowed.allowedByUserId["user"] = false
+
+        try await sut(item: .withPasskey, identifiers: [], lastUseTime: .now)
+
+        #expect(manager.removed.contains { $0.oneTimeCodeUrl != nil })
+        #expect(!manager.inserted.contains { $0.oneTimeCodeUrl != nil })
+        #expect(manager.inserted.contains { $0.passwordUrl != nil })
+        #expect(manager.inserted.contains { $0.passkey != nil })
     }
 
     @Test func `passkeys are indexed when the user has no organization`() async throws {

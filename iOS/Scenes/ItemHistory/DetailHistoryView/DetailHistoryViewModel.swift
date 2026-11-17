@@ -42,9 +42,11 @@ final class DetailHistoryViewModel: ObservableObject {
     @Published var filePreviewMode: FileAttachmentPreviewMode?
     @Published var urlToSave: URL?
     @Published var urlToShare: URL?
+    @Published private var revisionsWithoutTotps: (current: ItemContent, past: ItemContent)?
 
     private let router = dependency(\RouterContainer.mainUIKitSwiftUIRouter)
     private let itemRepository = dependency(\RepositoryContainer.itemRepository)
+    private let isTotpAllowed = dependency(\UseCasesContainer.isTotpAllowed)
     @LazyInjected(\RepositoryContainer.fileAttachmentRepository) private var fileAttachmentRepository
     @LazyInjected(\ServiceContainer.userManager) private var userManager
     @LazyInjected(\ToolingContainer.logger) private var logger
@@ -75,10 +77,10 @@ final class DetailHistoryViewModel: ObservableObject {
     var selectedRevisionContent: ItemContent {
         switch selectedRevision {
         case .past:
-            pastRevision
+            revisionsWithoutTotps?.past ?? pastRevision
 
         case .current:
-            currentRevision
+            revisionsWithoutTotps?.current ?? currentRevision
         }
     }
 
@@ -105,6 +107,12 @@ extension DetailHistoryViewModel {
 
     func viewPasskey(_ passkey: Passkey) {
         router.present(for: .passkeyDetail(passkey))
+    }
+
+    /// Only what is displayed loses its TOTPs: `restore()` writes `pastRevision` unchanged.
+    func loadTotpPolicy() async {
+        guard await !isTotpAllowed(userId: currentRevision.userId) else { return }
+        revisionsWithoutTotps = (currentRevision.withoutTotps, pastRevision.withoutTotps)
     }
 
     func restore() {

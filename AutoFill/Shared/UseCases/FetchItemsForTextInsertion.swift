@@ -21,6 +21,7 @@
 import Client
 import Core
 import Entities
+import UseCases
 
 protocol FetchItemsForTextInsertionUseCase: Sendable {
     func execute(userId: String) async throws -> ItemsForTextInsertion
@@ -38,6 +39,7 @@ final class FetchItemsForTextInsertion: FetchItemsForTextInsertionUseCase {
     private let itemRepository: any ItemRepositoryProtocol
     private let shareRepository: any ShareRepositoryProtocol
     private let textAutoFillHistoryEntryDatasource: any LocalTextAutoFillHistoryEntryDatasourceProtocol
+    private let isTotpAllowed: any IsTotpAllowedUseCase
     private let logger: Logger
 
     init(symmetricKeyProvider: any SymmetricKeyProvider,
@@ -45,12 +47,14 @@ final class FetchItemsForTextInsertion: FetchItemsForTextInsertionUseCase {
          itemRepository: any ItemRepositoryProtocol,
          shareRepository: any ShareRepositoryProtocol,
          textAutoFillHistoryEntryDatasource: any LocalTextAutoFillHistoryEntryDatasourceProtocol,
+         isTotpAllowed: any IsTotpAllowedUseCase,
          logManager: any LogManagerProtocol) {
         self.symmetricKeyProvider = symmetricKeyProvider
         self.accessRepository = accessRepository
         self.itemRepository = itemRepository
         self.shareRepository = shareRepository
         self.textAutoFillHistoryEntryDatasource = textAutoFillHistoryEntryDatasource
+        self.isTotpAllowed = isTotpAllowed
         logger = .init(manager: logManager)
     }
 
@@ -85,9 +89,10 @@ final class FetchItemsForTextInsertion: FetchItemsForTextInsertionUseCase {
         var searchableItems = [SearchableItem]()
         var items = [ItemUiModel]()
         var historyItems = [HistoryItemUiModel]()
+        let totpAllowed = await isTotpAllowed(userId: userId)
 
         for item in applicableEncryptedItems {
-            let itemContent = try item.getItemContent(symmetricKey: symmetricKey)
+            let itemContent = try item.getItemContent(symmetricKey: symmetricKey).showingTotps(totpAllowed)
             searchableItems.append(.init(from: itemContent, allVaults: applicableVaults))
 
             let uiModel = itemContent.toItemUiModel

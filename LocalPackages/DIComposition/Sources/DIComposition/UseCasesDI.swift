@@ -743,6 +743,7 @@ public extension UseCasesContainer {
                                   credentialManager: self.credentialManager,
                                   mapLoginItem: self.mapLoginItem(),
                                   arePasskeysAllowed: self.arePasskeysAllowed(),
+                                  isTotpAllowed: self.isTotpAllowed(),
                                   symmetricKeyProvider: self.symmetricKeyProvider,
                                   logManager: self.logManager) }
     }

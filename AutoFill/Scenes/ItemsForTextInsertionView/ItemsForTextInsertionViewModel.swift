@@ -72,6 +72,9 @@ final class ItemsForTextInsertionViewModel: AutoFillViewModel<ItemsForTextInsert
     @LazyInjected(\AutoFillUseCaseContainer.completeTextAutoFill)
     private var completeTextAutoFill
 
+    @LazyInjected(\UseCasesContainer.isTotpAllowed)
+    private var isTotpAllowed
+
     // Not using @Published because sinking on a @Published is triggered before the value is set
     private let filterOptionUpdated = PassthroughSubject<Void, Never>()
     var filterOption = ItemTypeFilterOption.all {
@@ -321,8 +324,9 @@ extension ItemsForTextInsertionViewModel {
                                                                              itemId: item.itemId),
                     let vault = vaults.first(where: { $0.shareId == item.shareId }) {
                     let user = try getUser(for: item)
+                    let totpAllowed = await isTotpAllowed(userId: user.id)
                     selectedItem = .init(userId: user.id,
-                                         content: itemContent,
+                                         content: itemContent.showingTotps(totpAllowed),
                                          vault: vault)
                 }
             } catch {

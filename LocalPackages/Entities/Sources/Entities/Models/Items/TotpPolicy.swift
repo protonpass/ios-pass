@@ -67,6 +67,12 @@ public extension ItemContent {
               contentProtobuf: protobuf.keepingTotps(of: nil),
               simpleLoginNote: simpleLoginNote)
     }
+
+    /// What lists and detail pages show: existing TOTPs stay stored but hidden
+    /// while the organization disables them.
+    func showingTotps(_ totpAllowed: Bool) -> ItemContent {
+        totpAllowed ? self : withoutTotps
+    }
 }
 
 private extension ProtonPassItemV1_ExtraField {

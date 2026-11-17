@@ -43,6 +43,7 @@ final class LoginDetailViewModel: BaseItemDetailViewModel {
     @LazyInjected(\RepositoryContainer.itemRepository) private var itemRepository
     @LazyInjected(\RepositoryContainer.shareRepository) private var shareRepository
     @LazyInjected(\UseCasesContainer.arePasskeysAllowed) private var arePasskeysAllowed
+    @LazyInjected(\UseCasesContainer.isTotpAllowed) private var isTotpAllowed
 
     var isAlias: Bool {
         aliasItem != nil
@@ -83,7 +84,10 @@ extension LoginDetailViewModel {
                 if let alias = try await itemRepository.getItemContent(shareId: aliasItem.shareId,
                                                                        itemId: aliasItem.itemId),
                     let share = try await shareRepository.getDecryptedShare(shareId: alias.shareId) {
-                    selectedAlias = .init(userId: item.userId, content: alias, vault: share)
+                    let totpAllowed = await isTotpAllowed(userId: item.userId)
+                    selectedAlias = .init(userId: item.userId,
+                                          content: alias.showingTotps(totpAllowed),
+                                          vault: share)
                 }
             } catch {
                 handle(error)

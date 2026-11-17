@@ -370,17 +370,19 @@ struct ProfileTabView: View {
                                  action: { viewModel.toggleQuickTypeBar() })
                 }
 
-                PassSectionDivider()
+                if viewModel.totpAllowed {
+                    PassSectionDivider()
 
-                OptionRow(height: .medium) {
-                    StaticToggle(#localized("Copy 2FA code"),
-                                 isOn: viewModel.automaticallyCopyTotpCode,
-                                 action: { viewModel.toggleAutomaticCopyTotpCode() })
+                    OptionRow(height: .medium) {
+                        StaticToggle(#localized("Copy 2FA code"),
+                                     isOn: viewModel.automaticallyCopyTotpCode,
+                                     action: { viewModel.toggleAutomaticCopyTotpCode() })
+                    }
                 }
             }
             .roundedEditableSection()
 
-            if viewModel.showAutomaticCopyTotpCodeExplanation {
+            if viewModel.totpAllowed, viewModel.showAutomaticCopyTotpCodeExplanation {
                 Text("Automatic copy of the 2FA code requires biometric lock or PIN code to be set up")
                     .sectionTitleText()
                     .frame(maxWidth: .infinity, alignment: .leading)

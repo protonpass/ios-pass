@@ -80,6 +80,10 @@ struct ItemDetailSetUpModifier: ViewModifier {
             .task {
                 await viewModel.fetchAttachments()
             }
+            .environment(\.totpAllowed, viewModel.totpAllowed)
+            .task {
+                await viewModel.loadTotpPolicy()
+            }
             .sheet(isPresented: $viewModel.urlToSave.mappedToBool()) {
                 if let url = viewModel.urlToSave {
                     ExportDocumentView(url: url)

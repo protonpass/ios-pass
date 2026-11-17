@@ -61,6 +61,7 @@ final class ItemsTabViewModel: ObservableObject, PullToRefreshable, DeinitPrinta
     @Published var searchMode: SearchMode?
     @Published var showSharedItemsAlert = false
     @Published private(set) var aliasesAllowed = true
+    @Published private(set) var totpAllowed = true
 
     let currentSelectedItems = dependency(\DataContainer.currentSelectedItems)
     @LazyInjected(\ServiceContainer.appContentManager) var appContentManager
@@ -88,6 +89,9 @@ final class ItemsTabViewModel: ObservableObject, PullToRefreshable, DeinitPrinta
 
     @LazyInjected(\UseCasesContainer.checkVaultCreationAllowance)
     private var checkVaultCreationAllowance
+
+    @LazyInjected(\UseCasesContainer.isTotpAllowed)
+    private var isTotpAllowed
 
     private let router = dependency(\RouterContainer.mainUIKitSwiftUIRouter)
     private let itemTypeSelection = dependency(\DataContainer.itemTypeSelection)
@@ -443,6 +447,7 @@ extension ItemsTabViewModel {
 
             // Nil while signing out the last account, whose content reset re-filters the list
             guard let userId = userManager.activeUserId else { return }
+            totpAllowed = await isTotpAllowed(userId: userId)
             do {
                 let allowance = try await checkVaultCreationAllowance(userId: userId, newVaultCount: 1)
                 guard !Task.isCancelled else { return }

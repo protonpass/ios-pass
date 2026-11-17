@@ -36,6 +36,7 @@ public struct IndexAllLoginItems: Sendable, IndexAllLoginItemsUseCase {
     private let credentialManager: any CredentialManagerProtocol
     private let mapLoginItem: any MapLoginItemUseCase
     private let arePasskeysAllowed: any ArePasskeysAllowedUseCase
+    private let isTotpAllowed: any IsTotpAllowedUseCase
     private let symmetricKeyProvider: any SymmetricKeyProvider
     private let logger: Logger
 
@@ -45,6 +46,7 @@ public struct IndexAllLoginItems: Sendable, IndexAllLoginItemsUseCase {
                 credentialManager: any CredentialManagerProtocol,
                 mapLoginItem: any MapLoginItemUseCase,
                 arePasskeysAllowed: any ArePasskeysAllowedUseCase,
+                isTotpAllowed: any IsTotpAllowedUseCase,
                 symmetricKeyProvider: any SymmetricKeyProvider,
                 logManager: any LogManagerProtocol) {
         self.userManager = userManager
@@ -53,6 +55,7 @@ public struct IndexAllLoginItems: Sendable, IndexAllLoginItemsUseCase {
         self.credentialManager = credentialManager
         self.mapLoginItem = mapLoginItem
         self.arePasskeysAllowed = arePasskeysAllowed
+        self.isTotpAllowed = isTotpAllowed
         self.symmetricKeyProvider = symmetricKeyProvider
         logger = .init(manager: logManager)
     }
@@ -85,6 +88,9 @@ private extension IndexAllLoginItems {
         let passkeysAllowedByUser = await Dictionary(uniqueKeysWithValues: userIds.asyncCompactMap { userId in
             await (userId, arePasskeysAllowed(userId: userId))
         })
+        let totpAllowedByUser = await Dictionary(uniqueKeysWithValues: userIds.asyncCompactMap { userId in
+            await (userId, isTotpAllowed(userId: userId))
+        })
 
         try await credentialManager.removeAllCredentials()
 
@@ -110,14 +116,15 @@ private extension IndexAllLoginItems {
         }
 
         // Step 2: fetch all the items related to the applicable vaults
-        // Items stay grouped by user because the passkey policy is per organization
+        // Items stay grouped by user because the passkey and TOTP policies are per organization
         let itemsByUser = try await withThrowingTaskGroup(of: UserItems.self) { group in
             for userId in userIds {
                 group.addTask {
                     let items = try await filterItems(userId: userId,
                                                       applicableSharesIds: allUsersSharesIds)
                     return .init(items: items,
-                                 passkeysAllowed: passkeysAllowedByUser[userId] ?? true)
+                                 passkeysAllowed: passkeysAllowedByUser[userId] ?? true,
+                                 totpAllowed: totpAllowedByUser[userId] ?? true)
                 }
             }
             var result = [UserItems]()
@@ -133,7 +140,8 @@ private extension IndexAllLoginItems {
             try userItems.items.flatMap {
                 try mapLoginItem(item: $0,
                                  symmetricKey: symmetricKey,
-                                 includePasskeys: userItems.passkeysAllowed)
+                                 includePasskeys: userItems.passkeysAllowed,
+                                 includeOneTimeCodes: userItems.totpAllowed)
             }
         }
         try await credentialManager.insert(credentials: credentials)
@@ -149,6 +157,7 @@ private extension IndexAllLoginItems {
     struct UserItems: Sendable {
         let items: [SymmetricallyEncryptedItem]
         let passkeysAllowed: Bool
+        let totpAllowed: Bool
     }
 
     func filterItems(userId: String,

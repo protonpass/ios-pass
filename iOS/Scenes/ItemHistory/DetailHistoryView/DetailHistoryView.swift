@@ -58,6 +58,9 @@ struct DetailHistoryView: View {
                       secondaryButton: .cancel())
             }
             .showSpinner(viewModel.restoringItem)
+            .task {
+                await viewModel.loadTotpPolicy()
+            }
             .fullScreenCover(item: $viewModel.filePreviewMode) { mode in
                 FileAttachmentPreview(mode: mode,
                                       primaryTintColor: viewModel.itemContentType.normMajor2Color,

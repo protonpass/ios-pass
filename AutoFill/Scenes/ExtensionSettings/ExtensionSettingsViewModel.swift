@@ -29,21 +29,29 @@ final class ExtensionSettingsViewModel: ObservableObject {
     @Published private(set) var quickTypeBar: Bool
     @Published private(set) var automaticallyCopyTotpCode: Bool
     @Published private(set) var showAutomaticCopyTotpCodeExplication = false
+    @Published private(set) var totpAllowed = true
     private let logger = dependency(\ToolingContainer.logger)
     private let notificationService = dependency(\ServiceContainer.notificationService)
     private let router = dependency(\RouterContainer.mainUIKitSwiftUIRouter)
+    private let userManager = dependency(\ServiceContainer.userManager)
 
     // Use cases
     private let indexAllLoginItems = dependency(\UseCasesContainer.indexAllLoginItems)
     private let unindexAllLoginItems = dependency(\UseCasesContainer.unindexAllLoginItems)
     private let getSharedPreferences = dependency(\UseCasesContainer.getSharedPreferences)
     private let updateSharedPreferences = dependency(\UseCasesContainer.updateSharedPreferences)
+    private let isTotpAllowed = dependency(\UseCasesContainer.isTotpAllowed)
 
     init() {
         let preferences = getSharedPreferences()
         quickTypeBar = preferences.quickTypeBar
         automaticallyCopyTotpCode = preferences.automaticallyCopyTotpCode && preferences
             .localAuthenticationMethod != .none
+    }
+
+    func loadTotpPolicy() async {
+        guard let userId = userManager.activeUserId else { return }
+        totpAllowed = await isTotpAllowed(userId: userId)
     }
 
     func toggleQuickTypeBar() {
