@@ -492,6 +492,17 @@ extension PassKeyManagerTests {
         }
     }
 
+    @Test func `item key decryption refreshes share keys missing from local storage`() async throws {
+        let shareBytes = Data(repeating: 0x71, count: 32)
+        let itemBytes = Data(repeating: 0x72, count: 32)
+        shareKeyRepository.stubbedRefreshKeysResult = [try encryptedShare(user: "B", share: "share-B", bytes: shareBytes)]
+        let ciphertext = try AES.GCM.seal(itemBytes, key: shareBytes, associatedData: .itemKey)
+        itemKeyDatasource.stubbedGetLatestKeyResult = ItemKey(key: ciphertext.base64EncodedString(), keyRotation: 1)
+        let key = try await sut.getLatestItemKey(userId: "B", shareId: "share-B", folderId: nil, itemId: "item")
+        #expect(key.keyData == itemBytes)
+        #expect(shareKeyRepository.invokedRefreshKeysParameters?.shareId == "share-B")
+    }
+
     private func encryptedShare(user: String, share: String, bytes: Data) throws -> SymmetricallyEncryptedShareKey {
         .init(encryptedKey: try symmetricKeyProviderFactory.key.encrypt(bytes.base64EncodedString()),
               shareId: share, userId: user,

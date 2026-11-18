@@ -164,10 +164,11 @@ public extension PassKeyManager {
                                                                      itemId: itemId)
 
         logger.trace("Decrypting latest item key \(keyDescription)")
-        let decryptedItemKey = try decryptItemKey(latestItemKey,
-                                                  containerId: Self.containerId(shareId: shareId,
-                                                                                folderId: folderId),
-                                                  itemId: itemId)
+        let decryptedItemKey = try await decryptItemKey(latestItemKey,
+                                                        userId: userId,
+                                                        shareId: shareId,
+                                                        folderId: folderId,
+                                                        itemId: itemId)
         logger.trace("Decrypted latest item key \(keyDescription)")
 
         return decryptedItemKey
@@ -186,10 +187,13 @@ public extension PassKeyManager {
 
         logger.trace("Decrypting \(encryptedKeys.count) item keys itemId \(itemId), shareId \(shareId)")
 
-        let decryptedKeys = try encryptedKeys.map { encryptedKey in
-            try decryptItemKey(encryptedKey,
-                               containerId: Self.containerId(shareId: shareId, folderId: folderId),
-                               itemId: itemId)
+        var decryptedKeys = [any CryptographicKeyProtocol]()
+        for encryptedKey in encryptedKeys {
+            try await decryptedKeys.append(decryptItemKey(encryptedKey,
+                                                          userId: userId,
+                                                          shareId: shareId,
+                                                          folderId: folderId,
+                                                          itemId: itemId))
         }
 
         logger.trace("Decrypted \(encryptedKeys.count) item keys itemId \(itemId), shareId \(shareId)")
@@ -212,9 +216,11 @@ public extension PassKeyManager {
             throw PassError.keysNotFound(shareID: shareId)
         }
 
-        return try decryptItemKey(encryptedKey,
-                                  containerId: Self.containerId(shareId: shareId, folderId: folderId),
-                                  itemId: itemId)
+        return try await decryptItemKey(encryptedKey,
+                                        userId: userId,
+                                        shareId: shareId,
+                                        folderId: folderId,
+                                        itemId: itemId)
     }
 
     func getContainerKey(userId: String,
@@ -354,11 +360,15 @@ private extension PassKeyManager {
     }
 
     func decryptItemKey(_ itemKey: ItemKey,
-                        containerId: String,
-                        itemId: String) throws -> DecryptedItemKey {
-        guard let parentKey = getCachedKey(containerId: containerId, keyRotation: itemKey.keyRotation) else {
-            throw PassError.keysNotFound(shareID: containerId)
-        }
+                        userId: String,
+                        shareId: String,
+                        folderId: String?,
+                        itemId: String) async throws -> DecryptedItemKey {
+        let parentKey = try await getContainerKey(userId: userId,
+                                                  shareId: shareId,
+                                                  folderId: folderId,
+                                                  keyRotation: itemKey.keyRotation,
+                                                  refreshed: false)
 
         guard let encryptedItemKeyData = itemKey.key.base64Decode() else {
             throw PassError.crypto(.failedToBase64Decode)
@@ -368,7 +378,7 @@ private extension PassKeyManager {
                                                     key: parentKey.keyData,
                                                     associatedData: .itemKey)
 
-        return DecryptedItemKey(containerId: containerId,
+        return DecryptedItemKey(containerId: Self.containerId(shareId: shareId, folderId: folderId),
                                 itemId: itemId,
                                 keyRotation: itemKey.keyRotation,
                                 keyData: decryptedItemKeyData)
