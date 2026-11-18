@@ -71,10 +71,7 @@ struct CheckAccessResponseTests {
          "MonitorMaxCustomEmails": 10,
          "MonitorCompromisedPasswords": false,
          "MonitorDeduplication": true,
-         "B2bUpsell": true,
-         "OrganizationPolicies": true,
-         "OrganizationActivityLog": false,
-         "OrganizationUserReports": true
+         "B2bUpsell": true
       },
       "Monitor": {
          "ProtonAddress": true,
