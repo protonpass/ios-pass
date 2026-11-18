@@ -112,7 +112,6 @@ private struct StorageCounterPreview: View {
         VStack {
             StorageCounter(used: Int(used),
                            total: Int(total),
-                           shouldUpsell: true,
                            onUpgrade: {})
             Slider(value: $used, in: step...total, step: step)
         }

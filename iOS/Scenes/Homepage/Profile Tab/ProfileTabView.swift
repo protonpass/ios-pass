@@ -235,7 +235,6 @@ struct ProfileTabView: View {
                     Spacer()
                     StorageCounter(used: storage.used,
                                    total: storage.total,
-                                   shouldUpsell: viewModel.shouldUpsellStorage,
                                    onUpgrade: viewModel.webUpgrade)
                 }
                 .padding(.horizontal)

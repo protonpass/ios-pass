@@ -41,7 +41,6 @@ final class ShareElementViewModel: ObservableObject {
     private let upgradeChecker = dependency(\ServiceContainer.upgradeChecker)
     @LazyInjected(\RepositoryContainer.shareRepository) private var shareRepository
     @LazyInjected(\ServiceContainer.userManager) var userManager
-    @LazyInjected(\RepositoryContainer.accessRepository) private(set) var accessRepository
     @LazyInjected(\RepositoryContainer.organizationRepository)
     private var organizationRepository
 
@@ -115,7 +114,6 @@ final class ShareElementViewModel: ObservableObject {
 
 private extension ShareElementViewModel {
     func applyOrganizationSettings() {
-        guard accessRepository.access.value?.access.plan.isBusinessUser == true else { return }
         Task { [weak self] in
             guard let self else { return }
             do {

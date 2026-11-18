@@ -35,35 +35,21 @@ public extension CheckAddressesForInviteUseCase {
 
 public final class CheckAddressesForInvite: CheckAddressesForInviteUseCase {
     private let userManager: any UserManagerProtocol
-    private let accessRepository: any AccessRepositoryProtocol
     private let organizationRepository: any OrganizationRepositoryProtocol
     private let shareInviteRepository: any ShareInviteRepositoryProtocol
 
     public init(userManager: any UserManagerProtocol,
-                accessRepository: any AccessRepositoryProtocol,
                 organizationRepository: any OrganizationRepositoryProtocol,
                 shareInviteRepository: any ShareInviteRepositoryProtocol) {
         self.userManager = userManager
-        self.accessRepository = accessRepository
         self.organizationRepository = organizationRepository
         self.shareInviteRepository = shareInviteRepository
     }
 
     public func execute(shareId: String, emails: [String]) async throws -> CheckAddressesResult {
-        let plan = try await accessRepository.getPlan(userId: nil)
-
-        guard plan.isBusinessUser else {
-            // Not business user => no restriction
-            return .valid
-        }
-
         let userId = try await userManager.getActiveUserId()
-        guard let organization = try await organizationRepository.refreshOrganization(userId: userId) else {
-            assertionFailure("Organization must be not nil for business user")
-            throw PassError.organizationNotFound
-        }
-
-        if organization.settings?.shareMode == .unrestricted {
+        let organization = try await organizationRepository.refreshOrganization(userId: userId)
+        guard let shareMode = organization?.settings?.shareMode, shareMode != .unrestricted else {
             return .valid
         }
 

@@ -54,8 +54,7 @@ public struct CheckVaultCreationAllowance: CheckVaultCreationAllowanceUseCase {
         let vaultCount = try await shareRepository.getShares(userId: userId)
             .count(where: \.share.isVaultRepresentation)
         let plan = try await accessRepository.getPlan(userId: userId)
-        if plan.isBusinessUser,
-           try await !organizationAllows(newVaultCount: newVaultCount, vaultCount: vaultCount, userId: userId) {
+        if try await !organizationAllows(newVaultCount: newVaultCount, vaultCount: vaultCount, userId: userId) {
             return .notAllowedByOrganization
         }
         if let vaultLimit = plan.vaultLimit, vaultCount + newVaultCount > vaultLimit {

@@ -26,6 +26,7 @@ public extension Plan {
         internalName: String = "internal_mock_plan",
         displayName: String = "Mock Plan",
         hideUpgrade: Bool = false,
+        manageSubscription: Bool = true,
         manageAlias: Bool = true,
         trialEnd: Int? = 0,
         vaultLimit: Int? = 100,
@@ -49,13 +50,17 @@ public extension Plan {
         monitorMaxCustomEmails: Int = 10,
         monitorCompromisedPasswords: Bool = true,
         monitorDeduplication: Bool = true,
-        b2bUpsell: Bool = false
+        b2bUpsell: Bool = false,
+        organizationPolicies: Bool = false,
+        organizationActivityLog: Bool = false,
+        organizationUserReports: Bool = false
     ) -> Plan {
         Plan(
             type: type,
             internalName: internalName,
             displayName: displayName,
             hideUpgrade: hideUpgrade,
+            manageSubscription: manageSubscription,
             manageAlias: manageAlias,
             trialEnd: trialEnd,
             vaultLimit: vaultLimit,
@@ -79,10 +84,13 @@ public extension Plan {
             monitorMaxCustomEmails: monitorMaxCustomEmails,
             monitorCompromisedPasswords: monitorCompromisedPasswords,
             monitorDeduplication: monitorDeduplication,
-            b2bUpsell: b2bUpsell
+            b2bUpsell: b2bUpsell,
+            organizationPolicies: organizationPolicies,
+            organizationActivityLog: organizationActivityLog,
+            organizationUserReports: organizationUserReports
         )
     }
-    static let mockBusinessPlan: Plan = .mock(type: "business")
+
     static let mockFreePlan: Plan = .mock(type: "free")
 }
 

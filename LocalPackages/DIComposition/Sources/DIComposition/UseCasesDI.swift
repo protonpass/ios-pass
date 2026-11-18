@@ -201,7 +201,6 @@ public extension UseCasesContainer {
 
     var checkAddressesForInvite: Factory<any CheckAddressesForInviteUseCase> {
         self { CheckAddressesForInvite(userManager: self.userManager,
-                                       accessRepository: self.accessRepository,
                                        organizationRepository: RepositoryContainer.shared
                                            .organizationRepository(),
                                        shareInviteRepository: self.inviteRepository) }

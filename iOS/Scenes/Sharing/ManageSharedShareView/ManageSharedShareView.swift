@@ -222,7 +222,7 @@ private extension ManageSharedShareView {
                     .foregroundStyle(PassColor.interactionNormMajor2)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .disabled(isVaultSharing && viewModel.reachedLimit && !viewModel.isBusinessUser)
+            .disabled(isVaultSharing && viewModel.reachedLimit && viewModel.isFreeUser)
             if isVaultSharing, viewModel.showVaultLimitMessage {
                 vaultLimitReachedMessage
             }

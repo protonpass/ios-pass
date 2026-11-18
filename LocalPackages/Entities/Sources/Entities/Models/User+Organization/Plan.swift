@@ -22,8 +22,7 @@
 import Foundation
 
 public struct Plan: Decodable, Hashable, Sendable {
-    /// ⚠️ Use `planType` instead
-    /// Possible values: `free`, `plus`
+    /// ⚠️ Only reliable to tell free users apart, use entitlements for everything else
     public let type: String
 
     /// Plan name for telemetry
@@ -35,6 +34,8 @@ public struct Plan: Decodable, Hashable, Sendable {
     /// Force hide the upgrade button independently of plan
     /// E.g premium SimpleLogin users
     public let hideUpgrade: Bool
+
+    public let manageSubscription: Bool
 
     public let trialEnd: Int?
     public let vaultLimit: Int?
@@ -66,38 +67,16 @@ public struct Plan: Decodable, Hashable, Sendable {
 
     public let b2bUpsell: Bool
 
-    /// Enum representation of `type`
-    public enum PlanType {
-        case free, plus, trial, business
-    }
-
-    public var planType: PlanType {
-        switch type {
-        case "plus":
-            if let trialEnd, trialEnd > 0 {
-                .trial
-            } else {
-                .plus
-            }
-
-        case "business":
-            .business
-
-        default:
-            .free
-        }
-    }
+    public let organizationPolicies: Bool
+    public let organizationActivityLog: Bool
+    public let organizationUserReports: Bool
 
     public var isFreeUser: Bool {
-        planType == .free
-    }
-
-    public var isBusinessUser: Bool {
-        planType == .business
+        type == "free"
     }
 
     public var isInTrial: Bool {
-        planType == .trial
+        (trialEnd ?? 0) > 0
     }
 
     public var shouldUpsell: Bool {
@@ -140,6 +119,7 @@ public struct Plan: Decodable, Hashable, Sendable {
                 internalName: String,
                 displayName: String,
                 hideUpgrade: Bool,
+                manageSubscription: Bool,
                 manageAlias: Bool,
                 trialEnd: Int? = nil,
                 vaultLimit: Int? = nil,
@@ -163,11 +143,15 @@ public struct Plan: Decodable, Hashable, Sendable {
                 monitorMaxCustomEmails: Int,
                 monitorCompromisedPasswords: Bool,
                 monitorDeduplication: Bool,
-                b2bUpsell: Bool) {
+                b2bUpsell: Bool,
+                organizationPolicies: Bool,
+                organizationActivityLog: Bool,
+                organizationUserReports: Bool) {
         self.type = type
         self.internalName = internalName
         self.displayName = displayName
         self.hideUpgrade = hideUpgrade
+        self.manageSubscription = manageSubscription
         self.trialEnd = trialEnd
         self.vaultLimit = vaultLimit
         self.aliasLimit = aliasLimit
@@ -192,5 +176,8 @@ public struct Plan: Decodable, Hashable, Sendable {
         self.monitorCompromisedPasswords = monitorCompromisedPasswords
         self.monitorDeduplication = monitorDeduplication
         self.b2bUpsell = b2bUpsell
+        self.organizationPolicies = organizationPolicies
+        self.organizationActivityLog = organizationActivityLog
+        self.organizationUserReports = organizationUserReports
     }
 }

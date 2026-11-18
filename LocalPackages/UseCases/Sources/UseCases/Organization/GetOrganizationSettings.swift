@@ -49,10 +49,7 @@ public final class GetOrganizationSettings: GetOrganizationSettingsUseCase {
         } else {
             try await accessRepository.getAccess(userId: nil)
         }
-        guard access.access.plan.planType == .business,
-              let organization = try await organizationRepository.getOrganization(userId: access.userId) else {
-            return nil
-        }
-        return organization.settings
+        let org = try await organizationRepository.getOrganization(userId: access.userId)
+        return org?.settings
     }
 }

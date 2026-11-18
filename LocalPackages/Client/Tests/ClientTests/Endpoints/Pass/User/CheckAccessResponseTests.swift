@@ -71,7 +71,10 @@ struct CheckAccessResponseTests {
          "MonitorMaxCustomEmails": 10,
          "MonitorCompromisedPasswords": false,
          "MonitorDeduplication": true,
-         "B2bUpsell": true
+         "B2bUpsell": true,
+         "OrganizationPolicies": true,
+         "OrganizationActivityLog": false,
+         "OrganizationUserReports": true
       },
       "Monitor": {
          "ProtonAddress": true,
@@ -92,6 +95,7 @@ struct CheckAccessResponseTests {
                                                        internalName: "bundle2022",
                                                        displayName: "Unlimited",
                                                        hideUpgrade: true,
+                                                       manageSubscription: true,
                                                        manageAlias: false,
                                                        trialEnd: 163_823_923,
                                                        vaultLimit: 1,
@@ -115,7 +119,10 @@ struct CheckAccessResponseTests {
                                                        monitorMaxCustomEmails: 10,
                                                        monitorCompromisedPasswords: false,
                                                        monitorDeduplication: true,
-                                                       b2bUpsell: true),
+                                                       b2bUpsell: true,
+                                                       organizationPolicies: true,
+                                                       organizationActivityLog: false,
+                                                       organizationUserReports: true),
                                            monitor: .init(protonAddress: true, aliases: false),
                                            pendingInvites: 3,
                                            waitingNewUserInvites: 0,

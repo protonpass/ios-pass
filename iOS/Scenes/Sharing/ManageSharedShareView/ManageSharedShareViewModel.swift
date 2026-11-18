@@ -41,7 +41,6 @@ final class ManageSharedShareViewModel: ObservableObject {
     @Published private(set) var fetching = false
     @Published private(set) var loading = false
     @Published private(set) var isFreeUser = true
-    @Published private(set) var isBusinessUser = false
     @Published private(set) var itemSharingAllowed = true
     @Published private(set) var currentUserEmail: String?
     @Published var newOwner: NewOwner?
@@ -87,13 +86,7 @@ final class ManageSharedShareViewModel: ObservableObject {
     }
 
     var showInvitesLeft: Bool {
-        guard !fetching, !isBusinessUser else {
-            return false
-        }
-        if isFreeUser {
-            return !reachedLimit
-        }
-        return reachedLimit
+        !fetching && isFreeUser && !reachedLimit
     }
 
     var showVaultLimitMessage: Bool {
@@ -137,9 +130,7 @@ final class ManageSharedShareViewModel: ObservableObject {
             let plan = try await accessRepository.getPlan(userId: userId)
 
             isFreeUser = plan.isFreeUser
-            isBusinessUser = plan.isBusinessUser
-            if isBusinessUser,
-               let org = try await organizationRepository.getOrganization(userId: userId),
+            if let org = try await organizationRepository.getOrganization(userId: userId),
                let itemShareMode = org.settings?.itemShareMode {
                 itemSharingAllowed = itemShareMode == .enabled
             }

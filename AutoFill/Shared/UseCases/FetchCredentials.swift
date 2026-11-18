@@ -107,7 +107,7 @@ private extension FetchCredentials {
 
         for encryptedItem in encryptedItems {
             let decryptedItem = try encryptedItem.getItemContent(symmetricKey: symmetricKey)
-            guard allowedVaultIds.contains(decryptedItem.shareId) || plan.planType != .free,
+            guard allowedVaultIds.contains(decryptedItem.shareId) || !plan.isFreeUser,
                   let data = decryptedItem.loginItem else {
                 continue
             }

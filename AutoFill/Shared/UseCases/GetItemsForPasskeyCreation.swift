@@ -132,12 +132,6 @@ final class GetItemsForPasskeyCreation: GetItemsForPasskeyCreationUseCase {
 
 private extension GetItemsForPasskeyCreation {
     func shouldTakeVaultIntoAccount(_ vault: Share, allowedVaults: [Share], plan: Plan) -> Bool {
-        switch plan.planType {
-        case .free:
-            allowedVaults.contains(where: { $0.shareId == vault.shareId })
-
-        default:
-            true
-        }
+        !plan.isFreeUser || allowedVaults.contains(where: { $0.shareId == vault.shareId })
     }
 }

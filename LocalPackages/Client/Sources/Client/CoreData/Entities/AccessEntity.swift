@@ -78,6 +78,11 @@ extension AccessEntity {
     @NSManaged var monitorDeduplication: Bool
 
     @NSManaged var b2bUpsell: Bool
+    @NSManaged var manageSubscription: Bool
+
+    @NSManaged var organizationPolicies: Bool
+    @NSManaged var organizationActivityLog: Bool
+    @NSManaged var organizationUserReports: Bool
 }
 
 extension AccessEntity {
@@ -86,6 +91,7 @@ extension AccessEntity {
                         internalName: internalName,
                         displayName: displayName,
                         hideUpgrade: hideUpgrade,
+                        manageSubscription: manageSubscription,
                         manageAlias: manageAlias,
                         trialEnd: trialEnd == -1 ? nil : Int(trialEnd),
                         vaultLimit: vaultLimit == -1 ? nil : Int(vaultLimit),
@@ -109,7 +115,10 @@ extension AccessEntity {
                         monitorMaxCustomEmails: Int(monitorMaxCustomEmails),
                         monitorCompromisedPasswords: monitorCompromisedPasswords,
                         monitorDeduplication: monitorDeduplication,
-                        b2bUpsell: b2bUpsell)
+                        b2bUpsell: b2bUpsell,
+                        organizationPolicies: organizationPolicies,
+                        organizationActivityLog: organizationActivityLog,
+                        organizationUserReports: organizationUserReports)
 
         let userAliasSyncData = UserAliasSyncData(defaultShareID: defaultShareID,
                                                   aliasSyncEnabled: aliasSyncEnabled,
@@ -170,5 +179,9 @@ extension AccessEntity {
         monitorCompromisedPasswords = plan.monitorCompromisedPasswords
         monitorDeduplication = plan.monitorDeduplication
         b2bUpsell = plan.b2bUpsell
+        manageSubscription = plan.manageSubscription
+        organizationPolicies = plan.organizationPolicies
+        organizationActivityLog = plan.organizationActivityLog
+        organizationUserReports = plan.organizationUserReports
     }
 }

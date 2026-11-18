@@ -24,10 +24,16 @@ import Testing
 
 @Suite(.tags(.entity))
 struct PlanTests {
-    @Test func `plan type is derived from the type and trial end`() {
-        #expect(plan(type: "plus", trialEnd: nil).planType == .plus)
-        #expect(plan(type: "free", trialEnd: nil).planType == .free)
-        #expect(plan(type: "plus", trialEnd: .random(in: 1...1_000)).planType == .trial)
+    @Test func `only the free type is a free user`() {
+        #expect(plan(type: "free", trialEnd: nil).isFreeUser)
+        #expect(!plan(type: "plus", trialEnd: nil).isFreeUser)
+        #expect(!plan(type: "business", trialEnd: nil).isFreeUser)
+    }
+
+    @Test func `trial is derived from a positive trial end`() {
+        #expect(plan(type: "plus", trialEnd: .random(in: 1...1_000)).isInTrial)
+        #expect(!plan(type: "plus", trialEnd: nil).isInTrial)
+        #expect(!plan(type: "plus", trialEnd: 0).isInTrial)
     }
 }
 

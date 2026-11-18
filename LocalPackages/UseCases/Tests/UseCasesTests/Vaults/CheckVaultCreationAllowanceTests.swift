@@ -38,7 +38,7 @@ struct CheckVaultCreationAllowanceTests {
 
     init() {
         userManager.stubbedGetAllUsersResult = [member]
-        accessRepository.stubbedGetAccessResult = .mock(access: .mock(plan: .mockBusinessPlan))
+        accessRepository.stubbedGetAccessResult = .mock(access: .mock(plan: .mock(vaultLimit: nil)))
         organizationRepository.stubbedGetOrganizationResult = .init(canUpdate: false, settings: nil)
         shareRepository.stubbedGetSharesResult = []
         sut = .init(userManager: userManager,
@@ -83,11 +83,11 @@ struct CheckVaultCreationAllowanceTests {
         #expect(try await sut(userId: member.user.ID, newVaultCount: 1) == .allowed)
     }
 
-    @Test func `organization policy is ignored for non business plans`() async throws {
-        accessRepository.stubbedGetAccessResult = .mock(access: .mock(plan: .mock(vaultLimit: nil)))
+    @Test func `organization policy applies whatever the plan type`() async throws {
+        accessRepository.stubbedGetAccessResult = .mock(access: .mock(plan: .mock(type: "plus", vaultLimit: nil)))
         organizationRepository.stubbedGetOrganizationResult = .vaultCreateMode(.onlyOrgAdmins)
 
-        #expect(try await sut(userId: member.user.ID, newVaultCount: 2) == .allowed)
+        #expect(try await sut(userId: member.user.ID, newVaultCount: 2) == .notAllowedByOrganization)
     }
 
     @Test(arguments: [(1, VaultCreationAllowance.allowed), (2, .vaultLimitReached)])
@@ -100,8 +100,7 @@ struct CheckVaultCreationAllowanceTests {
     }
 
     @Test func `organization policy takes precedence over the plan vault limit`() async throws {
-        accessRepository.stubbedGetAccessResult = .mock(access: .mock(plan: .mock(type: "business",
-                                                                                  vaultLimit: 0)))
+        accessRepository.stubbedGetAccessResult = .mock(access: .mock(plan: .mock(vaultLimit: 0)))
         organizationRepository.stubbedGetOrganizationResult = .vaultCreateMode(.onlyOrgAdmins)
 
         #expect(try await sut(userId: member.user.ID, newVaultCount: 1) == .notAllowedByOrganization)

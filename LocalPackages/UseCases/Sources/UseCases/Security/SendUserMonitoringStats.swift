@@ -61,7 +61,7 @@ public final class SendUserMonitoringStats: SendUserMonitoringStatsUseCase {
         }
         let userId = try await userManager.getActiveUserId()
         let plan = try await accessRepository.getPlan(userId: userId)
-        guard plan.planType == .business else { return }
+        guard plan.organizationUserReports else { return }
         try await passMonitorRepository.sendUserMonitorStats()
         storeCurrentTimestamp()
     }

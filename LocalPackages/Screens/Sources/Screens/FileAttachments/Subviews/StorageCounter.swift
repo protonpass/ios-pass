@@ -30,7 +30,6 @@ public struct StorageCounter: View {
     private let percentage: Int
     private let detail: String
     private let level: Level
-    private let shouldUpsell: Bool
     private let onUpgrade: () -> Void
 
     private enum Level {
@@ -75,14 +74,12 @@ public struct StorageCounter: View {
 
     public init(used: Int,
                 total: Int,
-                shouldUpsell: Bool,
                 formatter: ByteCountFormatter = Constants.Attachment.formatter,
                 onUpgrade: @escaping () -> Void) {
         guard total > 0 else {
             percentage = 100
             detail = "N/A"
             level = .full
-            self.shouldUpsell = shouldUpsell
             self.onUpgrade = onUpgrade
             return
         }
@@ -103,7 +100,6 @@ public struct StorageCounter: View {
         default:
             .full
         }
-        self.shouldUpsell = shouldUpsell
         self.onUpgrade = onUpgrade
     }
 
@@ -129,12 +125,8 @@ public struct StorageCounter: View {
                     .frame(maxHeight: 18)
             }
         }
-        .if(shouldUpsell) { view in
-            view.buttonEmbeded {
-                if percentage >= 100 {
-                    showUpsell.toggle()
-                }
-            }
+        .if(percentage >= 100) { view in
+            view.buttonEmbeded { showUpsell.toggle() }
         }
         .sheet(isPresented: $showUpsell) {
             StorageUpsell(detail: detail, onUpgrade: onUpgrade)

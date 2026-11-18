@@ -89,11 +89,9 @@ class AutoFillViewModel<T: AutoFillCredentialsFetchResult>: ObservableObject {
 
     var searchBarPlaceholder: String {
         if let selectedUser {
-            switch selectedUser.plan.planType {
-            case .free:
+            if selectedUser.plan.isFreeUser {
                 #localized("Search in oldest 2 vaults")
-
-            default:
+            } else {
                 #localized("Search in all vaults")
             }
         } else {

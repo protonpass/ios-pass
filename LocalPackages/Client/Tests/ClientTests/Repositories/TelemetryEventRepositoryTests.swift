@@ -195,7 +195,7 @@ extension TelemetryEventRepositoryTests {
                                          minVersionUpgrade: nil, 
                                          userData: UserAliasSyncData.default))
             case userId3:
-                // Business user
+                // Organization activity log user
                     .init(userId: userId3,
                           access: Access(plan: .mock(type: "business",
                                                     internalName: .random(),
@@ -212,7 +212,8 @@ extension TelemetryEventRepositoryTests {
                                                     folderAllowed: false,
                                                     folderMaxCount: 5,
                                                     folderMaxChildren: 5,
-                                                    folderMaxDepth: 5),
+                                                    folderMaxDepth: 5,
+                                                    organizationActivityLog: true),
                                          monitor: .init(protonAddress: .random(), aliases: .random()),
                                          pendingInvites: 1,
                                          waitingNewUserInvites: 1,
@@ -259,7 +260,7 @@ extension TelemetryEventRepositoryTests {
                           flags: .init(edmOptOut: .optedIn))
 
             case userId3:
-                // Business user with telemetry turned on
+                // Organization activity log user with telemetry turned on
                     .init(telemetry: true,
                           highSecurity: .default,
                           password: .init(mode: .singlePassword),
@@ -407,7 +408,7 @@ extension TelemetryEventRepositoryTests {
         #expect(!itemReadEventRepository.invokedSendAllEventsfunction)
     }
 
-    @Test mutating func `send item read events for B2B when threshold is reached but telemetry is off`() async throws {
+    @Test mutating func `send item read events with activity log when threshold is reached but telemetry is off`() async throws {
         // Given
         let user = UserData.random()
         let userId = user.user.ID
@@ -442,7 +443,8 @@ extension TelemetryEventRepositoryTests {
                                                folderAllowed: false,
                                                folderMaxCount: 5,
                                                folderMaxChildren: 5,
-                                               folderMaxDepth: 5),
+                                               folderMaxDepth: 5,
+                                               organizationActivityLog: true),
                                     monitor: .init(protonAddress: .random(), aliases: .random()),
                                     pendingInvites: 1,
                                     waitingNewUserInvites: 1,
@@ -467,7 +469,7 @@ extension TelemetryEventRepositoryTests {
         #expect(itemReadEventRepository.invokedSendAllEventsfunction)
     }
 
-    @Test mutating func `send item read events for B2B when threshold is reached`() async throws {
+    @Test mutating func `send item read events with activity log when threshold is reached`() async throws {
         // Given
         let user = UserData.random()
         let userId = user.user.ID
@@ -502,7 +504,8 @@ extension TelemetryEventRepositoryTests {
                                                folderAllowed: false,
                                                folderMaxCount: 5,
                                                folderMaxChildren: 5,
-                                               folderMaxDepth: 5),
+                                               folderMaxDepth: 5,
+                                               organizationActivityLog: true),
                                     monitor: .init(protonAddress: .random(), aliases: .random()),
                                     pendingInvites: 1,
                                     waitingNewUserInvites: 1,
