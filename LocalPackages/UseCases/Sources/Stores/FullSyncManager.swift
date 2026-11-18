@@ -196,32 +196,56 @@ private extension FullSyncManager {
             events.yield(.downloadedShares(remoteShares.shares.representingVaults))
 
             try Task.checkCancellation()
-            try await withThrowingTaskGroup(of: Void.self) { taskGroup in
+            let shareIdsWithInaccessibleContent = try await withThrowingTaskGroup(of: String?.self) { taskGroup in
                 async let upsertSharesTask: Void = shareRepository.upsertShares(userId: userId,
                                                                                 shares: remoteShares.shares,
                                                                                 eventStream: events)
 
                 for share in remoteShares.shares {
                     taskGroup.addTask { [self] in
-                        try Task.checkCancellation()
-                        if share.shareType == .vault {
-                            try await folderRepository.refreshFolders(userId: userId,
-                                                                      shareId: share.shareID)
-                        }
+                        do {
+                            try Task.checkCancellation()
+                            if share.shareType == .vault {
+                                try await folderRepository.refreshFolders(userId: userId,
+                                                                          shareId: share.shareID)
+                            }
 
-                        try Task.checkCancellation()
-                        try await itemRepository.refreshItems(userId: userId,
-                                                              shareId: share.shareID,
-                                                              eventStream: events)
+                            try Task.checkCancellation()
+                            try await itemRepository.refreshItems(userId: userId,
+                                                                  shareId: share.shareID,
+                                                                  eventStream: events)
+                            return nil
+                        } catch let error where error.asPassApiError?.isGoneResource == true {
+                            // Listed by the backend but its content is not reachable, e.g. after a password reset
+                            logger.warning("""
+                            Skipping share \(share.shareID) with inaccessible folders or items: \
+                            \(error.localizedDebugDescription)
+                            """)
+                            return share.shareID
+                        }
                     }
                 }
 
-                _ = try await (upsertSharesTask, taskGroup.waitForAll())
+                try await upsertSharesTask
+                var ids = Set<String>()
+                for try await id in taskGroup {
+                    if let id {
+                        ids.insert(id)
+                    }
+                }
+                return ids
             }
+
+            for shareId in shareIdsWithInaccessibleContent {
+                try await shareRepository.deleteShareLocally(userId: userId, shareId: shareId)
+            }
+            hasUndecryptableShares = hasUndecryptableShares || !shareIdsWithInaccessibleContent.isEmpty
 
             // 3. Create default vault if no vaults
             try Task.checkCancellation()
-            try await createDefaultVaultIfNeeded(userId: userId, shares: remoteShares.shares)
+            let accessibleShares = remoteShares.shares
+                .filter { !shareIdsWithInaccessibleContent.contains($0.shareID) }
+            try await createDefaultVaultIfNeeded(userId: userId, shares: accessibleShares)
 
             // 4. Refresh invites
             try Task.checkCancellation()
