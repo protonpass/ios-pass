@@ -64,6 +64,8 @@ public struct Plan: Decodable, Hashable, Sendable {
     public let monitorCompromisedPasswords: Bool
     public let monitorDeduplication: Bool
 
+    public let b2bUpsell: Bool
+
     /// Enum representation of `type`
     public enum PlanType {
         case free, plus, trial, business
@@ -160,7 +162,8 @@ public struct Plan: Decodable, Hashable, Sendable {
                 monitorDarkWeb: Bool,
                 monitorMaxCustomEmails: Int,
                 monitorCompromisedPasswords: Bool,
-                monitorDeduplication: Bool) {
+                monitorDeduplication: Bool,
+                b2bUpsell: Bool) {
         self.type = type
         self.internalName = internalName
         self.displayName = displayName
@@ -188,5 +191,6 @@ public struct Plan: Decodable, Hashable, Sendable {
         self.monitorMaxCustomEmails = monitorMaxCustomEmails
         self.monitorCompromisedPasswords = monitorCompromisedPasswords
         self.monitorDeduplication = monitorDeduplication
+        self.b2bUpsell = b2bUpsell
     }
 }

@@ -76,6 +76,8 @@ extension AccessEntity {
     @NSManaged var monitorMaxCustomEmails: Int64
     @NSManaged var monitorCompromisedPasswords: Bool
     @NSManaged var monitorDeduplication: Bool
+
+    @NSManaged var b2bUpsell: Bool
 }
 
 extension AccessEntity {
@@ -106,7 +108,8 @@ extension AccessEntity {
                         monitorDarkWeb: monitorDarkWeb,
                         monitorMaxCustomEmails: Int(monitorMaxCustomEmails),
                         monitorCompromisedPasswords: monitorCompromisedPasswords,
-                        monitorDeduplication: monitorDeduplication)
+                        monitorDeduplication: monitorDeduplication,
+                        b2bUpsell: b2bUpsell)
 
         let userAliasSyncData = UserAliasSyncData(defaultShareID: defaultShareID,
                                                   aliasSyncEnabled: aliasSyncEnabled,
@@ -166,5 +169,6 @@ extension AccessEntity {
         monitorMaxCustomEmails = Int64(plan.monitorMaxCustomEmails)
         monitorCompromisedPasswords = plan.monitorCompromisedPasswords
         monitorDeduplication = plan.monitorDeduplication
+        b2bUpsell = plan.b2bUpsell
     }
 }

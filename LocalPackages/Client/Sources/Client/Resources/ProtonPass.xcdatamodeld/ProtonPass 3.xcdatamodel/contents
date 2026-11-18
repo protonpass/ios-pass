@@ -3,6 +3,7 @@
     <entity name="AccessEntity" representedClassName="AccessEntity" syncable="YES">
         <attribute name="aliasLimit" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
         <attribute name="aliasSyncEnabled" optional="YES" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
+        <attribute name="b2bUpsell" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
         <attribute name="customFields" attributeType="Boolean" defaultValueString="YES" usesScalarValueType="YES"/>
         <attribute name="defaultShareID" optional="YES" attributeType="String"/>
         <attribute name="displayName" attributeType="String"/>

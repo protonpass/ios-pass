@@ -70,7 +70,8 @@ struct CheckAccessResponseTests {
          "MonitorDarkWeb": true,
          "MonitorMaxCustomEmails": 10,
          "MonitorCompromisedPasswords": false,
-         "MonitorDeduplication": true
+         "MonitorDeduplication": true,
+         "B2bUpsell": true
       },
       "Monitor": {
          "ProtonAddress": true,
@@ -113,7 +114,8 @@ struct CheckAccessResponseTests {
                                                        monitorDarkWeb: true,
                                                        monitorMaxCustomEmails: 10,
                                                        monitorCompromisedPasswords: false,
-                                                       monitorDeduplication: true),
+                                                       monitorDeduplication: true,
+                                                       b2bUpsell: true),
                                            monitor: .init(protonAddress: true, aliases: false),
                                            pendingInvites: 3,
                                            waitingNewUserInvites: 0,

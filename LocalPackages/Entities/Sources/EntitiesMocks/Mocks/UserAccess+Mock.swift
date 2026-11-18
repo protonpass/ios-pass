@@ -48,7 +48,8 @@ public extension Plan {
         monitorDarkWeb: Bool = true,
         monitorMaxCustomEmails: Int = 10,
         monitorCompromisedPasswords: Bool = true,
-        monitorDeduplication: Bool = true
+        monitorDeduplication: Bool = true,
+        b2bUpsell: Bool = false
     ) -> Plan {
         Plan(
             type: type,
@@ -77,7 +78,8 @@ public extension Plan {
             monitorDarkWeb: monitorDarkWeb,
             monitorMaxCustomEmails: monitorMaxCustomEmails,
             monitorCompromisedPasswords: monitorCompromisedPasswords,
-            monitorDeduplication: monitorDeduplication
+            monitorDeduplication: monitorDeduplication,
+            b2bUpsell: b2bUpsell
         )
     }
     static let mockBusinessPlan: Plan = .mock(type: "business")
