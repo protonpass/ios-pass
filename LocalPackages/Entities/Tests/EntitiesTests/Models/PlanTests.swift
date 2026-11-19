@@ -53,6 +53,39 @@ struct PlanTests {
                           storageAllowed: false,
                           b2bUpsell: true).fileAttachmentsAccess == .b2bUpsell(canUpgrade: false))
     }
+
+    @Test func `monitor features follow their entitlements`() {
+        let entitled = Plan.mock(monitorInactive2FA: true,
+                                 monitorDarkWeb: true,
+                                 monitorCompromisedPasswords: true,
+                                 monitorDeduplication: true)
+        #expect(entitled.darkWebMonitorAccess == .allowed)
+        #expect(WeaknessKind.allCases.allSatisfy { entitled.monitorAccess(for: $0) == .allowed })
+
+        let basic = Plan.mock(monitorInactive2FA: false,
+                              monitorDarkWeb: false,
+                              monitorCompromisedPasswords: false,
+                              monitorDeduplication: false)
+        #expect(basic.darkWebMonitorAccess == .upsell)
+        #expect(basic.monitorAccess(for: .weakPassword) == .allowed)
+        #expect(basic.monitorAccess(for: .compromisedPassword) == .upsell)
+        #expect(basic.monitorAccess(for: .reusedPassword) == .upsell)
+        #expect(basic.monitorAccess(for: .missing2FA) == .upsell)
+    }
+
+    @Test func `reused passwords entitlement falls back to deduplication when absent`() {
+        #expect(Plan.mock(monitorDeduplication: true).monitorAccess(for: .reusedPassword) == .allowed)
+        #expect(Plan.mock(monitorDeduplication: false).monitorAccess(for: .reusedPassword) == .upsell)
+        #expect(Plan.mock(monitorDeduplication: true, monitorReusedPasswords: false)
+            .monitorAccess(for: .reusedPassword) == .upsell)
+        #expect(Plan.mock(monitorDeduplication: false, monitorReusedPasswords: true)
+            .monitorAccess(for: .reusedPassword) == .allowed)
+    }
+
+    @Test func `missing monitor features get the b2b upsell when flagged`() {
+        let plan = Plan.mock(manageSubscription: false, monitorDarkWeb: false, b2bUpsell: true)
+        #expect(plan.darkWebMonitorAccess == .b2bUpsell(canUpgrade: false))
+    }
 }
 
 private extension PlanTests {

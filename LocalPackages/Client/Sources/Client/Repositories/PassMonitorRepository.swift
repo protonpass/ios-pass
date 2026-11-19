@@ -155,8 +155,11 @@ public actor PassMonitorRepository: PassMonitorRepositoryProtocol {
         let refreshNumber = startedRefreshes
         let userId = try await userManager.getActiveUserId()
         let compromisedCheckEnabled = await isCompromisedCheckEnabled(userId: userId)
-        let loginItems = try await getLoginItems(userId: userId, compromisedCheckEnabled: compromisedCheckEnabled)
-        let inputs = weaknessInputs(loginItems)
+        let reuseCheckEnabled = await isReuseCheckEnabled(userId: userId)
+        let loginItems = try await getLoginItems(userId: userId,
+                                                 compromisedCheckEnabled: compromisedCheckEnabled,
+                                                 reuseCheckEnabled: reuseCheckEnabled)
+        let inputs = weaknessInputs(loginItems, reuseCheckEnabled: reuseCheckEnabled)
         // The actor is reentrant across the awaits: a newer refresh may already have published,
         // or reset() may have cleared the state, and publishing now would bring stale data back
         guard refreshNumber > lastPublishedRefresh else { return }
@@ -309,15 +312,18 @@ public extension PassMonitorRepository {
         try Task.checkCancellation()
         let userId = try await userManager.getActiveUserId()
         let compromisedCheckEnabled = await isCompromisedCheckEnabled(userId: userId)
+        let reuseCheckEnabled = await isReuseCheckEnabled(userId: userId)
         let visibleItems = try await getLoginItems(userId: userId,
-                                                   compromisedCheckEnabled: compromisedCheckEnabled)
+                                                   compromisedCheckEnabled: compromisedCheckEnabled,
+                                                   reuseCheckEnabled: reuseCheckEnabled)
         // Checked here rather than read from the last published refresh, which may not have finished
         // yet. All visible items are passed because the checker prunes cached rows of non-candidates.
         var breachedItemIds: Set<String>?
         if compromisedCheckEnabled {
             breachedItemIds = try? await compromisedItemIds(userId: userId, loginItems: visibleItems)
         }
-        let (stats, affectedItems) = buildStats(weaknessInputs(visibleItems.filter(\.isOwned)),
+        let (stats, affectedItems) = buildStats(weaknessInputs(visibleItems.filter(\.isOwned),
+                                                               reuseCheckEnabled: reuseCheckEnabled),
                                                 breachedItemIds: breachedItemIds ?? [])
         let compromisedPasswords = breachedItemIds == nil ? nil : stats.count(for: .compromisedPassword)
         // The backend metric counts items with nothing left monitored, which without per-check
@@ -342,10 +348,12 @@ private extension PassMonitorRepository {
     }
 
     func getLoginItems(userId: String,
-                       compromisedCheckEnabled: Bool) async throws -> [InternalPassMonitorItem] {
+                       compromisedCheckEnabled: Bool,
+                       reuseCheckEnabled: Bool) async throws -> [InternalPassMonitorItem] {
         let perCheckExclusionEnabled = isFeatureEnabled(FeatureFlagType.passMonitorPerCheckExclusion)
         let excludableChecks = excludableChecks(perCheckExclusionEnabled: perCheckExclusionEnabled,
-                                                compromisedCheckEnabled: compromisedCheckEnabled)
+                                                compromisedCheckEnabled: compromisedCheckEnabled,
+                                                reuseCheckEnabled: reuseCheckEnabled)
         let symmetricKey = try await symmetricKeyProvider.getSymmetricKey()
         let shares = try await shareRepository.getShares(userId: userId)
         let isOwnedByVisibleShareId = Dictionary(shares
@@ -371,15 +379,17 @@ private extension PassMonitorRepository {
             }
     }
 
-    func weaknessInputs(_ loginItems: [InternalPassMonitorItem]) -> WeaknessComputation {
+    func weaknessInputs(_ loginItems: [InternalPassMonitorItem], reuseCheckEnabled: Bool) -> WeaknessComputation {
         var passwordCounts = [String: Int]()
         // Includes reuse-suppressed logins, which leave the reuse groups but still need to know whether
         // their password is shared
         var sharedPasswordCounts = [String: Int]()
-        for item in loginItems where !item.isFullyExcluded && !item.loginData.password.isEmpty {
-            sharedPasswordCounts[item.loginData.password, default: 0] += 1
-            if !item.suppressedChecks.contains(.reusedPassword) {
-                passwordCounts[item.loginData.password, default: 0] += 1
+        if reuseCheckEnabled {
+            for item in loginItems where !item.isFullyExcluded && !item.loginData.password.isEmpty {
+                sharedPasswordCounts[item.loginData.password, default: 0] += 1
+                if !item.suppressedChecks.contains(.reusedPassword) {
+                    passwordCounts[item.loginData.password, default: 0] += 1
+                }
             }
         }
         let reuseGroups = Dictionary(uniqueKeysWithValues: passwordCounts
@@ -462,16 +472,25 @@ private extension PassMonitorRepository {
               let plan = await (try? accessRepository.getPlan(userId: userId)) else {
             return false
         }
-        return !plan.isFreeUser
+        return plan.monitorCompromisedPasswords
     }
 
-    func excludableChecks(perCheckExclusionEnabled: Bool, compromisedCheckEnabled: Bool) -> Set<WeaknessKind> {
+    func isReuseCheckEnabled(userId: String) async -> Bool {
+        await (try? accessRepository.getPlan(userId: userId))?.monitorReusedPasswords ?? false
+    }
+
+    func excludableChecks(perCheckExclusionEnabled: Bool,
+                          compromisedCheckEnabled: Bool,
+                          reuseCheckEnabled: Bool) -> Set<WeaknessKind> {
         guard perCheckExclusionEnabled else {
             return []
         }
         var checks = Set(WeaknessKind.allCases)
         if !compromisedCheckEnabled {
             checks.remove(.compromisedPassword)
+        }
+        if !reuseCheckEnabled {
+            checks.remove(.reusedPassword)
         }
         return checks
     }

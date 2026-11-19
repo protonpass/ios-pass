@@ -28,7 +28,7 @@ import SwiftUI
 public protocol FileAttachmentsEditHandler: AnyObject {
     var fileAttachmentsSectionPrimaryColor: Color { get }
     var fileAttachmentsSectionSecondaryColor: Color { get }
-    var fileAttachmentsAccess: FileAttachmentsAccess { get }
+    var fileAttachmentsAccess: FeatureAccess { get }
 
     func generateDatedFileName(prefix: String, extension: String) -> String
     func writeToTemporaryDirectory(data: Data, fileName: String) throws -> URL

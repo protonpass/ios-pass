@@ -27,6 +27,7 @@ import DIComposition
 import Entities
 import FactoryKit
 import Foundation
+import Macro
 import Screens
 import UIKit
 
@@ -36,6 +37,7 @@ final class PassMonitorViewModel: ObservableObject {
     @Published private(set) var breaches: UserBreaches?
     @Published private(set) var numberOfBreaches = 0
     @Published private(set) var isFreeUser = false
+    @Published private(set) var plan: Plan?
     @Published var isSentinelActive = false
     @Published private(set) var updatingSentinel = false
     @Published var showSentinelSheet = false
@@ -106,8 +108,32 @@ final class PassMonitorViewModel: ObservableObject {
         }
     }
 
-    func upsell(entryPoint: UpsellEntry) {
-        router.present(for: .upselling(entryPoint.defaultConfiguration))
+    var darkWebMonitorAccess: FeatureAccess {
+        plan?.darkWebMonitorAccess ?? .allowed
+    }
+
+    func access(for kind: WeaknessKind) -> FeatureAccess {
+        plan?.monitorAccess(for: kind) ?? .allowed
+    }
+
+    func upsell(entryPoint: UpsellEntry, access: FeatureAccess = .upsell) {
+        switch access {
+        case .allowed:
+            return
+
+        case .upsell:
+            router.present(for: .upselling(entryPoint.defaultConfiguration))
+
+        case .b2bUpsell(canUpgrade: true):
+            let plan = plan?.internalName ?? ""
+            router.navigate(to: .urlPage(urlString:
+                "https://account.proton.me/pass/dashboard?plan=\(plan)&target=compare"))
+
+        case .b2bUpsell(canUpgrade: false):
+            let message =
+                #localized("This feature is not supported in your plan. Contact your admin to gain access.")
+            router.display(element: .infosMessage(message))
+        }
     }
 }
 
@@ -216,6 +242,7 @@ private extension PassMonitorViewModel {
             }
             do {
                 isFreeUser = try await upgradeChecker.isFreeUser()
+                plan = try await accessRepository.getPlan(userId: nil)
                 isSentinelActive = await getSentinelStatus()
                 await refresh()
             } catch {

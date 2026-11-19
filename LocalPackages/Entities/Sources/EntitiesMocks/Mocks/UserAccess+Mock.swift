@@ -50,6 +50,8 @@ public extension Plan {
         monitorMaxCustomEmails: Int = 10,
         monitorCompromisedPasswords: Bool = true,
         monitorDeduplication: Bool = true,
+        // swiftlint:disable:next discouraged_optional_boolean
+        monitorReusedPasswords: Bool? = nil,
         b2bUpsell: Bool = false,
         organizationPolicies: Bool = false,
         organizationActivityLog: Bool = false,
@@ -84,6 +86,7 @@ public extension Plan {
             monitorMaxCustomEmails: monitorMaxCustomEmails,
             monitorCompromisedPasswords: monitorCompromisedPasswords,
             monitorDeduplication: monitorDeduplication,
+            monitorReusedPasswords: monitorReusedPasswords,
             b2bUpsell: b2bUpsell,
             organizationPolicies: organizationPolicies,
             organizationActivityLog: organizationActivityLog,

@@ -64,6 +64,10 @@ public struct Plan: Decodable, Hashable, Sendable {
     public let monitorMaxCustomEmails: Int
     public let monitorCompromisedPasswords: Bool
     public let monitorDeduplication: Bool
+    // swiftlint:disable discouraged_optional_boolean todo
+    // TODO: Make this non optional later
+    public let monitorReusedPasswords: Bool?
+    // swiftlint:enable discouraged_optional_boolean todo
 
     public let b2bUpsell: Bool
 
@@ -143,6 +147,8 @@ public struct Plan: Decodable, Hashable, Sendable {
                 monitorMaxCustomEmails: Int,
                 monitorCompromisedPasswords: Bool,
                 monitorDeduplication: Bool,
+                // swiftlint:disable:next discouraged_optional_boolean
+                monitorReusedPasswords: Bool? = nil,
                 b2bUpsell: Bool,
                 organizationPolicies: Bool,
                 organizationActivityLog: Bool,
@@ -175,6 +181,7 @@ public struct Plan: Decodable, Hashable, Sendable {
         self.monitorMaxCustomEmails = monitorMaxCustomEmails
         self.monitorCompromisedPasswords = monitorCompromisedPasswords
         self.monitorDeduplication = monitorDeduplication
+        self.monitorReusedPasswords = monitorReusedPasswords
         self.b2bUpsell = b2bUpsell
         self.organizationPolicies = organizationPolicies
         self.organizationActivityLog = organizationActivityLog

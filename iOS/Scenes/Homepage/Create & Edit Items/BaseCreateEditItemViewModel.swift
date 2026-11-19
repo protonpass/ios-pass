@@ -75,7 +75,7 @@ class BaseCreateEditItemViewModel: ObservableObject {
     @Published var note = ""
     @Published var selectedContainer: ShareSelectionPayload
     @Published private(set) var isFreeUser = false
-    @Published private(set) var fileAttachmentsAccess: FileAttachmentsAccess = .allowed
+    @Published private(set) var fileAttachmentsAccess: FeatureAccess = .allowed
     @Published private(set) var isSaving = false
     @Published private(set) var canAddMoreCustomFields = true
     @Published private(set) var canScanDocuments = false

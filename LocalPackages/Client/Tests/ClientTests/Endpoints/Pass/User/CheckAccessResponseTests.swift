@@ -71,6 +71,7 @@ struct CheckAccessResponseTests {
          "MonitorMaxCustomEmails": 10,
          "MonitorCompromisedPasswords": false,
          "MonitorDeduplication": true,
+         "MonitorReusedPasswords": false,
          "B2bUpsell": true
       },
       "Monitor": {
@@ -116,6 +117,7 @@ struct CheckAccessResponseTests {
                                                        monitorMaxCustomEmails: 10,
                                                        monitorCompromisedPasswords: false,
                                                        monitorDeduplication: true,
+                                                       monitorReusedPasswords: false,
                                                        b2bUpsell: true,
                                                        organizationPolicies: true,
                                                        organizationActivityLog: false,

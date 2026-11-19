@@ -145982,6 +145982,16 @@
         }
       }
     },
+    "This feature is not supported in your plan. Contact your admin to gain access." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This feature is not supported in your plan. Contact your admin to gain access."
+          }
+        }
+      }
+    },
     "This item is currently shared. Deleting it will remove access for all other users." : {
       "localizations" : {
         "be" : {

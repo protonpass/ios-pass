@@ -44,15 +44,41 @@ public struct MonitorFeatures: Hashable, Sendable {
     public let deduplication: Bool
 }
 
-public enum FileAttachmentsAccess: Sendable, Equatable {
+public enum FeatureAccess: Sendable, Equatable {
     case allowed
     case upsell
     case b2bUpsell(canUpgrade: Bool)
 }
 
 public extension Plan {
-    var fileAttachmentsAccess: FileAttachmentsAccess {
-        guard !storageAllowed else { return .allowed }
+    var fileAttachmentsAccess: FeatureAccess {
+        access(allowed: storageAllowed)
+    }
+
+    var darkWebMonitorAccess: FeatureAccess {
+        access(allowed: monitorDarkWeb)
+    }
+
+    func monitorAccess(for kind: WeaknessKind) -> FeatureAccess {
+        switch kind {
+        case .weakPassword:
+            .allowed
+
+        case .reusedPassword:
+            access(allowed: monitorReusedPasswords ?? false)
+
+        case .compromisedPassword:
+            access(allowed: monitorCompromisedPasswords)
+
+        case .missing2FA:
+            access(allowed: monitorInactive2FA)
+        }
+    }
+}
+
+private extension Plan {
+    func access(allowed: Bool) -> FeatureAccess {
+        guard !allowed else { return .allowed }
         return b2bUpsell ? .b2bUpsell(canUpgrade: manageSubscription) : .upsell
     }
 }

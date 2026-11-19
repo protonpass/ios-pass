@@ -235,9 +235,7 @@ private extension PassMonitorView {
         Section {
             VStack(spacing: DesignConstant.sectionPadding) {
                 ForEach(viewModel.weaknessKinds) { kind in
-                    weaknessRow(kind: kind,
-                                count: weaknessStats.count(for: kind),
-                                upsellEntry: kind == .compromisedPassword ? .compromisedPasswords : nil)
+                    weaknessRow(kind: kind, count: weaknessStats.count(for: kind))
                         .padding(.top, kind == .missing2FA ? 16 : 0)
                 }
                 excludedItemsRow(weaknessStats.excludedItems)
@@ -264,7 +262,7 @@ private extension PassMonitorView {
 private extension PassMonitorView {
     @ViewBuilder
     func breachedDataRows(breaches: UserBreaches) -> some View {
-        if viewModel.isFreeUser {
+        if viewModel.darkWebMonitorAccess != .allowed {
             upsellRow(breaches: breaches)
         } else {
             breachedRow(breaches)
@@ -378,7 +376,8 @@ private extension PassMonitorView {
                                   titleColor: PassColor.textInvert,
                                   backgroundColor: isBreached ? PassColor
                                       .passwordInteractionNormMajor2 : PassColor.interactionNormMajor2,
-                                  action: { viewModel.upsell(entryPoint: .darkWebMonitorNoBreach) })
+                                  action: { viewModel.upsell(entryPoint: .darkWebMonitorNoBreach,
+                                                             access: viewModel.darkWebMonitorAccess) })
                     .padding(.bottom, DesignConstant.sectionPadding)
             }
             passPlusBadge
@@ -467,13 +466,14 @@ private extension PassMonitorView {
 
 private extension PassMonitorView {
     @ViewBuilder
-    func weaknessRow(kind: WeaknessKind, count: Int, upsellEntry: UpsellEntry? = nil) -> some View {
-        if let upsellEntry, viewModel.isFreeUser {
+    func weaknessRow(kind: WeaknessKind, count: Int) -> some View {
+        let access = viewModel.access(for: kind)
+        if access != .allowed {
             passMonitorRow(rowType: .upsell,
                            title: kind.dashboardTitle,
                            subTitle: kind.dashboardSubtitle,
                            badge: true,
-                           action: { viewModel.upsell(entryPoint: upsellEntry) })
+                           action: { viewModel.upsell(entryPoint: kind.upsellEntry, access: access) })
         } else {
             passMonitorRow(rowType: kind.toSecureRowType(count),
                            title: kind.dashboardTitle,
@@ -570,6 +570,14 @@ private extension PassMonitorView {
 }
 
 private extension WeaknessKind {
+    var upsellEntry: UpsellEntry {
+        switch self {
+        case .compromisedPassword: .compromisedPasswords
+        case .missing2FA: .missing2fa
+        case .reusedPassword, .weakPassword: .generic
+        }
+    }
+
     func toSecureRowType(_ count: Int) -> SecureRowType {
         switch self {
         case .compromisedPassword, .reusedPassword, .weakPassword:
