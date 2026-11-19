@@ -132,12 +132,15 @@ public struct LogInItemData: Sendable, Equatable, Hashable {
         return autofillUrls
     }
 
-    /// Websites eligible for autofill. `.never` stays in `urls` because it is still one of
-    /// the item's websites for display, search, favicons and 2FA monitoring; it just must
-    /// not reach the credential store. An unrecognized mode stays autofillable so a rule
-    /// this build cannot interpret degrades to the pre-feature behaviour.
+    /// URL strings used to index with the system for QuickType bar suggestions.
+    /// Only those with `default` mode are supported, `unrecognized` is treated as `default`.
     public var autofillableUrls: [String] {
-        resolvedAutofillUrls.filter { $0.mode != .never }.map(\.url)
+        resolvedAutofillUrls.compactMap {
+            switch $0.mode {
+            case .default, .unrecognized: $0.url
+            case .exact, .exactPath, .never, .pattern, .regularExpression, .startWith: nil
+            }
+        }
     }
 
     /// This variable should be used as the new main authentication variable
