@@ -218,8 +218,8 @@ private extension FullSyncManager {
                         } catch let error where error.asPassApiError?.isGoneResource == true {
                             // Listed by the backend but its content is not reachable, e.g. after a password reset
                             logger.warning("""
-                            Skipping share \(share.shareID) with inaccessible folders or items: \
-                            \(error.localizedDebugDescription)
+                            Skipping \(share.shareType.debugName) share \(share.shareID) \
+                            with inaccessible folders or items: \(error.localizedDebugDescription)
                             """)
                             return share.shareID
                         }
