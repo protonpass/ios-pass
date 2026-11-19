@@ -111,7 +111,7 @@ private extension FetchCredentials {
 
         for encryptedItem in encryptedItems {
             let decryptedItem = try encryptedItem.getItemContent(symmetricKey: symmetricKey)
-                .showingTotps(totpAllowed)
+                .applyingTotpPolicy(totpAllowed: totpAllowed)
             guard allowedVaultIds.contains(decryptedItem.shareId) || !plan.isFreeUser,
                   let data = decryptedItem.loginItem else {
                 continue
@@ -167,6 +167,6 @@ private extension FetchCredentials {
 
 private extension SymmetricallyEncryptedItem {
     func toItemUiModel(_ symmetricKey: SymmetricKey, totpAllowed: Bool) throws -> ItemUiModel {
-        try getItemContent(symmetricKey: symmetricKey).showingTotps(totpAllowed).toItemUiModel
+        try getItemContent(symmetricKey: symmetricKey).applyingTotpPolicy(totpAllowed: totpAllowed).toItemUiModel
     }
 }

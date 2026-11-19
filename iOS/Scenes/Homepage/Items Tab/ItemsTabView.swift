@@ -314,7 +314,7 @@ private extension ItemsTabView {
         let isEditable = viewModel.isEditable(item)
         let isSelected = viewModel.isSelected(item)
         ItemRow(item: item,
-                hasTotp: item.hasTotpUri && viewModel.totpAllowed,
+                showTotpBadge: item.hasTotpUri && viewModel.totpAllowed,
                 isEditMode: viewModel.isEditMode,
                 isEditable: isEditable,
                 isSelected: isSelected,
@@ -331,7 +331,7 @@ private extension ItemsTabView {
 private struct ItemRow: View {
     @Environment(\.accessibilityShowButtonShapes) private var showButtonShapes
     let item: ItemUiModel
-    let hasTotp: Bool
+    let showTotpBadge: Bool
     let isEditMode: Bool
     let isEditable: Bool
     let isSelected: Bool
@@ -358,7 +358,7 @@ private struct ItemRow: View {
                            title: item.title,
                            description: item.description,
                            spellOutDescription: [.login, .alias].contains(item.type),
-                           hasTotp: hasTotp,
+                           showTotpBadge: showTotpBadge,
                            isShared: item.shared)
                 .if(!isEditMode) { view in
                     view.itemContextMenu(item: item,

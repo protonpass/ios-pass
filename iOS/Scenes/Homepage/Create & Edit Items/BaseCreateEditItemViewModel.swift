@@ -461,6 +461,13 @@ private extension BaseCreateEditItemViewModel {
             .store(in: &cancellables)
     }
 
+    func applyingTotpPolicy(to content: ItemContentProtobuf,
+                            userId: String,
+                            source: ItemContentProtobuf?) async -> ItemContentProtobuf {
+        totpAllowed = await isTotpAllowed(userId: userId)
+        return totpAllowed ? content : content.keepingTotps(of: source)
+    }
+
     func createItem(for type: ItemContentType) async throws -> SymmetricallyEncryptedItem? {
         let shareId = selectedContainer.share.shareId
         guard var itemContent = await generateItemContent() else {
@@ -468,11 +475,8 @@ private extension BaseCreateEditItemViewModel {
             return nil
         }
         let userId = try await userManager.getActiveUserId()
-        totpAllowed = await isTotpAllowed(userId: userId)
-        if !totpAllowed {
-            // A clone is a new item too, so it keeps none of its source's TOTPs
-            itemContent = itemContent.keepingTotps(of: nil)
-        }
+        // A clone is a new item too, so it keeps none of its source's TOTPs
+        itemContent = await applyingTotpPolicy(to: itemContent, userId: userId, source: nil)
         switch type {
         case .alias:
             if let aliasCreationInfo = generateAliasCreationInfo() {
@@ -527,10 +531,9 @@ private extension BaseCreateEditItemViewModel {
             logger.warning("No new item content")
             return edited
         }
-        totpAllowed = await isTotpAllowed(userId: oldItem.userId)
-        if !totpAllowed {
-            newItemContent = newItemContent.keepingTotps(of: oldItemContent.protobuf)
-        }
+        newItemContent = await applyingTotpPolicy(to: newItemContent,
+                                                  userId: oldItem.userId,
+                                                  source: oldItemContent.protobuf)
 
         var updatedItem: any ItemIdentifiable = oldItem
         if !oldItemContent.protobuf.isLooselyEqual(to: newItemContent) {

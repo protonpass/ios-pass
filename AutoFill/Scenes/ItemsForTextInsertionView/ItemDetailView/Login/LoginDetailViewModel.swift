@@ -86,7 +86,7 @@ extension LoginDetailViewModel {
                     let share = try await shareRepository.getDecryptedShare(shareId: alias.shareId) {
                     let totpAllowed = await isTotpAllowed(userId: item.userId)
                     selectedAlias = .init(userId: item.userId,
-                                          content: alias.showingTotps(totpAllowed),
+                                          content: alias.applyingTotpPolicy(totpAllowed: totpAllowed),
                                           vault: share)
                 }
             } catch {

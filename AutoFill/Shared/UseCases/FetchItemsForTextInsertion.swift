@@ -92,7 +92,8 @@ final class FetchItemsForTextInsertion: FetchItemsForTextInsertionUseCase {
         let totpAllowed = await isTotpAllowed(userId: userId)
 
         for item in applicableEncryptedItems {
-            let itemContent = try item.getItemContent(symmetricKey: symmetricKey).showingTotps(totpAllowed)
+            let itemContent = try item.getItemContent(symmetricKey: symmetricKey)
+                .applyingTotpPolicy(totpAllowed: totpAllowed)
             searchableItems.append(.init(from: itemContent, allVaults: applicableVaults))
 
             let uiModel = itemContent.toItemUiModel

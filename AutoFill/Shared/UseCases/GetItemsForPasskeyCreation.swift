@@ -86,7 +86,10 @@ final class GetItemsForPasskeyCreation: GetItemsForPasskeyCreationUseCase {
 
         let totpAllowed = await isTotpAllowed(userId: userId)
         let uiModels = try await includedItems
-            .parallelMap { try $0.getItemContent(symmetricKey: results.symmetricKey).showingTotps(totpAllowed) }
+            .parallelMap {
+                try $0.getItemContent(symmetricKey: results.symmetricKey)
+                    .applyingTotpPolicy(totpAllowed: totpAllowed)
+            }
             .sorted { lhs, rhs in
                 let lhsMatched = lhs
                     .loginIdentifiableFields

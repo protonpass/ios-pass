@@ -45,7 +45,7 @@ struct GenericCredentialItemRow: View {
                                spellOutDescription: uiModel.type == .login,
                                secondaryTitle: secondaryTitle,
                                secondaryTitleColor: PassColor.textWeak,
-                               hasTotp: uiModel.hasTotpUri,
+                               showTotpBadge: uiModel.hasTotpUri,
                                isShared: uiModel.shared)
                     .frame(maxWidth: .infinity, alignment: .leading)
 

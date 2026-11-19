@@ -101,10 +101,10 @@ struct TotpPolicyTests {
                                  contentProtobuf: login(totpUri: "otpauth://old", extraTotps: ["otpauth://extra"]),
                                  simpleLoginNote: nil)
 
-        #expect(source.showingTotps(true).hasTotpUri)
-        #expect(source.showingTotps(true).customFields.contains { $0.type == .totp })
-        #expect(!source.showingTotps(false).hasTotpUri)
-        #expect(!source.showingTotps(false).customFields.contains { $0.type == .totp })
+        #expect(source.applyingTotpPolicy(totpAllowed: true).hasTotpUri)
+        #expect(source.applyingTotpPolicy(totpAllowed: true).customFields.contains { $0.type == .totp })
+        #expect(!source.applyingTotpPolicy(totpAllowed: false).hasTotpUri)
+        #expect(!source.applyingTotpPolicy(totpAllowed: false).customFields.contains { $0.type == .totp })
     }
 
     @Test(arguments: [

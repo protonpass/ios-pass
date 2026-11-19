@@ -325,7 +325,7 @@ extension ItemsForTextInsertionViewModel {
                     let user = try getUser(for: item)
                     let totpAllowed = await isTotpAllowed(userId: user.id)
                     selectedItem = .init(userId: user.id,
-                                         content: itemContent.showingTotps(totpAllowed),
+                                         content: itemContent.applyingTotpPolicy(totpAllowed: totpAllowed),
                                          vault: vault)
                 }
             } catch {
