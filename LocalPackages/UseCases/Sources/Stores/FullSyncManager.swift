@@ -215,7 +215,7 @@ private extension FullSyncManager {
                                                                   shareId: share.shareID,
                                                                   eventStream: events)
                             return nil
-                        } catch let error where error.asPassApiError?.isGoneResource == true {
+                        } catch let error where error.asPassApiError?.isInaccessibleResource == true {
                             // Listed by the backend but its content is not reachable, e.g. after a password reset
                             logger.warning("""
                             Skipping \(share.shareType.debugName) share \(share.shareID) \

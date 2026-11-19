@@ -321,7 +321,7 @@ private extension FolderRepository {
                                                         shareId: folderIds.shareId,
                                                         folderId: folderIds.folderId)
         } catch {
-            guard let apiError = error.asPassApiError, apiError.isGoneResource else { throw error }
+            guard let apiError = error.asPassApiError, apiError.isInaccessibleResource else { throw error }
             logger.warning("Skipping folder \(folderIds.folderId) of share \(folderIds.shareId), it is gone "
                 + "(API code \(apiError.rawValue))")
             return nil

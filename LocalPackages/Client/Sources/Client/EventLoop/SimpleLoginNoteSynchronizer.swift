@@ -84,7 +84,7 @@ private extension SimpleLoginNoteSynchronizer {
                     }
                 } catch {
                     // A share deleted or made inaccessible must not stop the notes of the other shares
-                    guard let apiError = error.asPassApiError, apiError.isGoneResource else { throw error }
+                    guard let apiError = error.asPassApiError, apiError.isInaccessibleResource else { throw error }
                     logger.warning("Skipping SL notes of share \(shareId), it is gone "
                         + "(API code \(apiError.rawValue))")
                 }
