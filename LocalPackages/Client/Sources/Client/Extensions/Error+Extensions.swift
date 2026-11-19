@@ -33,9 +33,9 @@ public extension Error {
     }
 }
 
-extension PassApiError {
+public extension PassApiError {
     /// The share, folder or item was deleted or made inaccessible after the event that referenced it
-    var isGoneResource: Bool {
+    var isInaccessibleResource: Bool {
         self == .disabledShare || self == .itemDoesNotExist
     }
 }

@@ -25,3 +25,13 @@ public enum TargetType: Int, Decodable, Sendable {
     case vault = 1
     case item = 2
 }
+
+public extension TargetType {
+    var debugName: String {
+        switch self {
+        case .unknown: "unknown"
+        case .vault: "vault"
+        case .item: "item"
+        }
+    }
+}

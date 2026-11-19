@@ -113,7 +113,6 @@ public struct TableView<Item: TableViewItemConformance, ItemView: View, HeaderVi
     /// Custom header view, pass `nil` to use the default text header
     private let headerView: (_ sectionIndex: Int) -> HeaderView?
 
-    private let refreshControl = UIRefreshControl()
     private let onRefresh: (() async -> Void)?
 
     /// Set `id` to force refreshing the table because relying on `UITableViewDiffableDataSource`
@@ -154,8 +153,9 @@ public struct TableView<Item: TableViewItemConformance, ItemView: View, HeaderVi
         tableView.delegate = context.coordinator
         tableView.keyboardDismissMode = .onDrag
         if onRefresh != nil {
+            let refreshControl = UIRefreshControl()
             refreshControl.addTarget(context.coordinator,
-                                     action: #selector(Coordinator.handleRefresh),
+                                     action: #selector(Coordinator.handleRefresh(_:)),
                                      for: .valueChanged)
             tableView.refreshControl = refreshControl
         }
@@ -274,12 +274,11 @@ public struct TableView<Item: TableViewItemConformance, ItemView: View, HeaderVi
         }
 
         @objc
-        func handleRefresh() {
+        func handleRefresh(_ refreshControl: UIRefreshControl) {
             guard let onRefresh = parent.onRefresh else { return }
-            Task { [weak self] in
-                guard let self else { return }
+            Task {
                 await onRefresh()
-                parent.refreshControl.endRefreshing()
+                refreshControl.endRefreshing()
             }
         }
     }

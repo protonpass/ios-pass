@@ -322,7 +322,7 @@ private extension UserEventsSynchronizer {
         do {
             try await operation()
         } catch {
-            guard let apiError = error.asPassApiError, apiError.isGoneResource else { throw error }
+            guard let apiError = error.asPassApiError, apiError.isInaccessibleResource else { throw error }
             logger.warning("Skipping \(resource), it is gone (API code \(apiError.rawValue))",
                            file: file,
                            function: function,

@@ -26,6 +26,7 @@ import CoreMocks
 import Entities
 import EntitiesMocks
 import Foundation
+import ProtonCoreNetworking
 import Testing
 import UseCases
 
@@ -38,6 +39,7 @@ struct FullSyncManagerTests {
     private let aliasSynchronizer = AliasSynchronizerFake()
     private let contentDelegate = ContentDelegateSpy()
     private let shareRepository = ShareRepositoryProtocolMock()
+    private let itemRepository = ItemRepositoryProtocolMock()
     private let syncEventLoop = SyncEventLoopProtocolMock()
     private let sut: FullSyncManager
 
@@ -46,7 +48,7 @@ struct FullSyncManagerTests {
         kSharedUserDefaults.removeObject(forKey: Constants.incompleteFullSyncUserIds)
         shareRepository.stubbedGetDecryptedRemoteSharesResult = .init(shares: [], hasUndecryptableShares: false)
         shareRepository.stubbedCreateVaultResult = .random()
-        sut = FullSyncManager(itemRepository: ItemRepositoryProtocolMock(),
+        sut = FullSyncManager(itemRepository: itemRepository,
                               shareRepository: shareRepository,
                               inviteRepository: FullInviteRepositoryProtocolMock(),
                               folderRepository: FolderRepositoryProtocolMock(),
@@ -93,6 +95,21 @@ struct FullSyncManagerTests {
         #expect(outcome.hasUndecryptableShares == true)
         #expect(operation.progresses.map(\.shareId) == [vault.shareID])
         #expect(sut.incompleteFullSyncUserIds.isEmpty)
+    }
+
+    @Test(arguments: [PassApiError.disabledShare, .itemDoesNotExist])
+    func `A share whose content is gone is dropped and reported as undecryptable`(code: PassApiError) async {
+        let share = Share.random(targetType: 2)
+        shareRepository.stubbedGetDecryptedRemoteSharesResult = .init(shares: [share],
+                                                                      hasUndecryptableShares: false)
+        itemRepository.refreshItemsUserIdShareIdEventStreamThrowableError12 =
+            ResponseError(httpCode: nil, responseCode: code.rawValue, userFacingMessage: nil, underlyingError: nil)
+
+        let outcome = await sut.start(userId: "user-a", presentation: .sheet).result()
+
+        #expect(outcome.hasUndecryptableShares == true)
+        #expect(await shareRepository.invokedDeleteShareLocallyParameters?.shareId == share.shareID)
+        #expect(contentDelegate.loadedUserIds == ["user-a"])
     }
 
     @Test func `The content is loaded last, once the last event ID is stored`() async {
