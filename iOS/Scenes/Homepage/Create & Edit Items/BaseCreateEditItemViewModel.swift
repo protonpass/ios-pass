@@ -75,6 +75,7 @@ class BaseCreateEditItemViewModel: ObservableObject {
     @Published var note = ""
     @Published var selectedContainer: ShareSelectionPayload
     @Published private(set) var isFreeUser = false
+    @Published private(set) var fileAttachmentsAccess: FileAttachmentsAccess = .allowed
     @Published private(set) var isSaving = false
     @Published private(set) var canAddMoreCustomFields = true
     @Published private(set) var canScanDocuments = false
@@ -435,6 +436,7 @@ private extension BaseCreateEditItemViewModel {
             guard let self else { return }
             do {
                 isFreeUser = try await upgradeChecker.isFreeUser()
+                fileAttachmentsAccess = try await accessRepository.getPlan(userId: nil).fileAttachmentsAccess
                 canAddMoreCustomFields = !isFreeUser
                 canScanDocuments = DocScanner.isSupported
             } catch {
@@ -987,6 +989,12 @@ extension BaseCreateEditItemViewModel: FileAttachmentsEditHandler {
                                                 upsellElements: UpsellEntry.fileAttachments.upsellElements,
                                                 ctaTitle: #localized("Get Pass Plus"))
         router.present(for: .upselling(config))
+    }
+
+    func upgradeFileAttachments() {
+        let plan = accessRepository.access.value?.access.plan.internalName ?? ""
+        let url = "https://account.proton.me/pass/dashboard?plan=\(plan)&target=compare"
+        router.navigate(to: .urlPage(urlString: url))
     }
 
     func showLoadingIndicator() {

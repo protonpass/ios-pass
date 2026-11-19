@@ -43,3 +43,16 @@ public struct MonitorFeatures: Hashable, Sendable {
     public let compromisedPasswords: Bool
     public let deduplication: Bool
 }
+
+public enum FileAttachmentsAccess: Sendable, Equatable {
+    case allowed
+    case upsell
+    case b2bUpsell(canUpgrade: Bool)
+}
+
+public extension Plan {
+    var fileAttachmentsAccess: FileAttachmentsAccess {
+        guard !storageAllowed else { return .allowed }
+        return b2bUpsell ? .b2bUpsell(canUpgrade: manageSubscription) : .upsell
+    }
+}

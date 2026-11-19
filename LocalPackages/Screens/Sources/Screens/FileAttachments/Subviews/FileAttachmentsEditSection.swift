@@ -28,7 +28,7 @@ import SwiftUI
 public protocol FileAttachmentsEditHandler: AnyObject {
     var fileAttachmentsSectionPrimaryColor: Color { get }
     var fileAttachmentsSectionSecondaryColor: Color { get }
-    var isFreeUser: Bool { get }
+    var fileAttachmentsAccess: FileAttachmentsAccess { get }
 
     func generateDatedFileName(prefix: String, extension: String) -> String
     func writeToTemporaryDirectory(data: Data, fileName: String) throws -> URL
@@ -42,6 +42,7 @@ public protocol FileAttachmentsEditHandler: AnyObject {
     func retryUpload(attachment: FileAttachmentUiModel)
     func deleteAllAttachments()
     func upsellFileAttachments()
+    func upgradeFileAttachments()
     func showLoadingIndicator()
     func hideLoadingIndicator()
 }
@@ -116,7 +117,7 @@ public struct FileAttachmentsEditSection: View {
                         .opacityReduced(isUploading)
                 }
 
-                if handler.isFreeUser {
+                if handler.fileAttachmentsAccess == .upsell {
                     PassIcon.passSubscriptionBadge
                         .resizable()
                         .scaledToFit()
@@ -139,8 +140,15 @@ public struct FileAttachmentsEditSection: View {
             }
 
             if !isFetching, fetchError == nil {
-                FileAttachmentsButton(handler: handler)
-                    .opacityReduced(isUploading)
+                if case let .b2bUpsell(canUpgrade) = handler.fileAttachmentsAccess {
+                    B2BUpsellBanner(canUpgrade: canUpgrade,
+                                    linkColor: handler.fileAttachmentsSectionPrimaryColor,
+                                    backgroundColor: handler.fileAttachmentsSectionSecondaryColor,
+                                    onUpgrade: handler.upgradeFileAttachments)
+                } else {
+                    FileAttachmentsButton(handler: handler)
+                        .opacityReduced(isUploading)
+                }
             }
         }
         .animation(.default, value: files)
@@ -161,5 +169,35 @@ public struct FileAttachmentsEditSection: View {
                message: {
                    Text("This action cannot be undone", bundle: .module)
                })
+    }
+}
+
+private struct B2BUpsellBanner: View {
+    let canUpgrade: Bool
+    let linkColor: Color
+    let backgroundColor: Color
+    let onUpgrade: () -> Void
+
+    var body: some View {
+        Group {
+            if canUpgrade {
+                Text("This feature is not supported in your plan.", bundle: .module)
+                    + Text(verbatim: " ")
+                    + Text("Upgrade", bundle: .module)
+                    .foregroundStyle(linkColor)
+                    .underline()
+            } else {
+                Text("This feature is not supported in your plan. Contact your admin to gain access.",
+                     bundle: .module)
+            }
+        }
+        .foregroundStyle(PassColor.textNorm)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(DesignConstant.sectionPadding)
+        .background(backgroundColor)
+        .clipShape(.rect(cornerRadius: 16))
+        .if(canUpgrade) { view in
+            view.buttonEmbeded(action: onUpgrade)
+        }
     }
 }

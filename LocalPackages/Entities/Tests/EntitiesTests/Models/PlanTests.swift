@@ -35,6 +35,24 @@ struct PlanTests {
         #expect(!plan(type: "plus", trialEnd: nil).isInTrial)
         #expect(!plan(type: "plus", trialEnd: 0).isInTrial)
     }
+
+    @Test func `file attachments are allowed with storage`() {
+        #expect(Plan.mock(type: "free", storageAllowed: true).fileAttachmentsAccess == .allowed)
+        #expect(Plan.mock(storageAllowed: true).fileAttachmentsAccess == .allowed)
+    }
+
+    @Test func `plans without storage get the regular upsell unless flagged for b2b upsell`() {
+        #expect(Plan.mock(type: "free", storageAllowed: false).fileAttachmentsAccess == .upsell)
+        #expect(Plan.mock(type: "business", storageAllowed: false).fileAttachmentsAccess == .upsell)
+        #expect(Plan.mock(type: "business",
+                          manageSubscription: true,
+                          storageAllowed: false,
+                          b2bUpsell: true).fileAttachmentsAccess == .b2bUpsell(canUpgrade: true))
+        #expect(Plan.mock(type: "business",
+                          manageSubscription: false,
+                          storageAllowed: false,
+                          b2bUpsell: true).fileAttachmentsAccess == .b2bUpsell(canUpgrade: false))
+    }
 }
 
 private extension PlanTests {
