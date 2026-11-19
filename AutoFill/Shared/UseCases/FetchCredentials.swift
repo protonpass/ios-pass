@@ -108,6 +108,7 @@ private extension FetchCredentials {
         var notMatchedEncryptedItems = [SymmetricallyEncryptedItem]()
         let allowedVaultIds = Set(vaults.autofillAllowedVaults.map(\.shareId))
         let totpAllowed = await isTotpAllowed(userId: userId)
+        var candidates = [IDs: [AutofillUrl]]()
 
         for encryptedItem in encryptedItems {
             let decryptedItem = try encryptedItem.getItemContent(symmetricKey: symmetricKey)
@@ -119,33 +120,25 @@ private extension FetchCredentials {
 
             searchableItems.append(SearchableItem(from: decryptedItem, allVaults: vaults))
 
-            var matchResults = [UrlMatchResult]()
-            for autofillUrl in data.resolvedAutofillUrls where autofillUrl.mode != .never {
-                guard let itemUrl = URL(string: autofillUrl.url) else { continue }
-                for url in urls {
-                    if autofillUrl.mode == .exact,
-                       itemUrl.host()?.lowercased() != url.host()?.lowercased() {
-                        continue
-                    }
-                    let result = try matchUrls(itemUrl, with: url)
-                    if case .matched = result {
-                        matchResults.append(result)
-                    }
-                }
-            }
-
             if let passkeyRelyingPartyId,
                data.passkeys.contains(where: { $0.rpID == passkeyRelyingPartyId }) {
                 // A passkey for the requested relying party ranks above any URL match
                 matchedEncryptedItems.append(.init(item: encryptedItem, matchScore: .max))
-            } else if matchResults.isEmpty {
-                notMatchedEncryptedItems.append(encryptedItem)
             } else {
-                let totalScore = matchResults.reduce(into: 0) { partialResult, next in
-                    partialResult += next.score
-                }
-                matchedEncryptedItems.append(.init(item: encryptedItem,
-                                                   matchScore: totalScore))
+                candidates[decryptedItem.ids] = data.resolvedAutofillUrls
+            }
+        }
+
+        var scores = [IDs: Int]()
+        for url in urls {
+            scores.merge(matchUrls(url, with: candidates), uniquingKeysWith: +)
+        }
+
+        for encryptedItem in encryptedItems where candidates[encryptedItem.ids] != nil {
+            if let score = scores[encryptedItem.ids] {
+                matchedEncryptedItems.append(.init(item: encryptedItem, matchScore: score))
+            } else {
+                notMatchedEncryptedItems.append(encryptedItem)
             }
         }
 

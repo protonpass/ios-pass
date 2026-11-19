@@ -21,65 +21,66 @@
 
 import Entities
 import Foundation
+@preconcurrency import PassRustCore
 
 public protocol MatchUrlsUseCase: Sendable {
-    func execute(_ leftUrl: URL, with rightUrl: URL) throws -> UrlMatchResult
+    /// Returns the match scores of the candidates whose rules match `url`, unmatched candidates are left out
+    func callAsFunction(_ url: URL, with candidates: [IDs: [Entities.AutofillUrl]]) -> [IDs: Int]
 }
 
-public extension MatchUrlsUseCase {
-    func callAsFunction(_ leftUrl: URL,
-                        with rightUrl: URL) throws -> UrlMatchResult {
-        try execute(leftUrl, with: rightUrl)
+public struct MatchUrls: MatchUrlsUseCase {
+    private let urlMatcher: any UrlMatcherProtocol
+
+    public init(urlMatcher: any UrlMatcherProtocol = UrlMatcher()) {
+        self.urlMatcher = urlMatcher
+    }
+
+    public func callAsFunction(_ url: URL, with candidates: [IDs: [Entities.AutofillUrl]]) -> [IDs: Int] {
+        let rustCandidates = candidates.map { ids, autofillUrls in
+            UrlMatchingCandidate(itemId: ids.itemId,
+                                 shareId: ids.shareId,
+                                 urlMode: autofillUrls.map(\.toRustAutofillUrl))
+        }
+        let results = urlMatcher.matchUrls(url: url.absoluteString,
+                                           candidates: rustCandidates,
+                                           privateDomains: nil)
+        return Dictionary(results.map { (IDs(shareId: $0.shareId, itemId: $0.itemId), Int($0.score)) },
+                          uniquingKeysWith: max)
     }
 }
 
-public final class MatchUrls: MatchUrlsUseCase {
-    private let getRootDomain: any GetRootDomainUseCase
-
-    public init(getRootDomain: any GetRootDomainUseCase) {
-        self.getRootDomain = getRootDomain
+private extension Entities.AutofillUrl {
+    var toRustAutofillUrl: PassRustCore.AutofillUrl {
+        .init(url: url, mode: mode.toRustAutofillUrlMode)
     }
+}
 
-    public func execute(_ leftUrl: URL, with rightUrl: URL) -> UrlMatchResult {
-        guard let leftScheme = leftUrl.scheme,
-              let rightScheme = rightUrl.scheme,
-              let leftHost = leftUrl.host,
-              let rightHost = rightUrl.host else {
-            if leftUrl.absoluteString == rightUrl.absoluteString {
-                return .matched(1_000)
-            }
-            return .notMatched
+private extension Entities.AutofillUrlMode {
+    var toRustAutofillUrlMode: PassRustCore.AutofillUrlMode {
+        switch self {
+        case .default:
+            .default
+
+        case .exact:
+            .exact
+
+        case .never:
+            .never
+
+        case .startWith:
+            .startWith
+
+        case .pattern:
+            .pattern
+
+        case .regularExpression:
+            .regularExpression
+
+        case .exactPath:
+            .exactPath
+
+        case .unrecognized:
+            .default
         }
-
-        let httpHttps = ["http", "https"]
-        if httpHttps.contains(leftScheme), httpHttps.contains(rightScheme) {
-            if leftScheme == "https", rightScheme == "http" {
-                return .notMatched
-            }
-            guard let leftRootDomain = try? getRootDomain(of: leftUrl),
-                  let rightRootDomain = try? getRootDomain(of: rightUrl),
-                  leftRootDomain == rightRootDomain else {
-                return .notMatched
-            }
-
-            var leftSubdomains = leftHost.components(separatedBy: ".")
-            var rightSubdomains = rightHost.components(separatedBy: ".")
-
-            var matchScore = 1_000
-            while let lastLeftSubdomain = leftSubdomains.popLast() {
-                let lastRightSubdomain = rightSubdomains.popLast()
-                if lastLeftSubdomain != lastRightSubdomain {
-                    matchScore -= 1
-                }
-            }
-            matchScore -= rightSubdomains.count
-
-            return .matched(matchScore)
-        }
-        // Other schemes like `ssh` or `ftp`...
-        if leftScheme == rightScheme, leftHost == rightHost {
-            return .matched(1_000)
-        }
-        return .notMatched
     }
 }
