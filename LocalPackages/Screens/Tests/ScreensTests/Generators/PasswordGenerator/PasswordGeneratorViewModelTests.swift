@@ -85,16 +85,28 @@ struct PasswordGeneratorViewModelTests {
         let result = try #require(recorder.results.last)
         #expect(try result.get().value == sut.password)
     }
+
+    @Test(arguments: [PasswordGeneratorMode.random, .createLogin, .autofill])
+    func `toggling penalties flips their visibility both ways`(mode: PasswordGeneratorMode) {
+        let sut = makeSut(mode: mode)
+        let initial = sut.showingPenalties
+
+        sut.togglePenalties()
+        #expect(sut.showingPenalties == !initial)
+
+        sut.togglePenalties()
+        #expect(sut.showingPenalties == initial)
+    }
 }
 
 private extension PasswordGeneratorViewModelTests {
-    func makeSut() -> PasswordGeneratorViewModel {
+    func makeSut(mode: PasswordGeneratorMode = .random) -> PasswordGeneratorViewModel {
         ToolingContainer.shared.logManager.register { LogManagerProtocolMock() }
         RepositoryContainer.shared.localPasswordPreferencesDatasource
             .register { PasswordPreferencesDatasourceStub() }
         RepositoryContainer.shared.passwordHistoryRepository.register { [history] in history }
         UseCasesContainer.shared.getOrganizationSettings.register { OrganizationSettingsStub() }
-        return PasswordGeneratorViewModel(mode: .random, onResult: recorder.record)
+        return PasswordGeneratorViewModel(mode: mode, onResult: recorder.record)
     }
 }
 

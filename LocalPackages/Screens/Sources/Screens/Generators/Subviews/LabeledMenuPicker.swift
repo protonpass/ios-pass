@@ -37,11 +37,13 @@ struct LabeledMenuPicker<Value: Hashable & Identifiable>: View {
             Spacer()
 
             Menu {
-                Picker(#localized("Password Types", bundle: .module), selection: $selection) {
+                Picker(selection: $selection) {
                     ForEach(options) { option in
                         Text(verbatim: optionLabel(option))
                             .tag(option)
                     }
+                } label: {
+                    Text(title, bundle: .module)
                 }
             } label: {
                 HStack {

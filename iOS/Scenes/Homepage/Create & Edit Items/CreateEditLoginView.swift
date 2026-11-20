@@ -242,6 +242,11 @@ private extension CreateEditLoginView {
     var emailTextFieldToolbar: some View {
         ScrollView(.horizontal, showsIndicators: true) {
             HStack {
+                useCurrentEmailButton
+
+                PassDivider()
+                    .padding(.horizontal)
+
                 if viewModel.aliasesAllowed {
                     ToolbarButton("Hide my email",
                                   titleBundle: .main,
@@ -253,11 +258,6 @@ private extension CreateEditLoginView {
                 }
 
                 generateUsernameButton
-
-                PassDivider()
-                    .padding(.horizontal)
-
-                useCurrentEmailButton
             }
         }
         .safeAreaPadding(.horizontal, DesignConstant.sectionPadding)
@@ -309,12 +309,14 @@ private extension CreateEditLoginView {
                               showPasswordGenerator.toggle()
                           })
 
-            PassDivider()
+            if !viewModel.password.isEmpty {
+                PassDivider()
 
-            ToolbarButton("Paste",
-                          titleBundle: .main,
-                          image: IconProvider.squares,
-                          action: { viewModel.pastePasswordFromClipboard() })
+                ToolbarButton("Paste",
+                              titleBundle: .main,
+                              image: IconProvider.squares,
+                              action: { viewModel.pastePasswordFromClipboard() })
+            }
         }
         .animationsDisabled()
     }
