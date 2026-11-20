@@ -61407,6 +61407,16 @@
         }
       }
     },
+    "Password Types" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Password Types"
+          }
+        }
+      }
+    },
     "Pending access to the shared data" : {
       "comment" : "New users have to wait for an admin to confirm his access to the shared vault",
       "localizations" : {

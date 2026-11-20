@@ -43,50 +43,41 @@ public struct PasswordGeneratorView: View {
     public var body: some View {
         VStack {
             PasswordGeneratorTopBar(viewModel: viewModel, onClose: onClose)
+                .padding(.horizontal)
 
             if viewModel.mode.fullScreen {
-                Text("Customize password", bundle: .module)
-                    .foregroundStyle(PassColor.textNorm)
-                    .font(.largeTitle)
-                    .fontWeight(.bold)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
+                // Padded inside so the scroll view's clipping doesn't cut the toggles at the edge
+                ScrollView {
+                    VStack {
+                        Text("Customize password", bundle: .module)
+                            .foregroundStyle(PassColor.textNorm)
+                            .font(.largeTitle)
+                            .fontWeight(.bold)
+                            .frame(maxWidth: .infinity, alignment: .leading)
 
-            PasswordPreview(password: viewModel.password, strength: viewModel.strength)
+                        PasswordGeneratorContent(viewModel: viewModel)
+                    }
+                    .padding(.horizontal)
+                }
+                .scrollBounceBehavior(.basedOnSize)
 
-            StrengthAndPenalties(strength: viewModel.strength,
-                                 penalties: viewModel.penalties,
-                                 showingPenalties: viewModel.showingPenalties,
-                                 onShowPenalties: viewModel.showPenalties)
-            PassDivider()
-
-            if viewModel.shouldDisplayTypeSelection {
-                PasswordTypeSelector(viewModel: viewModel)
-                PassDivider()
-            }
-
-            switch viewModel.passwordType {
-            case .random:
-                RandomPasswordOptions(viewModel: viewModel)
-
-            case .memorable:
-                MemorablePasswordOptions(viewModel: viewModel)
-            }
-
-            if viewModel.mode.fullScreen {
-                Spacer()
                 CapsuleTextButton(title: #localized("Regenerate password", bundle: .module),
                                   titleColor: PassColor.loginInteractionNormMajor2,
                                   backgroundColor: PassColor.loginInteractionNormMinor1,
                                   height: 50,
                                   action: { viewModel.regenerate() })
+                    .padding(.horizontal)
             } else {
+                PasswordGeneratorContent(viewModel: viewModel)
+                    .padding(.horizontal)
+
                 PasswordGeneratorCtaButtons(confirmTitle: viewModel.mode.confirmTitle,
                                             onConfirm: {
                                                 viewModel.handleCta()
                                                 dismiss()
                                             },
                                             onCancel: dismiss.callAsFunction)
+                    .padding(.horizontal)
             }
         }
         .frame(maxHeight: viewModel.mode.fullScreen ? .infinity : nil)
@@ -102,7 +93,7 @@ public struct PasswordGeneratorView: View {
         .onDisappear {
             viewModel.flushPendingPreferences()
         }
-        .padding([.top, .horizontal])
+        .padding(.top)
         .background(PassColor.backgroundNorm)
         .animation(.default, value: viewModel.showingAdvancedOptions)
         .animation(.default, value: viewModel.showingPenalties)
@@ -156,6 +147,35 @@ private struct PasswordGeneratorTopBar: View {
                      backgroundColor: PassColor.loginInteractionNormMinor1,
                      accessibilityLabel: "Regenerate password",
                      action: { viewModel.regenerate() })
+    }
+}
+
+// MARK: - Content
+
+private struct PasswordGeneratorContent: View {
+    let viewModel: PasswordGeneratorViewModel
+
+    var body: some View {
+        PasswordPreview(password: viewModel.password, strength: viewModel.strength)
+
+        StrengthAndPenalties(strength: viewModel.strength,
+                             penalties: viewModel.penalties,
+                             showingPenalties: viewModel.showingPenalties,
+                             onShowPenalties: viewModel.showPenalties)
+        PassDivider()
+
+        if viewModel.shouldDisplayTypeSelection {
+            PasswordTypeSelector(viewModel: viewModel)
+            PassDivider()
+        }
+
+        switch viewModel.passwordType {
+        case .random:
+            RandomPasswordOptions(viewModel: viewModel)
+
+        case .memorable:
+            MemorablePasswordOptions(viewModel: viewModel)
+        }
     }
 }
 

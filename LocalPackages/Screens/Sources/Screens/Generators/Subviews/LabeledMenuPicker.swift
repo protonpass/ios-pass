@@ -19,6 +19,7 @@
 // along with Proton Pass. If not, see https://www.gnu.org/licenses/.
 
 import DesignSystem
+import Macro
 import ProtonCoreUIFoundations
 import SwiftUI
 
@@ -36,17 +37,10 @@ struct LabeledMenuPicker<Value: Hashable & Identifiable>: View {
             Spacer()
 
             Menu {
-                ForEach(options) { option in
-                    Button {
-                        selection = option
-                    } label: {
-                        HStack {
-                            Text(verbatim: optionLabel(option))
-                            Spacer()
-                            if selection == option {
-                                Image(systemName: "checkmark")
-                            }
-                        }
+                Picker(#localized("Password Types", bundle: .module), selection: $selection) {
+                    ForEach(options) { option in
+                        Text(verbatim: optionLabel(option))
+                            .tag(option)
                     }
                 }
             } label: {
