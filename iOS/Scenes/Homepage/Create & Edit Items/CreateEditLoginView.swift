@@ -309,7 +309,7 @@ private extension CreateEditLoginView {
                               showPasswordGenerator.toggle()
                           })
 
-            if !viewModel.password.isEmpty {
+            if !viewModel.getClipboardContent().isEmpty {
                 PassDivider()
 
                 ToolbarButton("Paste",
