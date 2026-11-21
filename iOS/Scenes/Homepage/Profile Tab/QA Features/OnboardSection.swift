@@ -43,9 +43,29 @@ struct OnboardSection: View {
             }, label: {
                 Text(verbatim: "Onboard")
             })
+
+            Button(action: {
+                viewModel.present(view: WelcomeV3Preview())
+            }, label: {
+                Text(verbatim: "Welcome v3")
+            })
+
+            Button(action: {
+                viewModel.present(view: OnboardingV3View())
+            }, label: {
+                Text(verbatim: "Onboard v3")
+            })
         }, header: {
             Text(verbatim: "👋")
         })
+    }
+}
+
+private struct WelcomeV3Preview: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        WelcomeV3View(onAction: { _ in dismiss() })
     }
 }
 

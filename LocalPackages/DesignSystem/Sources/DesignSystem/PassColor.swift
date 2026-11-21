@@ -26,6 +26,7 @@ public extension PassColor {
     static let inputBackgroundNorm = Color.inputBackgroundNorm
     static let inputBorderNorm = Color.inputBorderNorm
     static let borderWeak = Color.borderWeak
+    static let controlBrandFill = Color.controlBrandFill
     static let interactionNorm = Color.interactionNorm
     static let interactionNormMajor1 = Color.interactionNormMajor1
     static let interactionNormMajor2 = Color.interactionNormMajor2
