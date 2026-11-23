@@ -74,31 +74,31 @@ struct FetchCredentials: FetchCredentialsUseCase {
         let hiddenShareIds = try await shares.hiddenShareIds
         let filteredItems = try await encryptedItems.filter { !hiddenShareIds.contains($0.shareId) }
 
-        if let params {
-            return try await fetchPasskeys(userId: userId,
-                                           params: params,
-                                           symmetricKey: symmetricKey,
-                                           vaults: shares,
-                                           encryptedItems: filteredItems,
-                                           plan: plan)
+        var passkeyRelyingPartyId = params?.relyingPartyIdentifier
+        if passkeyRelyingPartyId != nil, await !arePasskeysAllowed(userId: userId) {
+            logger.info("Passkeys are disabled by the organization of user \(userId)")
+            passkeyRelyingPartyId = nil
         }
-        return try await fetchPasswords(userId: userId,
-                                        identifiers: identifiers,
-                                        symmetricKey: symmetricKey,
-                                        vaults: shares,
-                                        encryptedItems: filteredItems,
-                                        plan: plan)
+
+        return try await fetchLogins(userId: userId,
+                                     identifiers: identifiers,
+                                     passkeyRelyingPartyId: passkeyRelyingPartyId,
+                                     symmetricKey: symmetricKey,
+                                     vaults: shares,
+                                     encryptedItems: filteredItems,
+                                     plan: plan)
     }
 }
 
 private extension FetchCredentials {
     // swiftlint:disable:next function_parameter_count
-    func fetchPasswords(userId: String,
-                        identifiers: [ASCredentialServiceIdentifier],
-                        symmetricKey: SymmetricKey,
-                        vaults: [Share],
-                        encryptedItems: [SymmetricallyEncryptedItem],
-                        plan: Plan) async throws -> CredentialsFetchResult {
+    func fetchLogins(userId: String,
+                     identifiers: [ASCredentialServiceIdentifier],
+                     passkeyRelyingPartyId: String?,
+                     symmetricKey: SymmetricKey,
+                     vaults: [Share],
+                     encryptedItems: [SymmetricallyEncryptedItem],
+                     plan: Plan) async throws -> CredentialsFetchResult {
         let urls = identifiers.compactMap(mapServiceIdentifierToURL.callAsFunction)
         var searchableItems = [SearchableItem]()
         var matchedEncryptedItems = [ScoredSymmetricallyEncryptedItem]()
@@ -129,7 +129,11 @@ private extension FetchCredentials {
                 }
             }
 
-            if matchResults.isEmpty {
+            if let passkeyRelyingPartyId,
+               data.passkeys.contains(where: { $0.rpID == passkeyRelyingPartyId }) {
+                // A passkey for the requested relying party ranks above any URL match
+                matchedEncryptedItems.append(.init(item: encryptedItem, matchScore: .max))
+            } else if matchResults.isEmpty {
                 notMatchedEncryptedItems.append(encryptedItem)
             } else {
                 let totalScore = matchResults.reduce(into: 0) { partialResult, next in
@@ -145,63 +149,7 @@ private extension FetchCredentials {
         let notMatchedItems = try await notMatchedEncryptedItems.sorted()
             .parallelMap { try $0.toItemUiModel(symmetricKey) }
 
-        logger.debug("Mapped \(encryptedItems.count) encrypted items for password autofill.")
-        logger.debug("\(vaults.count) vaults, \(searchableItems.count) searchable items")
-        logger.debug("\(matchedItems.count) matched items, \(notMatchedItems.count) not matched items")
-        return CredentialsFetchResult(userId: userId,
-                                      vaults: vaults,
-                                      searchableItems: searchableItems,
-                                      matchedItems: matchedItems,
-                                      notMatchedItems: notMatchedItems)
-    }
-}
-
-private extension FetchCredentials {
-    // swiftlint:disable:next function_parameter_count
-    func fetchPasskeys(userId: String,
-                       params: ASPasskeyCredentialRequestParameters,
-                       symmetricKey: SymmetricKey,
-                       vaults: [Share],
-                       encryptedItems: [SymmetricallyEncryptedItem],
-                       plan: Plan) async throws -> CredentialsFetchResult {
-        guard await arePasskeysAllowed(userId: userId) else {
-            logger.info("Passkeys are disabled by the organization of user \(userId)")
-            return CredentialsFetchResult(userId: userId,
-                                          vaults: vaults,
-                                          searchableItems: [],
-                                          matchedItems: [],
-                                          notMatchedItems: [])
-        }
-
-        var searchableItems = [SearchableItem]()
-        var matchedEncryptedItems = [SymmetricallyEncryptedItem]()
-        var notMatchedEncryptedItems = [SymmetricallyEncryptedItem]()
-
-        let allowedVaultIds = Set(vaults.autofillAllowedVaults.map(\.shareId))
-
-        for encryptedItem in encryptedItems {
-            let decryptedItem = try encryptedItem.getItemContent(symmetricKey: symmetricKey)
-            guard allowedVaultIds.contains(decryptedItem.shareId) || plan.planType != .free,
-                  let data = decryptedItem.loginItem,
-                  !data.passkeys.isEmpty else {
-                continue
-            }
-
-            searchableItems.append(SearchableItem(from: decryptedItem, allVaults: vaults))
-
-            if data.passkeys.map(\.rpID).contains(params.relyingPartyIdentifier) {
-                matchedEncryptedItems.append(encryptedItem)
-            } else {
-                notMatchedEncryptedItems.append(encryptedItem)
-            }
-        }
-
-        let matchedItems = try await matchedEncryptedItems.sorted()
-            .parallelMap { try $0.toItemUiModel(symmetricKey) }
-        let notMatchedItems = try await notMatchedEncryptedItems.sorted()
-            .parallelMap { try $0.toItemUiModel(symmetricKey) }
-
-        logger.debug("Mapped \(encryptedItems.count) encrypted items for passkey autofill.")
+        logger.debug("Mapped \(encryptedItems.count) encrypted items for autofill.")
         logger.debug("\(vaults.count) vaults, \(searchableItems.count) searchable items")
         logger.debug("\(matchedItems.count) matched items, \(notMatchedItems.count) not matched items")
         return CredentialsFetchResult(userId: userId,

@@ -22,15 +22,9 @@ import DesignSystem
 import SwiftUI
 
 public struct PasskeysDisabledView: View {
-    public enum Request: Sendable {
-        case registration, assertion
-    }
-
-    private let request: Request
     private let onCancel: () -> Void
 
-    public init(request: Request, onCancel: @escaping () -> Void) {
-        self.request = request
+    public init(onCancel: @escaping () -> Void) {
         self.onCancel = onCancel
     }
 
@@ -44,7 +38,7 @@ public struct PasskeysDisabledView: View {
                     Text("Passkeys are disabled", bundle: .module)
                         .font(.headline)
                         .foregroundStyle(PassColor.textNorm)
-                    message
+                    Text("Your organization doesn't allow saving passkeys in Proton Pass.", bundle: .module)
                         .multilineTextAlignment(.center)
                         .foregroundStyle(PassColor.textWeak)
                         .padding(.horizontal, 32)
@@ -61,33 +55,11 @@ public struct PasskeysDisabledView: View {
                 }
 
                 ToolbarItem(placement: .principal) {
-                    title
+                    Text("Create passkey", bundle: .module)
                         .fontWeight(.bold)
                         .foregroundStyle(PassColor.textNorm)
                 }
             }
-        }
-    }
-}
-
-private extension PasskeysDisabledView {
-    var title: Text {
-        switch request {
-        case .registration:
-            Text("Create passkey", bundle: .module)
-
-        case .assertion:
-            Text("AutoFill Passkey", bundle: .module)
-        }
-    }
-
-    var message: Text {
-        switch request {
-        case .registration:
-            Text("Your organization doesn't allow saving passkeys in Proton Pass.", bundle: .module)
-
-        case .assertion:
-            Text("Your organization doesn't allow using passkeys in Proton Pass.", bundle: .module)
         }
     }
 }

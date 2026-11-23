@@ -72,6 +72,7 @@ final class CredentialsViewModel: AutoFillViewModel<CredentialsFetchResult> {
     private let passkeyRequestParams: ASPasskeyCredentialRequestParameters?
     private let urls: [URL]
     private let mapServiceIdentifierToURL = dependency(\AutoFillUseCaseContainer.mapServiceIdentifierToURL)
+    private let arePasskeysAllowed = dependency(\UseCasesContainer.arePasskeysAllowed)
     let mode: CredentialsMode
 
     var domain: String {
@@ -87,11 +88,6 @@ final class CredentialsViewModel: AutoFillViewModel<CredentialsFetchResult> {
 
     @Published private(set) var matchedItems = [ItemUiModel]()
     @Published private(set) var notMatchedItemSections: FetchableObject<[SectionedItemUiModel]> = .fetching
-
-    var showNoPasskeys: Bool {
-        guard passkeyRequestParams != nil else { return false }
-        return results.allSatisfy(\.matchedItems.isEmpty)
-    }
 
     init(mode: CredentialsMode,
          users: [UserUiModel],
@@ -276,14 +272,19 @@ private extension CredentialsViewModel {
             throw PassError.itemNotFound(item)
         }
 
-        guard !loginData.passkeys.isEmpty else {
-            // Fallback to password autofill when no passkeys
+        // A site only accepts the passkeys that were created for it
+        let passkeys = await arePasskeysAllowed(userId: itemContent.userId)
+            ? loginData.passkeys.filter { $0.rpID == params.relyingPartyIdentifier }
+            : []
+
+        guard !passkeys.isEmpty else {
+            // Fallback to password autofill when no usable passkeys
             try await handlePasswordSelection(for: item, skipUrlAssociationCheck: skipUrlAssociationCheck)
             return
         }
 
-        if loginData.passkeys.count == 1,
-           let passkey = loginData.passkeys.first {
+        if passkeys.count == 1,
+           let passkey = passkeys.first {
             // Item has only 1 passkey => autofill right away
             try await autoFillPasskey(passkey,
                                       itemContent: itemContent,
@@ -295,7 +296,7 @@ private extension CredentialsViewModel {
             selectPasskeySheetInformation = .init(itemContent: itemContent,
                                                   identifiers: serviceIdentifiers,
                                                   params: params,
-                                                  passkeys: loginData.passkeys)
+                                                  passkeys: passkeys)
         }
     }
 }

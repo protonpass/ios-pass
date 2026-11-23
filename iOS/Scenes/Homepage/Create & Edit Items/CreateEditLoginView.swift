@@ -309,14 +309,12 @@ private extension CreateEditLoginView {
                               showPasswordGenerator.toggle()
                           })
 
-            if !viewModel.getClipboardContent().isEmpty {
-                PassDivider()
+            PassDivider()
 
-                ToolbarButton("Paste",
-                              titleBundle: .main,
-                              image: IconProvider.squares,
-                              action: { viewModel.pastePasswordFromClipboard() })
-            }
+            ToolbarButton("Paste",
+                          titleBundle: .main,
+                          image: IconProvider.squares,
+                          action: { viewModel.pastePasswordFromClipboard() })
         }
         .animationsDisabled()
     }

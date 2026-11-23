@@ -155,10 +155,10 @@ private extension CredentialProviderCoordinator {
         switch mode {
         case let .showAllLogins(identifiers, requestParams):
             logger.info("Starting show all logins mode with \(identifiers.count) service identifiers")
-            await handleShowAllLoginsMode(mode: .passwords,
-                                          users: users,
-                                          identifiers: identifiers,
-                                          passkeyRequestParams: requestParams)
+            handleShowAllLoginsMode(mode: .passwords,
+                                    users: users,
+                                    identifiers: identifiers,
+                                    passkeyRequestParams: requestParams)
 
         case let .checkAndAutoFill(request):
             logger.info("Starting check and autofill mode")
@@ -178,10 +178,10 @@ private extension CredentialProviderCoordinator {
 
         case let .showOneTimeCodes(identifiers):
             logger.info("Starting show one-time codes mode with \(identifiers.count) service identifiers")
-            await handleShowAllLoginsMode(mode: .oneTimeCodes,
-                                          users: users,
-                                          identifiers: identifiers,
-                                          passkeyRequestParams: nil)
+            handleShowAllLoginsMode(mode: .oneTimeCodes,
+                                    users: users,
+                                    identifiers: identifiers,
+                                    passkeyRequestParams: nil)
 
         case .arbitraryTextInsertion:
             logger.info("Starting arbitrary text insertion mode")
@@ -202,24 +202,12 @@ private extension CredentialProviderCoordinator {
     func handleShowAllLoginsMode(mode: CredentialsMode,
                                  users: [UserUiModel],
                                  identifiers: [ASCredentialServiceIdentifier],
-                                 passkeyRequestParams: ASPasskeyCredentialRequestParameters?) async {
+                                 passkeyRequestParams: ASPasskeyCredentialRequestParameters?) {
         guard let context else { return }
 
         guard userManager.activeUserId != nil else {
             showNotLoggedInView()
             return
-        }
-
-        if passkeyRequestParams != nil, !users.isEmpty {
-            let allowedUsers = await usersAllowingPasskeysAfterRefresh(users)
-            guard !Task.isCancelled else { return }
-            if allowedUsers.isEmpty {
-                showView(PasskeysDisabledView(request: .assertion, onCancel: { [weak self] in
-                    guard let self else { return }
-                    cancelAutoFill(reason: .userCanceled, context: context)
-                }))
-                return
-            }
         }
 
         var identifiers = identifiers
@@ -310,7 +298,7 @@ private extension CredentialProviderCoordinator {
         if !users.isEmpty, allowedUsers.isEmpty {
             // iOS offers no way to opt out of the system "save passkey to..." sheet,
             // so the request reaches us even when every organization forbids passkeys.
-            showView(PasskeysDisabledView(request: .registration, onCancel: { [weak self] in
+            showView(PasskeysDisabledView(onCancel: { [weak self] in
                 guard let self else { return }
                 cancelAutoFill(reason: .userCanceled, context: context)
             }))
