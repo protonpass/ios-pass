@@ -181,10 +181,8 @@ final class PasswordGeneratorViewModel {
         }
     }
 
-    func showPenalties() {
-        if !showingPenalties, mode != .autofill {
-            showingPenalties = true
-        }
+    func togglePenalties() {
+        showingPenalties.toggle()
     }
 
     func handleCta() {

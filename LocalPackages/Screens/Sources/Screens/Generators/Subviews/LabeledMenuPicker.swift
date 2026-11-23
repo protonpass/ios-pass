@@ -36,18 +36,13 @@ struct LabeledMenuPicker<Value: Hashable & Identifiable>: View {
             Spacer()
 
             Menu {
-                ForEach(options) { option in
-                    Button {
-                        selection = option
-                    } label: {
-                        HStack {
-                            Text(verbatim: optionLabel(option))
-                            Spacer()
-                            if selection == option {
-                                Image(systemName: "checkmark")
-                            }
-                        }
+                Picker(selection: $selection) {
+                    ForEach(options) { option in
+                        Text(verbatim: optionLabel(option))
+                            .tag(option)
                     }
+                } label: {
+                    Text(title, bundle: .module)
                 }
             } label: {
                 HStack {

@@ -40,11 +40,7 @@ struct CredentialsView: View {
             PassColor.backgroundNorm
                 .ignoresSafeArea()
 
-            if viewModel.showNoPasskeys {
-                NoPasskeysView(onCancel: viewModel.handleCancel)
-            } else {
-                stateViews
-            }
+            stateViews
         }
         .task {
             await viewModel.fetchItems()
