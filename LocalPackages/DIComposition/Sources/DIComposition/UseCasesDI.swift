@@ -863,11 +863,6 @@ public extension UseCasesContainer {
 // MARK: Data
 
 public extension UseCasesContainer {
-    var revokeCurrentSession: Factory<any RevokeCurrentSessionUseCase> {
-        self { RevokeCurrentSession(networkRepository: RepositoryContainer.shared.networkRepository(),
-                                    userManager: self.userManager) }
-    }
-
     var deleteLocalDataBeforeFullSync: Factory<any DeleteLocalDataBeforeFullSyncUseCase> {
         self { DeleteLocalDataBeforeFullSync(itemRepository: self.itemRepository,
                                              shareRepository: self.shareRepository,
@@ -1050,6 +1045,7 @@ public extension UseCasesContainer {
     @MainActor
     var logOutAllAccounts: Factory<any LogOutAllAccountsUseCase> {
         self { LogOutAllAccounts(userManager: self.userManager,
+                                 networkRepository: RepositoryContainer.shared.networkRepository(),
                                  syncEventLoop: self.syncEventLoop,
                                  preferencesManager: self.preferencesManager,
                                  removeUserLocalData: self.removeUserLocalData(),

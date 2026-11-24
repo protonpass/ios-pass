@@ -38,6 +38,7 @@ public extension LogOutAllAccountsUseCase {
 
 public final class LogOutAllAccounts: LogOutAllAccountsUseCase {
     private let userManager: any UserManagerProtocol
+    private let networkRepository: any NetworkRepositoryProtocol
     private let syncEventLoop: any SyncEventLoopProtocol
     private let preferencesManager: any PreferencesManagerProtocol
     private let removeUserLocalData: any RemoveUserLocalDataUseCase
@@ -50,6 +51,7 @@ public final class LogOutAllAccounts: LogOutAllAccountsUseCase {
     private let keychain: any KeychainProtocol
 
     public init(userManager: any UserManagerProtocol,
+                networkRepository: any NetworkRepositoryProtocol,
                 syncEventLoop: any SyncEventLoopProtocol,
                 preferencesManager: any PreferencesManagerProtocol,
                 removeUserLocalData: any RemoveUserLocalDataUseCase,
@@ -61,6 +63,7 @@ public final class LogOutAllAccounts: LogOutAllAccountsUseCase {
                 credentialManager: any CredentialManagerProtocol,
                 keychain: any KeychainProtocol) {
         self.userManager = userManager
+        self.networkRepository = networkRepository
         self.syncEventLoop = syncEventLoop
         self.preferencesManager = preferencesManager
         self.removeUserLocalData = removeUserLocalData
@@ -74,6 +77,7 @@ public final class LogOutAllAccounts: LogOutAllAccountsUseCase {
     }
 
     public func execute() async throws {
+        await revokeSessions()
         syncEventLoop.stop()
         syncEventLoop.reset()
         featureFlagsRepository.clearUserId()
@@ -103,5 +107,23 @@ public final class LogOutAllAccounts: LogOutAllAccountsUseCase {
         }
 
         try keychain.removeOrError(forKey: Constants.biometricStateKey)
+    }
+}
+
+private extension LogOutAllAccounts {
+    /// Ignores failures so that logging out still works offline
+    func revokeSessions() async {
+        // A session the backend invalidated has already lost its credentials: skipping it avoids
+        // sending the revocation through the unauthenticated API service
+        let userIds = userManager.allUserAccounts.value.map(\.user.ID)
+            .filter { authManager.getCredential(userId: $0) != nil }
+        await withTaskGroup { group in
+            for userId in userIds {
+                group.addTask { [weak self] in
+                    guard let self else { return }
+                    try? await networkRepository.revokeCurrentSession(userId: userId)
+                }
+            }
+        }
     }
 }

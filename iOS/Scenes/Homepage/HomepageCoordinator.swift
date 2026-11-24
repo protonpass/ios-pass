@@ -85,7 +85,6 @@ final class HomepageCoordinator: Coordinator, DeinitPrintable, FullSyncPresentin
     private var featureDiscoveryManager
 
     private let refreshFeatureFlags = dependency(\UseCasesContainer.refreshFeatureFlags)
-    let revokeCurrentSession = dependency(\UseCasesContainer.revokeCurrentSession)
     private let makeAccountSettingsUrl = dependency(\UseCasesContainer.makeAccountSettingsUrl)
     private let refreshUserSettings = dependency(\UseCasesContainer.refreshUserSettings)
     private let overrideSecuritySettings = dependency(\UseCasesContainer.overrideSecuritySettings)
@@ -1367,14 +1366,8 @@ extension HomepageCoordinator {
     }
 
     func handleFailedLocalAuthentication(_ errorMessage: String?) {
-        Task { [weak self] in
-            guard let self else { return }
-            logger.error("Failed to locally authenticate. Logging out.")
-            showLoadingHud()
-            await revokeCurrentSession()
-            hideLoadingHud()
-            delegate?.homepageCoordinatorDidFailLocallyAuthenticating(errorMessage)
-        }
+        logger.error("Failed to locally authenticate. Logging out.")
+        delegate?.homepageCoordinatorDidFailLocallyAuthenticating(errorMessage)
     }
 
     func presentChangePassword(mode: PasswordChangeModule.PasswordChangeMode) {
