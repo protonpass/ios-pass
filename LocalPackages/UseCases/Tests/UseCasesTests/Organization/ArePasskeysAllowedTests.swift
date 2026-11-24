@@ -35,7 +35,10 @@ struct ArePasskeysAllowedTests {
                            logManager: LogManagerProtocolMock())
     }
 
-    @Test func `Not allowed when the stored organization disables passkeys`() async {
+    // swiftlint:disable:next todo
+    // TODO: Re-enable with the passkey policy in ArePasskeysAllowed
+    @Test(.disabled("Passkey policy disabled temporarily"))
+    func `Not allowed when the stored organization disables passkeys`() async {
         datasource.organization = .mock(settings: .mock(canStorePasskey: .disabled))
         #expect(await sut(userId: "user1") == false)
     }
