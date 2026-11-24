@@ -78,6 +78,7 @@ final class HomepageCoordinator: Coordinator, DeinitPrintable, FullSyncPresentin
     @LazyInjected(\RepositoryContainer.shareRepository) var shareRepository
     @LazyInjected(\RepositoryContainer.passMonitorRepository) var passMonitorRepository
     @LazyInjected(\RepositoryContainer.aliasRepository) var aliasRepository
+    @LazyInjected(\RepositoryContainer.networkRepository) var networkRepository
     @LazyInjected(\RepositoryContainer.passwordHistoryRepository)
     private var passwordHistoryRepository
     @LazyInjected(\ServiceContainer.featureDiscoveryManager)

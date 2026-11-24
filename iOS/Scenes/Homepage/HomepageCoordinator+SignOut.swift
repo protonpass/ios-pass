@@ -61,6 +61,8 @@ extension HomepageCoordinator {
                 if userManager.allUserAccounts.value.count > 1 {
                     addTelemetryEvent(with: .multiAccountRemoveAccount)
                 }
+                // Must run before logOutUser drops the user's API service, and must not block logging out offline
+                try? await networkRepository.revokeCurrentSession(userId: userId)
                 if try await logOutUser(userId: userId) {
                     // Reset `appCoverView` when logging out from the last account
                     // because `appCoverView` is attached to the window level which outlives `HomepageCoordinator`
