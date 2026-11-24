@@ -119,7 +119,7 @@ private extension ShareElementView {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
 
-            if viewModel.isFreeUser {
+            if !viewModel.canCreatePublicLink {
                 PassIcon.passSubscriptionBadge
                     .resizable()
                     .scaledToFit()
@@ -128,10 +128,10 @@ private extension ShareElementView {
         }
         .contentShape(.rect)
         .onTapGesture {
-            if viewModel.isFreeUser {
-                viewModel.upsell(entryPoint: .secureLink)
-            } else {
+            if viewModel.canCreatePublicLink {
                 viewModel.secureLinkSharing()
+            } else {
+                viewModel.upsell(entryPoint: .secureLink)
             }
         }
         .padding()

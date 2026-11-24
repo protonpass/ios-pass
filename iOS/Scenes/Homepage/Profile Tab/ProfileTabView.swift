@@ -391,10 +391,10 @@ struct ProfileTabView: View {
 
     @ViewBuilder
     private var secureLinkSection: some View {
-        let isFreeUser = viewModel.plan?.isFreeUser
+        let canCreatePublicLink = viewModel.plan?.publicLinkCreationAllowed
         VStack(spacing: 0) {
             OptionRow(action: {
-                          if let isFreeUser, isFreeUser {
+                          if canCreatePublicLink == false {
                               viewModel.upsell(entryPoint: .secureLink)
                           } else {
                               viewModel.showSecureLinkList()
@@ -408,7 +408,7 @@ struct ProfileTabView: View {
 
                               Spacer()
 
-                              if let isFreeUser, !isFreeUser, let secureLinks = viewModel.secureLinks {
+                              if canCreatePublicLink == true, let secureLinks = viewModel.secureLinks {
                                   CapsuleCounter(count: secureLinks.count,
                                                  foregroundStyle: PassColor.textNorm,
                                                  background: PassColor.backgroundMedium)
@@ -416,7 +416,7 @@ struct ProfileTabView: View {
                           }
                       },
                       trailing: {
-                          if let isFreeUser, isFreeUser {
+                          if canCreatePublicLink == false {
                               PassIcon.passSubscriptionBadge
                                   .resizable()
                                   .scaledToFit()

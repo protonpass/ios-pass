@@ -32,6 +32,7 @@ final class ShareElementViewModel: ObservableObject {
     @Published private(set) var isFreeUser = true
     @Published private(set) var itemSharingAllowed = true
     @Published private(set) var publicLinkAllowed = true
+    @Published private(set) var canCreatePublicLink = false
 
     let share: Share
     let itemContent: ItemContent
@@ -39,6 +40,7 @@ final class ShareElementViewModel: ObservableObject {
     private let router = dependency(\RouterContainer.mainUIKitSwiftUIRouter)
     private let setShareInviteVault = dependency(\UseCasesContainer.setShareInviteVault)
     private let upgradeChecker = dependency(\ServiceContainer.upgradeChecker)
+    private let accessRepository = dependency(\RepositoryContainer.accessRepository)
     @LazyInjected(\RepositoryContainer.shareRepository) private var shareRepository
     @LazyInjected(\ServiceContainer.userManager) var userManager
     @LazyInjected(\RepositoryContainer.organizationRepository)
@@ -74,6 +76,7 @@ final class ShareElementViewModel: ObservableObject {
             guard let self else { return }
             do {
                 isFreeUser = try await upgradeChecker.isFreeUser()
+                canCreatePublicLink = try await accessRepository.getPlan(userId: nil).publicLinkCreationAllowed
             } catch {
                 router.display(element: .displayErrorBanner(error))
             }
