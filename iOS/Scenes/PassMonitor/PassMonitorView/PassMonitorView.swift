@@ -213,7 +213,7 @@ private extension PassMonitorView {
             }
 
             if let weaknessStats = viewModel.weaknessStats {
-                if viewModel.isFreeUser {
+                if !viewModel.isSentinelEligible {
                     passMonitorRow(rowType: .upsell,
                                    title: "Proton Sentinel",
                                    subTitle: "Advanced account protection program",

@@ -36,7 +36,7 @@ final class PassMonitorViewModel: ObservableObject {
     @Published private(set) var weaknessStats: WeaknessStats?
     @Published private(set) var breaches: UserBreaches?
     @Published private(set) var numberOfBreaches = 0
-    @Published private(set) var isFreeUser = false
+    @Published private(set) var isSentinelEligible = false
     @Published private(set) var plan: Plan?
     @Published var isSentinelActive = false
     @Published private(set) var updatingSentinel = false
@@ -44,7 +44,7 @@ final class PassMonitorViewModel: ObservableObject {
     @Published private(set) var latestBreachInfo: LatestBreachDomainInfo?
 
     private let logger = dependency(\ToolingContainer.logger)
-    private let upgradeChecker = dependency(\ServiceContainer.upgradeChecker)
+    private let userSettingsRepository = dependency(\RepositoryContainer.userSettingsRepository)
     private let router = dependency(\RouterContainer.mainUIKitSwiftUIRouter)
     private let passMonitorRepository = dependency(\RepositoryContainer.passMonitorRepository)
     private let monitorStateStream = dependency(\DataContainer.monitorStateStream)
@@ -100,7 +100,7 @@ final class PassMonitorViewModel: ObservableObject {
     }
 
     func sentinelSheetAction() {
-        if isFreeUser {
+        if !isSentinelEligible {
             upsell(entryPoint: .sentinel)
         } else {
             showSentinelSheet = false
@@ -241,7 +241,9 @@ private extension PassMonitorViewModel {
                 return
             }
             do {
-                isFreeUser = try await upgradeChecker.isFreeUser()
+                let userId = try await userManager.getActiveUserId()
+                let settings = await userSettingsRepository.getSettings(for: userId)
+                isSentinelEligible = settings.highSecurity.eligible
                 plan = try await accessRepository.getPlan(userId: nil)
                 isSentinelActive = await getSentinelStatus()
                 await refresh()
