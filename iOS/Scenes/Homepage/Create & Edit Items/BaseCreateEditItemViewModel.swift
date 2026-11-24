@@ -991,12 +991,6 @@ extension BaseCreateEditItemViewModel: FileAttachmentsEditHandler {
         router.present(for: .upselling(config))
     }
 
-    func upgradeFileAttachments() {
-        let plan = accessRepository.access.value?.access.plan.internalName ?? ""
-        let url = "https://account.proton.me/pass/dashboard?plan=\(plan)&target=compare"
-        router.navigate(to: .urlPage(urlString: url))
-    }
-
     func showLoadingIndicator() {
         router.display(element: .globalLoading(shouldShow: true))
     }

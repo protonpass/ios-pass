@@ -42,7 +42,6 @@ public protocol FileAttachmentsEditHandler: AnyObject {
     func retryUpload(attachment: FileAttachmentUiModel)
     func deleteAllAttachments()
     func upsellFileAttachments()
-    func upgradeFileAttachments()
     func showLoadingIndicator()
     func hideLoadingIndicator()
 }
@@ -144,7 +143,7 @@ public struct FileAttachmentsEditSection: View {
                     B2BUpsellBanner(canUpgrade: canUpgrade,
                                     linkColor: handler.fileAttachmentsSectionPrimaryColor,
                                     backgroundColor: handler.fileAttachmentsSectionSecondaryColor,
-                                    onUpgrade: handler.upgradeFileAttachments)
+                                    onUpgrade: handler.upsellFileAttachments)
                 } else {
                     FileAttachmentsButton(handler: handler)
                         .opacityReduced(isUploading)

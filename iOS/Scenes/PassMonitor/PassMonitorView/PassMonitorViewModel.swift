@@ -27,7 +27,6 @@ import DIComposition
 import Entities
 import FactoryKit
 import Foundation
-import Macro
 import Screens
 import UIKit
 
@@ -116,24 +115,8 @@ final class PassMonitorViewModel: ObservableObject {
         plan?.monitorAccess(for: kind) ?? .allowed
     }
 
-    func upsell(entryPoint: UpsellEntry, access: FeatureAccess = .upsell) {
-        switch access {
-        case .allowed:
-            return
-
-        case .upsell:
-            router.present(for: .upselling(entryPoint.defaultConfiguration))
-
-        case .b2bUpsell(canUpgrade: true):
-            let plan = plan?.internalName ?? ""
-            router.navigate(to: .urlPage(urlString:
-                "https://account.proton.me/pass/dashboard?plan=\(plan)&target=compare"))
-
-        case .b2bUpsell(canUpgrade: false):
-            let message =
-                #localized("This feature is not supported in your plan. Contact your admin to gain access.")
-            router.display(element: .infosMessage(message))
-        }
+    func upsell(entryPoint: UpsellEntry) {
+        router.present(for: .upselling(entryPoint.defaultConfiguration))
     }
 }
 

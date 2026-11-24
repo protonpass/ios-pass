@@ -376,8 +376,7 @@ private extension PassMonitorView {
                                   titleColor: PassColor.textInvert,
                                   backgroundColor: isBreached ? PassColor
                                       .passwordInteractionNormMajor2 : PassColor.interactionNormMajor2,
-                                  action: { viewModel.upsell(entryPoint: .darkWebMonitorNoBreach,
-                                                             access: viewModel.darkWebMonitorAccess) })
+                                  action: { viewModel.upsell(entryPoint: .darkWebMonitorNoBreach) })
                     .padding(.bottom, DesignConstant.sectionPadding)
             }
             passPlusBadge
@@ -473,7 +472,7 @@ private extension PassMonitorView {
                            title: kind.dashboardTitle,
                            subTitle: kind.dashboardSubtitle,
                            badge: true,
-                           action: { viewModel.upsell(entryPoint: kind.upsellEntry, access: access) })
+                           action: { viewModel.upsell(entryPoint: kind.upsellEntry) })
         } else {
             passMonitorRow(rowType: kind.toSecureRowType(count),
                            title: kind.dashboardTitle,
