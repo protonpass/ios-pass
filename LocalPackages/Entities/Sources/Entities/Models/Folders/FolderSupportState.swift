@@ -27,7 +27,7 @@ public enum FolderSupportState: Sendable {
     case supportedButShouldUpsell
     /// Flag is enabled and plan fully allows
     case supportedAndAllowed
-    /// Flag is enabled but plan doesn't allow (e.g Pass Essentials)
+    /// Flag is enabled but plan doesn't allow and upsell is hidden
     case supportedButNotAllowed
 
     public init(flagEnabled: Bool, plan: Plan?) {
@@ -37,10 +37,10 @@ public enum FolderSupportState: Sendable {
         }
         self = if plan.folderAllowed {
             .supportedAndAllowed
-        } else if plan.hideUpgrade {
-            .supportedButNotAllowed
-        } else {
+        } else if plan.shouldUpsell {
             .supportedButShouldUpsell
+        } else {
+            .supportedButNotAllowed
         }
     }
 
@@ -64,6 +64,21 @@ public enum FolderSupportState: Sendable {
         if case .supportedButShouldUpsell = self {
             true
         } else {
+            false
+        }
+    }
+
+    /// Whether the create folder call to action can be shown, either to create or to upsell.
+    /// The upsell ignores `limits` because plans without folders may come with zero limits.
+    public func canOfferFolderCreation(in content: ShareContent, limits: FolderLimits) -> Bool {
+        switch self {
+        case .supportedAndAllowed:
+            content.canAddFolder(in: content.id, limits: limits)
+
+        case .supportedButShouldUpsell:
+            !content.isReadOnly
+
+        case .notSupported, .supportedButNotAllowed:
             false
         }
     }

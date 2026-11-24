@@ -50,7 +50,25 @@ public enum FeatureAccess: Sendable, Equatable {
     case b2bUpsell(canUpgrade: Bool)
 }
 
+public enum UpsellAudience: Sendable {
+    case none
+    case free
+    case admin
+    case member
+}
+
 public extension Plan {
+    var upsellAudience: UpsellAudience {
+        if b2bUpsell {
+            return manageSubscription ? .admin : .member
+        }
+        return isFreeUser && !hideUpgrade ? .free : .none
+    }
+
+    var shouldUpsell: Bool {
+        upsellAudience != .none
+    }
+
     var fileAttachmentsAccess: FeatureAccess {
         access(allowed: storageAllowed)
     }

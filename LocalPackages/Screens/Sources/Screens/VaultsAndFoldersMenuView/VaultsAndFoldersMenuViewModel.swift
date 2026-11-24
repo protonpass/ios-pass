@@ -235,11 +235,8 @@ public final class VaultsAndFoldersMenuViewModel: DeinitPrintable {
         content.canAddFolder(in: folder.folderId, limits: folderLimits)
     }
 
-    /// Whether the create folder call to action can be shown, either to create or to upsell
     func canOfferFolderCreation(in content: ShareContent) -> Bool {
-        guard folderSupportState.canCreateAndModifyFolders || folderSupportState.shouldUpsell else { return false
-        }
-        return content.canAddFolder(in: content.id, limits: folderLimits)
+        folderSupportState.canOfferFolderCreation(in: content, limits: folderLimits)
     }
 }
 

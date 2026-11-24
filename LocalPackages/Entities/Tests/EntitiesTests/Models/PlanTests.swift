@@ -86,6 +86,28 @@ struct PlanTests {
         let plan = Plan.mock(manageSubscription: false, monitorDarkWeb: false, b2bUpsell: true)
         #expect(plan.darkWebMonitorAccess == .b2bUpsell(canUpgrade: false))
     }
+
+    @Test(arguments: [
+        ("free", false, false, false, UpsellAudience.free),
+        ("free", true, false, false, .none),
+        ("plus", false, false, false, .none),
+        ("business", false, true, true, .admin),
+        ("business", false, true, false, .member),
+        ("business", true, true, true, .admin),
+        ("business", true, true, false, .member)
+    ])
+    func `upsell audience follows plan type and b2b flags`(type: String,
+                                                           hideUpgrade: Bool,
+                                                           b2bUpsell: Bool,
+                                                           manageSubscription: Bool,
+                                                           expected: UpsellAudience) {
+        let sut = Plan.mock(type: type,
+                            hideUpgrade: hideUpgrade,
+                            manageSubscription: manageSubscription,
+                            b2bUpsell: b2bUpsell)
+        #expect(sut.upsellAudience == expected)
+        #expect(sut.shouldUpsell == (expected != .none))
+    }
 }
 
 private extension PlanTests {

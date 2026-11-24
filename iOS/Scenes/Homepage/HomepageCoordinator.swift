@@ -1270,16 +1270,22 @@ extension HomepageCoordinator {
     }
 
     func startUpgradeFlow() {
-        if let plan = accessRepository.access.value?.access.plan, plan.b2bUpsell {
-            if plan.manageSubscription {
+        if let plan = accessRepository.access.value?.access.plan {
+            switch plan.upsellAudience {
+            case .admin:
                 urlOpener.open(urlString:
                     "https://account.proton.me/pass/dashboard?plan=\(plan.internalName)&target=compare")
-            } else {
+                return
+
+            case .member:
                 let message =
                     #localized("This feature is not supported in your plan. Contact your admin to gain access.")
                 bannerManager.displayBottomInfoMessage(message)
+                return
+
+            case .free, .none:
+                break
             }
-            return
         }
         dismissAllViewControllers(animated: true) { [weak self] in
             guard let self else { return }

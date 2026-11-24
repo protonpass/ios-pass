@@ -43,20 +43,63 @@ struct FolderSupportStateTests {
     }
 
     @Test(arguments: [
-        (true, false, true, false),
-        (false, false, false, true),
-        (false, true, false, false)
+        ("plus", true, true, false, true, false),
+        ("free", false, false, false, false, true),
+        ("free", false, true, false, false, false),
+        ("plus", false, true, false, false, false),
+        ("business", false, true, true, false, true)
     ])
-    func `plan drives support once the flag is on`(folderAllowed: Bool,
+    func `plan drives support once the flag is on`(type: String,
+                                                   folderAllowed: Bool,
                                                    hideUpgrade: Bool,
+                                                   b2bUpsell: Bool,
                                                    canCreateAndModifyFolders: Bool,
                                                    shouldUpsell: Bool) {
         let sut = FolderSupportState(flagEnabled: true,
-                                     plan: .mock(hideUpgrade: hideUpgrade,
-                                                 folderAllowed: folderAllowed))
+                                     plan: .mock(type: type,
+                                                 hideUpgrade: hideUpgrade,
+                                                 folderAllowed: folderAllowed,
+                                                 b2bUpsell: b2bUpsell))
 
         #expect(sut.isSupported)
         #expect(sut.canCreateAndModifyFolders == canCreateAndModifyFolders)
         #expect(sut.shouldUpsell == shouldUpsell)
     }
+
+    @Test func `folder creation upsell is offered whatever the folder limits`() {
+        let sut = FolderSupportState(flagEnabled: true, plan: .mock(type: "free", folderAllowed: false))
+        let content = ShareContent(share: .random(shareRoleID: ShareRole.manager.rawValue), elements: [])
+
+        #expect(sut.canOfferFolderCreation(in: content, limits: .zero))
+    }
+
+    @Test func `folder creation is never offered in read only vaults`() {
+        let content = ShareContent(share: .random(shareRoleID: ShareRole.read.rawValue), elements: [])
+
+        #expect(!FolderSupportState(flagEnabled: true, plan: .mock(type: "free", folderAllowed: false))
+            .canOfferFolderCreation(in: content, limits: .unlimited))
+        #expect(!FolderSupportState(flagEnabled: true, plan: .mock(folderAllowed: true))
+            .canOfferFolderCreation(in: content, limits: .unlimited))
+    }
+
+    @Test func `allowed plans are offered folder creation only within limits`() {
+        let sut = FolderSupportState(flagEnabled: true, plan: .mock(folderAllowed: true))
+        let content = ShareContent(share: .random(shareRoleID: ShareRole.manager.rawValue), elements: [])
+
+        #expect(sut.canOfferFolderCreation(in: content, limits: .unlimited))
+        #expect(!sut.canOfferFolderCreation(in: content, limits: .zero))
+    }
+
+    @Test(arguments: [(true, true), (false, false)])
+    func `plans hiding upgrades are offered nothing`(folderAllowed: Bool, offered: Bool) {
+        let sut = FolderSupportState(flagEnabled: true, plan: .mock(hideUpgrade: true, folderAllowed: folderAllowed))
+        let content = ShareContent(share: .random(shareRoleID: ShareRole.manager.rawValue), elements: [])
+
+        #expect(sut.canOfferFolderCreation(in: content, limits: .unlimited) == offered)
+    }
+}
+
+private extension FolderLimits {
+    static var zero: Self { .init(maxFoldersPerVault: 0, maxFoldersPerLayer: 0, maxFolderDepth: 0) }
+    static var unlimited: Self { .init(maxFoldersPerVault: 100, maxFoldersPerLayer: 100, maxFolderDepth: 10) }
 }

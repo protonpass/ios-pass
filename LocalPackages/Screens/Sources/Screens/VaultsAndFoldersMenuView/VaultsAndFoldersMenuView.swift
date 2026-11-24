@@ -157,8 +157,8 @@ public struct VaultsAndFoldersMenuView: View {
 
     var mainListView: some View {
         VStack(alignment: .leading) {
-            if viewModel.plan?.hideUpgrade == false {
-                UpsellRow(onUpgrade: viewModel.upgradeSubscription)
+            if let plan = viewModel.plan, plan.shouldUpsell {
+                UpsellRow(isFreeUser: plan.upsellAudience == .free, onUpgrade: viewModel.upgradeSubscription)
             }
             VaultsScrollView(viewModel: viewModel)
             VaultListBottomBar(viewModel: viewModel)

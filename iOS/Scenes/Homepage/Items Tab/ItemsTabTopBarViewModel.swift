@@ -100,7 +100,7 @@ final class ItemsTabTopBarViewModel: ObservableObject {
     }
 
     var shouldUpsell: Bool {
-        plan?.hideUpgrade == false
+        plan?.shouldUpsell ?? false
     }
 
     var selectable: Bool {
