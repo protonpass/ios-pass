@@ -1913,7 +1913,8 @@ extension HomepageCoordinator {
                 homepageTabDelegate?.change(tab: .items)
                 increaseCreatedItemsCountAndAskForReviewIfNecessary()
 
-                try? await postbackConversionValue(.firstAction)
+                let isPaidUser = await (try? accessRepository.getPlan(userId: userId).isFreeUser) == false
+                try? await postbackConversionValue(isPaidUser ? [.firstAction, .paidSubscription] : .firstAction)
             } catch {
                 bannerManager.displayTopErrorMessage(error)
             }
