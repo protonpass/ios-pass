@@ -69,8 +69,6 @@ final class UrlOpener {
     }
 
     private func fallback(url: URL) {
-        if UIApplication.shared.canOpenURL(url) {
-            UIApplication.shared.open(url)
-        }
+        UIApplication.shared.open(url)
     }
 }
