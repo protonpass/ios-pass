@@ -1913,12 +1913,7 @@ extension HomepageCoordinator {
                 homepageTabDelegate?.change(tab: .items)
                 increaseCreatedItemsCountAndAskForReviewIfNecessary()
 
-                // MMP conversion postback, best effort
-                if let isFreeUser = try? await accessRepository.getPlan(userId: userId).isFreeUser {
-                    try? await postbackConversionValue(isFreeUser ? 3 : 61,
-                                                       coarseValue: isFreeUser ? .medium : .high,
-                                                       lockPostback: !isFreeUser)
-                }
+                try? await postbackConversionValue(.firstAction)
             } catch {
                 bannerManager.displayTopErrorMessage(error)
             }

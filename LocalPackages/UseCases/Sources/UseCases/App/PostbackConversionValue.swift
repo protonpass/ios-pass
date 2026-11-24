@@ -20,58 +20,58 @@
 //
 
 import AdAttributionKit
+import Entities
+import Foundation
 import StoreKit
 
-public enum CoarseConversionValue: Sendable {
-    case low, medium, high
-}
-
 public protocol PostbackConversionValueUseCase: Sendable {
-    func execute(_ fineValue: Int,
-                 coarseValue: CoarseConversionValue,
-                 lockPostback: Bool) async throws
+    func execute(_ event: ConversionValue) async throws
 }
 
 public extension PostbackConversionValueUseCase {
-    func callAsFunction(_ fineValue: Int,
-                        coarseValue: CoarseConversionValue,
-                        lockPostback: Bool) async throws {
-        try await execute(fineValue, coarseValue: coarseValue, lockPostback: lockPostback)
+    func callAsFunction(_ event: ConversionValue) async throws {
+        try await execute(event)
     }
 
     /// Non-async variant to use in non async context
-    func callAsFunction(_ fineValue: Int,
-                        coarseValue: CoarseConversionValue,
-                        lockPostback: Bool) {
+    func callAsFunction(_ event: ConversionValue) {
         Task {
-            try? await execute(fineValue, coarseValue: coarseValue, lockPostback: lockPostback)
+            try? await execute(event)
         }
     }
 }
 
-public final class PostbackConversionValue: PostbackConversionValueUseCase {
-    public init() {}
+/// Actor so concurrent events can't lose each other's flags in the read-merge-save.
+public actor PostbackConversionValue: PostbackConversionValueUseCase {
+    private let userDefaults: UserDefaults
+    private let key = "skanConversionValue"
 
-    public func execute(_ fineValue: Int,
-                        coarseValue: CoarseConversionValue,
-                        lockPostback: Bool) async throws {
+    public init(userDefaults: UserDefaults) {
+        self.userDefaults = userDefaults
+    }
+
+    public func execute(_ event: ConversionValue) async throws {
+        let value = ConversionValue(rawValue: userDefaults.integer(forKey: key)).union(event)
+        // Saved before sending so a failed update is still carried by the next event
+        userDefaults.set(value.rawValue, forKey: key)
+
         // swiftlint:disable:next todo
         // TODO: Use AdAttributionKit instead of StoreKit's SKAdNetwork
 
         // StoreKit's SKAdNetwork is deprecated but our ad networks
         // haven't fully supported AdAttributionKit so we keep this around
-        try await SKAdNetwork.updatePostbackConversionValue(fineValue,
-                                                            coarseValue: coarseValue.skAdNetworkValue,
-                                                            lockWindow: lockPostback)
+        try await SKAdNetwork.updatePostbackConversionValue(value.rawValue,
+                                                            coarseValue: value.coarseValue.skAdNetworkValue,
+                                                            lockWindow: value.locksPostback)
         // Enable this after removing StoreKit's SKAdNetwork
 //        guard #available(iOS 17.4, *) else { return }
-//        try await Postback.updateConversionValue(fineValue,
-//                                                 coarseConversionValue: coarseValue.adAttributionKitValue,
-//                                                 lockPostback: lockPostback)
+//        try await Postback.updateConversionValue(value.rawValue,
+//                                                 coarseConversionValue: value.coarseValue.adAttributionKitValue,
+//                                                 lockPostback: value.locksPostback)
     }
 }
 
-private extension CoarseConversionValue {
+private extension Entities.CoarseConversionValue {
     var skAdNetworkValue: SKAdNetwork.CoarseConversionValue {
         switch self {
         case .low: .low
