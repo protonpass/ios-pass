@@ -23,7 +23,7 @@ import Foundation
 public enum FolderSupportState: Sendable {
     /// Flag is not enabled
     case notSupported
-    /// Flag is enabled but plan doesn't and upsell is needed (e.g free users)
+    /// Flag is enabled but plan doesn't and upsell is needed
     case supportedButShouldUpsell
     /// Flag is enabled and plan fully allows
     case supportedAndAllowed
@@ -37,10 +37,10 @@ public enum FolderSupportState: Sendable {
         }
         self = if plan.folderAllowed {
             .supportedAndAllowed
-        } else if plan.shouldUpsell {
-            .supportedButShouldUpsell
-        } else {
+        } else if plan.hideUpgrade {
             .supportedButNotAllowed
+        } else {
+            .supportedButShouldUpsell
         }
     }
 

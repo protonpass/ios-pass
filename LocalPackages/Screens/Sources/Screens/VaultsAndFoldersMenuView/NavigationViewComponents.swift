@@ -297,7 +297,7 @@ struct UpsellRow: View {
                 .frame(width: 20, height: 20)
                 .scaledToFit()
                 .foregroundStyle(PassColor.interactionNormMajor2)
-            Text("Upgrade to Pass Plus", bundle: .module)
+            Text("Upgrade", bundle: .module)
                 .foregroundStyle(PassColor.textNorm)
                 .frame(maxWidth: .infinity, alignment: .leading)
             IconProvider.chevronRight

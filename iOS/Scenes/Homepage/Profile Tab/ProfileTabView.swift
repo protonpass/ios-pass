@@ -180,7 +180,7 @@ struct ProfileTabView: View {
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         ToolbarItem(placement: .topBarTrailing) {
-            if viewModel.plan?.shouldUpsell == true {
+            if viewModel.plan?.hideUpgrade == false {
                 CapsuleLabelButton(icon: PassIcon.diamond,
                                    title: #localized("Upgrade"),
                                    titleColor: PassColor.interactionNorm,

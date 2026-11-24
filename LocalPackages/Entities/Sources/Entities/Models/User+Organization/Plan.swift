@@ -83,10 +83,6 @@ public struct Plan: Decodable, Hashable, Sendable {
         (trialEnd ?? 0) > 0
     }
 
-    public var shouldUpsell: Bool {
-        isFreeUser && !hideUpgrade
-    }
-
     public var folderLimits: FolderLimits? {
         guard let folderMaxCount,
               let folderMaxChildren,

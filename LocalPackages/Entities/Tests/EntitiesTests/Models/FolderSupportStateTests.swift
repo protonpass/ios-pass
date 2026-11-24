@@ -43,17 +43,16 @@ struct FolderSupportStateTests {
     }
 
     @Test(arguments: [
-        ("plus", true, true, false),
-        ("free", false, false, true),
-        ("business", false, false, false)
+        (true, false, true, false),
+        (false, false, false, true),
+        (false, true, false, false)
     ])
-    func `plan drives support once the flag is on`(type: String,
-                                                   folderAllowed: Bool,
+    func `plan drives support once the flag is on`(folderAllowed: Bool,
+                                                   hideUpgrade: Bool,
                                                    canCreateAndModifyFolders: Bool,
                                                    shouldUpsell: Bool) {
         let sut = FolderSupportState(flagEnabled: true,
-                                     plan: .mock(type: type,
-                                                 trialEnd: 0,
+                                     plan: .mock(hideUpgrade: hideUpgrade,
                                                  folderAllowed: folderAllowed))
 
         #expect(sut.isSupported)

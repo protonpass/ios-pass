@@ -243,7 +243,7 @@ struct AccountView: View {
                          accessibilityLabel: viewModel.isShownAsSheet ? "Close" : "Go back",
                          action: { viewModel.goBack() })
         }
-        if viewModel.plan?.shouldUpsell == true {
+        if viewModel.plan?.hideUpgrade == false {
             ToolbarItem(placement: .topBarTrailing) {
                 CapsuleLabelButton(icon: PassIcon.diamond,
                                    title: #localized("Upgrade"),
