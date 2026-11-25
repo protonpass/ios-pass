@@ -1603,11 +1603,11 @@ extension HomepageCoordinator {
             guard let self else { return }
             do {
                 let plan = try await accessRepository.getPlan(userId: nil)
-                if plan.isFreeUser {
-                    startUpsellingFlow(configuration: .default, dismissal: .all)
-                } else {
+                if plan.itemHistory {
                     let view = ItemHistoryView(viewModel: ItemHistoryViewModel(item: item))
                     present(view)
+                } else if plan.shouldUpsell {
+                    startUpsellingFlow(configuration: .default, dismissal: .all)
                 }
             } catch {
                 handle(error: error)
