@@ -483,7 +483,7 @@ public extension UseCasesContainer {
     }
 
     var postbackConversionValue: Factory<any PostbackConversionValueUseCase> {
-        self { PostbackConversionValue() }
+        self { PostbackConversionValue(userDefaults: .standard) }
     }
 
     var setUpAppearances: Factory<any SetUpAppearancesUseCase> {

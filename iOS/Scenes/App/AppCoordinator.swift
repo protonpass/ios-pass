@@ -123,7 +123,7 @@ final class AppCoordinator {
         try? keychain.removeOrError(forKey: AuthManager.storageKey)
         Task { [weak self] in
             guard let self else { return }
-            try? await postbackConversionValue(0, coarseValue: .low, lockPostback: false)
+            try? await postbackConversionValue([])
             try? await localUserDataDatasource.removeAll()
         }
     }
@@ -455,13 +455,13 @@ private extension AppCoordinator {
 // MARK: - WelcomeCoordinatorDelegate
 
 extension AppCoordinator: WelcomeCoordinatorDelegate {
-    func welcomeCoordinator(didFinishWith userData: LoginData, isSignUp: Bool) {
+    func welcomeCoordinator(didFinishWith userData: LoginData) {
         if userData.scopes.contains(where: { $0 == "pass" }) {
             appStateObserver.updateAppState(.manuallyLoggedIn(userData, extraPassword: false))
         } else {
             showExtraPasswordLockScreen(userData)
         }
-        postbackConversionValue(isSignUp ? 2 : 1, coarseValue: .low, lockPostback: false)
+        postbackConversionValue(.signedIn)
     }
 }
 

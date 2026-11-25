@@ -34,7 +34,7 @@ import SwiftUI
 
 @MainActor
 protocol WelcomeCoordinatorDelegate: AnyObject {
-    func welcomeCoordinator(didFinishWith loginData: LoginData, isSignUp: Bool)
+    func welcomeCoordinator(didFinishWith loginData: LoginData)
 }
 
 @MainActor
@@ -166,10 +166,10 @@ private extension WelcomeCoordinator {
 }
 
 private extension WelcomeCoordinator {
-    func handle(logInData: LoginData, isSignUp: Bool) {
+    func handle(logInData: LoginData) {
         // Have to refresh `logInAndSignUp` in case `logInData` is ignored and user has to authenticate again.
         logInAndSignUp = makeLoginAndSignUp()
-        delegate?.welcomeCoordinator(didFinishWith: logInData, isSignUp: isSignUp)
+        delegate?.welcomeCoordinator(didFinishWith: logInData)
     }
 
     func handle(_ result: LoginResult) {
@@ -177,13 +177,9 @@ private extension WelcomeCoordinator {
         case .dismissed:
             return
 
-        case let .loggedIn(logInData):
+        case let .loggedIn(logInData), let .signedUp(logInData):
             logInAndSignUp = makeLoginAndSignUp()
-            handle(logInData: logInData, isSignUp: false)
-
-        case let .signedUp(logInData):
-            logInAndSignUp = makeLoginAndSignUp()
-            handle(logInData: logInData, isSignUp: true)
+            handle(logInData: logInData)
         }
     }
 }

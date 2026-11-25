@@ -114,6 +114,7 @@ final class OnboardingViewModel {
     private let apiManager = dependency(\ToolingContainer.apiManager)
     private let getFeatureFlagStatus = dependency(\UseCasesContainer.getFeatureFlagStatus)
     private let transactionsObserver = dependency(\ToolingContainer.transactionsObserver)
+    private let postbackConversionValue = dependency(\UseCasesContainer.postbackConversionValue)
 
     private var plansManager: ProtonPlansManager?
     private let logger: Logger
@@ -300,7 +301,9 @@ extension OnboardingViewModel {
             assertionFailure("Failed to parse product")
             return
         }
-        _ = try await manager.purchase(product)
+        if try await manager.purchase(product) != nil {
+            try? await postbackConversionValue(.subscription(productId: product.id))
+        }
         try await accessRepository.refreshAccess(userId: nil)
     }
 
