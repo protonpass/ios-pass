@@ -455,7 +455,7 @@ private extension AppCoordinator {
 // MARK: - WelcomeCoordinatorDelegate
 
 extension AppCoordinator: WelcomeCoordinatorDelegate {
-    func welcomeCoordinator(didFinishWith userData: LoginData, isSignUp: Bool) {
+    func welcomeCoordinator(didFinishWith userData: LoginData) {
         if userData.scopes.contains(where: { $0 == "pass" }) {
             appStateObserver.updateAppState(.manuallyLoggedIn(userData, extraPassword: false))
         } else {

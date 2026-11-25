@@ -54,20 +54,9 @@ public actor PostbackConversionValue: PostbackConversionValueUseCase {
         let value = ConversionValue(rawValue: userDefaults.integer(forKey: key)).union(event)
         // Saved before sending so a failed update is still carried by the next event
         userDefaults.set(value.rawValue, forKey: key)
-
-        // swiftlint:disable:next todo
-        // TODO: Use AdAttributionKit instead of StoreKit's SKAdNetwork
-
-        // StoreKit's SKAdNetwork is deprecated but our ad networks
-        // haven't fully supported AdAttributionKit so we keep this around
         try await SKAdNetwork.updatePostbackConversionValue(value.rawValue,
                                                             coarseValue: value.coarseValue.skAdNetworkValue,
                                                             lockWindow: value.locksPostback)
-        // Enable this after removing StoreKit's SKAdNetwork
-//        guard #available(iOS 17.4, *) else { return }
-//        try await Postback.updateConversionValue(value.rawValue,
-//                                                 coarseConversionValue: value.coarseValue.adAttributionKitValue,
-//                                                 lockPostback: value.locksPostback)
     }
 }
 
@@ -79,14 +68,4 @@ private extension Entities.CoarseConversionValue {
         case .high: .high
         }
     }
-
-    // Enable this after removing StoreKit's SKAdNetwork
-//    @available(iOS 17.4, *)
-//    var adAttributionKitValue: AdAttributionKit.CoarseConversionValue {
-//        switch self {
-//        case .low: .low
-//        case .medium: .medium
-//        case .high: .high
-//        }
-//    }
 }
