@@ -21,29 +21,6 @@
 
 import Foundation
 
-public struct StorageLimits: Hashable, Sendable {
-    public let allowed: Bool
-    public let maxFileSizeInBytes: Int
-    public let used: Int
-    public let quota: Int
-}
-
-public struct PlanFeatures: Hashable, Sendable {
-    public let customFields: Bool
-    public let itemHistory: Bool
-    public let itemSharing: Bool
-    public let folderSharing: Bool
-    public let publicLinkCreation: Bool
-}
-
-public struct MonitorFeatures: Hashable, Sendable {
-    public let inactive2FA: Bool
-    public let darkWeb: Bool
-    public let maxCustomEmails: Int
-    public let compromisedPasswords: Bool
-    public let deduplication: Bool
-}
-
 public enum FeatureAccess: Sendable, Equatable {
     case allowed
     case upsell

@@ -92,29 +92,6 @@ public struct Plan: Decodable, Hashable, Sendable {
                             maxFolderDepth: folderMaxDepth)
     }
 
-    public var storage: StorageLimits {
-        StorageLimits(allowed: storageAllowed,
-                      maxFileSizeInBytes: storageMaxFileSize,
-                      used: storageUsed,
-                      quota: storageQuota)
-    }
-
-    public var features: PlanFeatures {
-        PlanFeatures(customFields: customFields,
-                     itemHistory: itemHistory,
-                     itemSharing: itemSharing,
-                     folderSharing: folderSharing,
-                     publicLinkCreation: publicLinkCreationAllowed)
-    }
-
-    public var monitorFeatures: MonitorFeatures {
-        MonitorFeatures(inactive2FA: monitorInactive2FA,
-                        darkWeb: monitorDarkWeb,
-                        maxCustomEmails: monitorMaxCustomEmails,
-                        compromisedPasswords: monitorCompromisedPasswords,
-                        deduplication: monitorDeduplication)
-    }
-
     public init(type: String,
                 internalName: String,
                 displayName: String,

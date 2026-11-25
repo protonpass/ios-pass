@@ -133,7 +133,7 @@ struct CheckAccessResponseTests {
         #expect(sut == expectedResult)
 
         let plan = sut.access.plan
-        #expect(plan.storage.maxFileSizeInBytes == 102_400)
-        #expect(plan.monitorFeatures.maxCustomEmails == 10)
+        #expect(plan.storageMaxFileSize == 102_400)
+        #expect(plan.monitorMaxCustomEmails == 10)
     }
 }
