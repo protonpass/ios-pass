@@ -78,7 +78,7 @@ public struct StorageCounter: View {
                 shouldUpsell: Bool,
                 formatter: ByteCountFormatter = Constants.Attachment.formatter,
                 onUpgrade: @escaping () -> Void) {
-        guard total > 0 else {
+        if total == 0, used > 0 {
             percentage = 100
             detail = "N/A"
             level = .full
@@ -86,7 +86,7 @@ public struct StorageCounter: View {
             self.onUpgrade = onUpgrade
             return
         }
-        let floatPercentage = Float(used) / Float(total) * 100
+        let floatPercentage = total > 0 ? Float(used) / Float(total) * 100 : 0
 
         let formattedUsed = formatter.string(fromByteCount: Int64(used))
         let formattedTotal = formatter.string(fromByteCount: Int64(total))
