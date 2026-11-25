@@ -169166,6 +169166,26 @@
         }
       }
     },
+    "You have reached the limit of vaults allowed in your plan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have reached the limit of vaults allowed in your plan."
+          }
+        }
+      }
+    },
+    "You have reached the limit of vaults allowed in your plan. Contact your admin to gain access." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have reached the limit of vaults allowed in your plan. Contact your admin to gain access."
+          }
+        }
+      }
+    },
     "You have reached the limit of vaults you can create. Upgrade to a paid plan to create multiple vaults." : {
       "localizations" : {
         "be" : {

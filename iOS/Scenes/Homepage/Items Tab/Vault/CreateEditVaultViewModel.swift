@@ -60,6 +60,7 @@ protocol CreateEditVaultViewModelDelegate: AnyObject {
 @MainActor
 final class CreateEditVaultViewModel: ObservableObject {
     @Published private(set) var canCreateOrEdit = true
+    @Published private(set) var upsellAudience: UpsellAudience = .free
     @Published var selectedColor: VaultColor
     @Published var selectedIcon: VaultIcon
     @Published var title: String
@@ -70,6 +71,7 @@ final class CreateEditVaultViewModel: ObservableObject {
     private let logger = dependency(\ToolingContainer.logger)
     private let shareRepository = dependency(\RepositoryContainer.shareRepository)
     private let upgradeChecker = dependency(\ServiceContainer.upgradeChecker)
+    private let accessRepository = dependency(\RepositoryContainer.accessRepository)
     private let router = dependency(\RouterContainer.mainUIKitSwiftUIRouter)
     private let createVaultUseCase = dependency(\UseCasesContainer.createVault)
     private let setShareInviteVault = dependency(\UseCasesContainer.setShareInviteVault)
@@ -119,6 +121,7 @@ private extension CreateEditVaultViewModel {
         Task { [weak self] in
             guard let self, mode.isCreation else { return }
             do {
+                upsellAudience = try await accessRepository.getPlan(userId: nil).upsellAudience
                 canCreateOrEdit = try await upgradeChecker.canCreateMoreVaults()
             } catch {
                 logger.error(error)
