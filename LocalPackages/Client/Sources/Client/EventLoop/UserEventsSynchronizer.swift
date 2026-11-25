@@ -312,7 +312,7 @@ private extension UserEventsSynchronizer {
     /// The event cursor only advances once the whole batch is applied, so a share or item deleted or made
     /// inaccessible after the event (its deletion is in the same batch or a later page) would otherwise make the
     /// batch replay forever. Gone folders are skipped by `FolderRepository`, gone SL note shares by
-    /// `SimpleLoginNoteSynchronizer`.
+    /// `SimpleLoginNoteSynchronizer`. Inaccessible PAT shares are skipped too.
     func skippingGoneResource(_ resource: String,
                               file: String = #file,
                               function: String = #function,
@@ -321,6 +321,12 @@ private extension UserEventsSynchronizer {
                               _ operation: () async throws -> Void) async throws {
         do {
             try await operation()
+        } catch PassError.shareNotFoundInLocalDB {
+            logger.warning("Skipping \(resource), its share is not stored locally",
+                           file: file,
+                           function: function,
+                           line: line,
+                           column: column)
         } catch {
             guard let apiError = error.asPassApiError, apiError.isInaccessibleResource else { throw error }
             logger.warning("Skipping \(resource), it is gone (API code \(apiError.rawValue))",
