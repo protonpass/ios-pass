@@ -466,6 +466,10 @@ public extension UseCasesContainer {
     var makeAccountSettingsUrl: Factory<any MakeAccountSettingsUrlUseCase> {
         self { MakeAccountSettingsUrl(doh: ToolingContainer.shared.doh()) }
     }
+
+    var makePassDashboardUrl: Factory<any MakePassDashboardUrlUseCase> {
+        self { MakePassDashboardUrl(doh: ToolingContainer.shared.doh()) }
+    }
 }
 
 // MARK: - App

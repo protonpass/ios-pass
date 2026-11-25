@@ -101,32 +101,10 @@ struct PassMonitorRepositoryTests {
     static func makeAccessRepository(compromisedPasswordsAllowed: Bool,
                                      reuseAllowed: Bool = true) -> AccessRepositoryProtocolMock {
         let accessRepository = AccessRepositoryProtocolMock()
-        accessRepository.stubbedGetAccessResult = UserAccess(userId: "test",
-                                                             access: Access(plan: .mock(type: "plus",
-                                                                                       internalName: "plus",
-                                                                                       displayName: "Free",
-                                                                                       hideUpgrade: false,
-                                                                                       manageAlias: false,
-                                                                                       trialEnd: nil,
-                                                                                       vaultLimit: 1,
-                                                                                       aliasLimit: 10,
-                                                                                       totpLimit: 3,
-                                                                                       storageAllowed: false,
-                                                                                       storageUsed: 0,
-                                                                                       storageQuota: 0,
-                                                                                       folderAllowed: false,
-                                                                                       folderMaxCount: 0,
-                                                                                       folderMaxChildren: 0,
-                                                                                       folderMaxDepth: 0,
-                                                                                       monitorCompromisedPasswords: compromisedPasswordsAllowed,
-                                                                                       monitorDeduplication: reuseAllowed,
-                                                                                       monitorReusedPasswords: reuseAllowed),
-                                                                            monitor: .init(protonAddress: true,
-                                                                                           aliases: false),
-                                                                            pendingInvites: 0,
-                                                                            waitingNewUserInvites: 0,
-                                                                            minVersionUpgrade: nil,
-                                                                            userData: UserAliasSyncData.default))
+        accessRepository.stubbedGetAccessResult =
+            .mock(access: .mock(plan: .mock(monitorCompromisedPasswords: compromisedPasswordsAllowed,
+                                            monitorDeduplication: reuseAllowed,
+                                            monitorReusedPasswords: reuseAllowed)))
         return accessRepository
     }
 

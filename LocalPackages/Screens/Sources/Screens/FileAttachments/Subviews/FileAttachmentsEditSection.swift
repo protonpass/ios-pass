@@ -178,25 +178,25 @@ private struct B2BUpsellBanner: View {
     let onUpgrade: () -> Void
 
     var body: some View {
-        Group {
-            if canUpgrade {
-                Text("This feature is not supported in your plan.", bundle: .module)
-                    + Text(verbatim: " ")
-                    + Text("Upgrade", bundle: .module)
-                    .foregroundStyle(linkColor)
-                    .underline()
-            } else {
-                Text("This feature is not supported in your plan. Contact your admin to gain access.",
-                     bundle: .module)
-            }
+        if canUpgrade {
+            banner(Text("This feature is not supported in your plan.", bundle: .module)
+                + Text(verbatim: " ")
+                + Text("Upgrade", bundle: .module)
+                .foregroundStyle(linkColor)
+                .underline())
+                .buttonEmbeded(action: onUpgrade)
+        } else {
+            banner(Text("This feature is not supported in your plan. Contact your admin to gain access.",
+                        bundle: .module))
         }
-        .foregroundStyle(PassColor.textNorm)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(DesignConstant.sectionPadding)
-        .background(backgroundColor)
-        .clipShape(.rect(cornerRadius: 16))
-        .if(canUpgrade) { view in
-            view.buttonEmbeded(action: onUpgrade)
-        }
+    }
+
+    private func banner(_ text: Text) -> some View {
+        text
+            .foregroundStyle(PassColor.textNorm)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(DesignConstant.sectionPadding)
+            .background(backgroundColor)
+            .clipShape(.rect(cornerRadius: 16))
     }
 }

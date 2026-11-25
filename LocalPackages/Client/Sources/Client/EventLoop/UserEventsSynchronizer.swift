@@ -312,7 +312,8 @@ private extension UserEventsSynchronizer {
     /// The event cursor only advances once the whole batch is applied, so a share or item deleted or made
     /// inaccessible after the event (its deletion is in the same batch or a later page) would otherwise make the
     /// batch replay forever. Gone folders are skipped by `FolderRepository`, gone SL note shares by
-    /// `SimpleLoginNoteSynchronizer`. Inaccessible PAT shares are skipped too.
+    /// `SimpleLoginNoteSynchronizer`. Shares not stored locally, such as personal access token shares, are
+    /// skipped too.
     func skippingGoneResource(_ resource: String,
                               file: String = #file,
                               function: String = #function,

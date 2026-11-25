@@ -86,6 +86,7 @@ final class HomepageCoordinator: Coordinator, DeinitPrintable, FullSyncPresentin
 
     private let refreshFeatureFlags = dependency(\UseCasesContainer.refreshFeatureFlags)
     private let makeAccountSettingsUrl = dependency(\UseCasesContainer.makeAccountSettingsUrl)
+    private let makePassDashboardUrl = dependency(\UseCasesContainer.makePassDashboardUrl)
     private let refreshUserSettings = dependency(\UseCasesContainer.refreshUserSettings)
     private let overrideSecuritySettings = dependency(\UseCasesContainer.overrideSecuritySettings)
     private let copyToClipboard = dependency(\UseCasesContainer.copyToClipboard)
@@ -1273,8 +1274,7 @@ extension HomepageCoordinator {
         if let plan = accessRepository.access.value?.access.plan {
             switch plan.upsellAudience {
             case .admin:
-                urlOpener.open(urlString:
-                    "https://account.proton.me/pass/dashboard?plan=\(plan.internalName)&target=compare")
+                urlOpener.open(urlString: makePassDashboardUrl(comparing: plan.internalName))
                 return
 
             case .member:

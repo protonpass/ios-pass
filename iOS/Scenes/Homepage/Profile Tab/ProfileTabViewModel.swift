@@ -60,6 +60,7 @@ final class ProfileTabViewModel: ObservableObject, DeinitPrintable {
     private let indexAllLoginItems = dependency(\UseCasesContainer.indexAllLoginItems)
     private let unindexAllLoginItems = dependency(\UseCasesContainer.unindexAllLoginItems)
     private let enableAutoFill = dependency(\UseCasesContainer.enableAutoFill)
+    private let makePassDashboardUrl = dependency(\UseCasesContainer.makePassDashboardUrl)
     private let getSharedPreferences = dependency(\UseCasesContainer.getSharedPreferences)
     private let updateSharedPreferences = dependency(\UseCasesContainer.updateSharedPreferences)
     private let secureLinkManager = dependency(\ServiceContainer.secureLinkManager)
@@ -179,7 +180,7 @@ extension ProfileTabViewModel {
     }
 
     func webUpgrade() {
-        router.navigate(to: .urlPage(urlString: "https://account.proton.me/pass/dashboard"))
+        router.navigate(to: .urlPage(urlString: makePassDashboardUrl(comparing: nil)))
     }
 
     func refreshPlan() async {

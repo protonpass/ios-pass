@@ -31,8 +31,8 @@ import UIKit
 final class ShareElementViewModel: ObservableObject {
     @Published private(set) var isFreeUser = true
     @Published private(set) var itemSharingAllowed = true
-    @Published private(set) var publicLinkAllowed = true
-    @Published private(set) var canCreatePublicLink = false
+    @Published private(set) var organizationAllowsPublicLinks = true
+    @Published private(set) var planAllowsPublicLinks = false
 
     let share: Share
     let itemContent: ItemContent
@@ -76,7 +76,7 @@ final class ShareElementViewModel: ObservableObject {
             guard let self else { return }
             do {
                 isFreeUser = try await upgradeChecker.isFreeUser()
-                canCreatePublicLink = try await accessRepository.getPlan(userId: nil).publicLinkCreationAllowed
+                planAllowsPublicLinks = try await accessRepository.getPlan(userId: nil).publicLinkCreationAllowed
             } catch {
                 router.display(element: .displayErrorBanner(error))
             }
@@ -124,7 +124,7 @@ private extension ShareElementViewModel {
                 let organization = try await organizationRepository.getOrganization(userId: userId)
                 guard let settings = organization?.settings else { return }
                 itemSharingAllowed = settings.itemShareMode == .enabled
-                publicLinkAllowed = settings.publicLinkMode == .enabled
+                organizationAllowsPublicLinks = settings.publicLinkMode == .enabled
             } catch {
                 router.display(element: .displayErrorBanner(error))
             }

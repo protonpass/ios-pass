@@ -20,9 +20,12 @@
 //
 
 import DesignSystem
+import DIComposition
+import FactoryKit
 import Macro
 import ProtonCorePaymentsV2
 import SwiftUI
+import UseCases
 
 struct OnboardingPaymentStep: View {
     @Environment(\.dismiss) private var dismiss
@@ -33,6 +36,7 @@ struct OnboardingPaymentStep: View {
     let plans: PassPlans
     @Binding var selectedPlan: PlanUiModel?
     let onPurchase: () -> Void
+    private let makePassDashboardUrl = dependency(\UseCasesContainer.makePassDashboardUrl)
 
     private enum Selection {
         case plus, unlimited
@@ -58,7 +62,7 @@ struct OnboardingPaymentStep: View {
                        isPresented: $showNoPlansAlert,
                        actions: {
                            Button(action: {
-                               if let url = URL(string: "https://account.proton.me/pass/dashboard") {
+                               if let url = URL(string: makePassDashboardUrl(comparing: nil)) {
                                    openURL(url)
                                }
                                dismiss()

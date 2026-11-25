@@ -90,12 +90,12 @@ struct FolderSupportStateTests {
         #expect(!sut.canOfferFolderCreation(in: content, limits: .zero))
     }
 
-    @Test(arguments: [(true, true), (false, false)])
-    func `plans hiding upgrades are offered nothing`(folderAllowed: Bool, offered: Bool) {
-        let sut = FolderSupportState(flagEnabled: true, plan: .mock(hideUpgrade: true, folderAllowed: folderAllowed))
+    @Test func `free plans hiding upgrades are not offered the folder upsell`() {
+        let sut = FolderSupportState(flagEnabled: true,
+                                     plan: .mock(type: "free", hideUpgrade: true, folderAllowed: false))
         let content = ShareContent(share: .random(shareRoleID: ShareRole.manager.rawValue), elements: [])
 
-        #expect(sut.canOfferFolderCreation(in: content, limits: .unlimited) == offered)
+        #expect(!sut.canOfferFolderCreation(in: content, limits: .unlimited))
     }
 }
 

@@ -43,7 +43,7 @@ public extension Plan {
         customFields: Bool = true,
         itemHistory: Bool = true,
         itemSharing: Bool = true,
-        folderSharing: Bool = false,
+        folderSharing: Bool = true,
         publicLinkCreationAllowed: Bool = true,
         monitorInactive2FA: Bool = true,
         monitorDarkWeb: Bool = true,
