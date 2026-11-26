@@ -57,6 +57,7 @@ public final class FullSyncManager: FullSyncManagerProtocol {
     private let inviteRepository: any FullInviteRepositoryProtocol
     private let folderRepository: any FolderRepositoryProtocol
     private let slNoteSynchronizer: any SimpleLoginNoteSynchronizerProtocol
+    private let pendingAliasSynchronizer: any PendingAliasSynchronizerProtocol
     private let refreshUserData: any RefreshUserDataUseCase
     private let deleteLocalDataBeforeFullSync: any DeleteLocalDataBeforeFullSyncUseCase
     private let getAndStoreLastEventId: any GetAndStoreLastEventIdUseCase
@@ -70,6 +71,7 @@ public final class FullSyncManager: FullSyncManagerProtocol {
                 inviteRepository: any FullInviteRepositoryProtocol,
                 folderRepository: any FolderRepositoryProtocol,
                 slNoteSynchronizer: any SimpleLoginNoteSynchronizerProtocol,
+                pendingAliasSynchronizer: any PendingAliasSynchronizerProtocol,
                 refreshUserData: any RefreshUserDataUseCase,
                 deleteLocalDataBeforeFullSync: any DeleteLocalDataBeforeFullSyncUseCase,
                 getAndStoreLastEventId: any GetAndStoreLastEventIdUseCase,
@@ -79,6 +81,7 @@ public final class FullSyncManager: FullSyncManagerProtocol {
         self.inviteRepository = inviteRepository
         self.folderRepository = folderRepository
         self.slNoteSynchronizer = slNoteSynchronizer
+        self.pendingAliasSynchronizer = pendingAliasSynchronizer
         self.refreshUserData = refreshUserData
         self.deleteLocalDataBeforeFullSync = deleteLocalDataBeforeFullSync
         self.getAndStoreLastEventId = getAndStoreLastEventId
@@ -255,6 +258,11 @@ private extension FullSyncManager {
             try Task.checkCancellation()
             try await getAndStoreLastEventId(userId: userId)
 
+            // 6. Create the aliases still pending, after the last event ID so that an alias
+            // becoming pending from now on is created by its user event instead
+            try Task.checkCancellation()
+            await createPendingAliases(userId: userId)
+
             // Last so the delegate only acts on a sync that succeeded
             try Task.checkCancellation()
             assert(delegate != nil, "Full sync delegate not set")
@@ -296,6 +304,16 @@ private extension FullSyncManager {
             // We logs the errors silently to let the full content refresh continue offering a better
             // experience to the user.
             logger.error(error)
+        }
+    }
+
+    func createPendingAliases(userId: String) async {
+        do {
+            try await pendingAliasSynchronizer.createPendingAliases(userId: userId)
+        } catch {
+            // Logged silently like the invites: the aliases stay pending on the backend
+            // and are created by the next user event or full sync
+            logger.error(message: "Failed to create pending aliases for user \(userId)", error: error)
         }
     }
 

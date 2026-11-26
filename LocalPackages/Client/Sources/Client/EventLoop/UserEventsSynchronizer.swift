@@ -53,7 +53,7 @@ public final class UserEventsSynchronizer: UserEventsSynchronizerProtocol {
     private let shareRepository: any ShareRepositoryProtocol
     private let accessRepository: any AccessRepositoryProtocol
     private let inviteRepository: any FullInviteRepositoryProtocol
-    private let aliasRepository: any AliasRepositoryProtocol
+    private let pendingAliasSynchronizer: any PendingAliasSynchronizerProtocol
     private let folderRepository: any FolderRepositoryProtocol
     private let passMonitorRepository: any PassMonitorRepositoryProtocol
     private let simpleLoginNoteSynchronizer: any SimpleLoginNoteSynchronizerProtocol
@@ -70,7 +70,7 @@ public final class UserEventsSynchronizer: UserEventsSynchronizerProtocol {
                 accessRepository: any AccessRepositoryProtocol,
                 inviteRepository: any FullInviteRepositoryProtocol,
                 folderRepository: any FolderRepositoryProtocol,
-                aliasRepository: any AliasRepositoryProtocol,
+                pendingAliasSynchronizer: any PendingAliasSynchronizerProtocol,
                 passMonitorRepository: any PassMonitorRepositoryProtocol,
                 organizationRepository: any OrganizationRepositoryProtocol,
                 simpleLoginNoteSynchronizer: any SimpleLoginNoteSynchronizerProtocol,
@@ -81,7 +81,7 @@ public final class UserEventsSynchronizer: UserEventsSynchronizerProtocol {
         self.shareRepository = shareRepository
         self.accessRepository = accessRepository
         self.inviteRepository = inviteRepository
-        self.aliasRepository = aliasRepository
+        self.pendingAliasSynchronizer = pendingAliasSynchronizer
         self.folderRepository = folderRepository
         self.simpleLoginNoteSynchronizer = simpleLoginNoteSynchronizer
         self.passMonitorRepository = passMonitorRepository
@@ -435,42 +435,7 @@ private extension UserEventsSynchronizer {
             logger.trace("No aliases to create for user \(userId)")
             return
         }
-        logger.trace("Creating aliases for user \(userId)")
-        let settings = try await accessRepository.getAccess(userId: userId).access.userData
-        guard settings.aliasSyncEnabled,
-              settings.pendingAliasToSync > 0,
-              let shareId = settings.defaultShareID else {
-            logger.trace("Skipped creating aliases for user \(userId)")
-            return
-        }
-
-        var sinceLastToken: String?
-
-        while true {
-            let paginatedAlias = try await aliasRepository.getPendingAliasesToSync(userId: userId,
-                                                                                   since: sinceLastToken)
-
-            if paginatedAlias.aliases.isEmpty {
-                break
-            }
-
-            let itemsContent = Dictionary(uniqueKeysWithValues: paginatedAlias.aliases.map { alias in
-                (alias.pendingAliasID, ItemContentProtobuf(name: alias.aliasEmail,
-                                                           note: "",
-                                                           itemUuid: UUID().uuidString,
-                                                           data: .alias,
-                                                           customFields: []))
-            })
-
-            let result = try await itemRepository.createPendingAliasesItem(userId: userId,
-                                                                           shareId: shareId,
-                                                                           folderId: nil,
-                                                                           itemsContent: itemsContent)
-            logger.trace("Created \(result.count) aliases for user \(userId)")
-
-            // Move to the next page
-            sinceLastToken = paginatedAlias.lastToken
-        }
+        try await pendingAliasSynchronizer.createPendingAliases(userId: userId)
     }
 
     func processUserChanged(_ refreshUser: Bool, userId: String) async throws {
