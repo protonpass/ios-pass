@@ -201,7 +201,7 @@ public final class VaultsAndFoldersMenuViewModel: DeinitPrintable {
     }
 
     func upgradeSubscription() {
-        router.present(for: .upgradeFlow)
+        router.present(for: .upselling(featureUpsell: false))
     }
 
     func toggleDisplayContainerContent(containerId: String) {
@@ -294,7 +294,7 @@ extension VaultsAndFoldersMenuViewModel {
             setShareInviteVault(with: .vault(vault))
             router.present(for: .sharingFlow(.none))
         } else {
-            router.present(for: .upselling(.default))
+            router.present(for: .upselling(featureUpsell: true))
         }
     }
 

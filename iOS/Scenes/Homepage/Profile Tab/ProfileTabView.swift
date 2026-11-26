@@ -395,7 +395,7 @@ struct ProfileTabView: View {
         VStack(spacing: 0) {
             OptionRow(action: {
                           if canCreatePublicLink == false {
-                              viewModel.upsell(entryPoint: .secureLink)
+                              viewModel.upsell()
                           } else {
                               viewModel.showSecureLinkList()
                           }

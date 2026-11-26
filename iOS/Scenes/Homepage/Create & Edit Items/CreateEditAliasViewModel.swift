@@ -317,7 +317,7 @@ extension CreateEditAliasViewModel {
     }
 
     func addMailbox() {
-        router.present(for: isFreeUser ? .upselling(.default, .topMost) : .addMailbox)
+        router.present(for: isFreeUser ? .upselling(featureUpsell: true) : .addMailbox)
     }
 
     func addDomain() {

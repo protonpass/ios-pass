@@ -212,7 +212,7 @@ extension SettingsViewModel {
             guard let self else { return }
             do {
                 if !spotlightEnabled, plan?.isFreeUser == true {
-                    router.present(for: .upselling(.default))
+                    router.present(for: .upselling(featureUpsell: true))
                     return
                 }
                 let newValue = !spotlightEnabled

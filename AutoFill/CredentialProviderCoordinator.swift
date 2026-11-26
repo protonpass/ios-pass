@@ -599,7 +599,7 @@ private extension CredentialProviderCoordinator {
             .sink { [weak self] destination in
                 guard let self else { return }
                 switch destination {
-                case .upgradeFlow:
+                case .upselling:
                     startUpgradeFlow()
 
                 case let .createItem(item, type, _, response):

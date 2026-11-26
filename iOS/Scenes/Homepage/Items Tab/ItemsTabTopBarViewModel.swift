@@ -162,7 +162,7 @@ final class ItemsTabTopBarViewModel: ObservableObject {
     }
 
     func upgradeSubscription() {
-        router.present(for: .upgradeFlow)
+        router.present(for: .upselling(featureUpsell: false))
     }
 }
 

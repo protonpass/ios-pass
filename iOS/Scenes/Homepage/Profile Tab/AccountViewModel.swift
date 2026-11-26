@@ -119,7 +119,7 @@ extension AccountViewModel {
     }
 
     func upgradeSubscription() {
-        router.present(for: .upgradeFlow)
+        router.present(for: .upselling(featureUpsell: false))
     }
 
     func restorePurchases() {

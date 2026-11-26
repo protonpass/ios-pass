@@ -390,7 +390,7 @@ class BaseItemDetailViewModel: ObservableObject {
     }
 
     func upgrade() {
-        router.present(for: .upgradeFlow)
+        router.present(for: .upselling(featureUpsell: true))
     }
 
     func showItemHistory() {

@@ -71,8 +71,7 @@ public enum SheetDestination: Equatable, Hashable {
     case manageSharedShare(ManageSharedDisplay, SheetDismissal)
     case acceptRejectInvite(Invite)
     case vaultCreateEdit(vault: Share?)
-    case upgradeFlow
-    case upselling(UpsellingViewConfiguration, SheetDismissal = .all)
+    case upselling(featureUpsell: Bool)
     case logView(module: PassModule)
     case autoFillInstructions
     case moveItemsBetweenVaults(MovingContext)

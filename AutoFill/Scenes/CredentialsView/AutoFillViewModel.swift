@@ -291,7 +291,7 @@ extension AutoFillViewModel {
     }
 
     func upgrade() {
-        router.present(for: .upgradeFlow)
+        router.present(for: .upselling(featureUpsell: true))
     }
 
     func handle(_ error: any Error,

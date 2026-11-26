@@ -107,7 +107,7 @@ final class ItemMoveVaultListViewModel: ObservableObject, DeinitPrintable {
     }
 
     func upgrade() {
-        router.present(for: .upgradeFlow)
+        router.present(for: .upselling(featureUpsell: true))
     }
 
     func doMove() {
