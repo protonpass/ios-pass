@@ -60,7 +60,7 @@ public extension Plan {
             .allowed
 
         case .reusedPassword:
-            access(allowed: monitorReusedPasswords ?? false)
+            access(allowed: monitorReusedPasswords)
 
         case .compromisedPassword:
             access(allowed: monitorCompromisedPasswords)

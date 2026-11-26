@@ -73,8 +73,7 @@ struct PlanTests {
         #expect(basic.monitorAccess(for: .missing2FA) == .upsell)
     }
 
-    @Test func `reused passwords follow their own entitlement and are off when absent`() {
-        #expect(Plan.mock(monitorDeduplication: true).monitorAccess(for: .reusedPassword) == .upsell)
+    @Test func `reused passwords follow their own entitlement, not deduplication`() {
         #expect(Plan.mock(monitorDeduplication: true, monitorReusedPasswords: false)
             .monitorAccess(for: .reusedPassword) == .upsell)
         #expect(Plan.mock(monitorDeduplication: false, monitorReusedPasswords: true)

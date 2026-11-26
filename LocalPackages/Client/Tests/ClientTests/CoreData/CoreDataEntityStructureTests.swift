@@ -142,8 +142,6 @@ struct CoreDataEntityStructureTests {
         verifyAttribute(named: "folderMaxDepth", on: sut, hasType: .integer64)
         verifyAttribute(named: "storageMaxFileSize", on: sut, hasType: .integer64)
         verifyAttribute(named: "monitorMaxCustomEmails", on: sut, hasType: .integer64)
-        verifyAttribute(named: "monitorReusedPasswords", on: sut, hasType: .boolean)
-        #expect(sut.attributesByName["monitorReusedPasswords"]?.isOptional == true)
 
         let planFeatureFlags = ["customFields",
                                 "itemHistory",
@@ -153,7 +151,8 @@ struct CoreDataEntityStructureTests {
                                 "monitorInactive2FA",
                                 "monitorDarkWeb",
                                 "monitorCompromisedPasswords",
-                                "monitorDeduplication"]
+                                "monitorDeduplication",
+                                "monitorReusedPasswords"]
         for name in planFeatureFlags {
             verifyAttribute(named: name, on: sut, hasType: .boolean)
             #expect(sut.attributesByName[name]?.defaultValue as? Bool == true, "\(name) should default to YES")

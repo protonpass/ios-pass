@@ -25,7 +25,7 @@
         <attribute name="monitorDeduplication" attributeType="Boolean" defaultValueString="YES" usesScalarValueType="YES"/>
         <attribute name="monitorInactive2FA" attributeType="Boolean" defaultValueString="YES" usesScalarValueType="YES"/>
         <attribute name="monitorMaxCustomEmails" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
-        <attribute name="monitorReusedPasswords" optional="YES" attributeType="Boolean" usesScalarValueType="NO"/>
+        <attribute name="monitorReusedPasswords" attributeType="Boolean" defaultValueString="YES" usesScalarValueType="YES"/>
         <attribute name="monitorProtonAddress" attributeType="Boolean" defaultValueString="YES" usesScalarValueType="YES"/>
         <attribute name="organizationActivityLog" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>
         <attribute name="organizationPolicies" attributeType="Boolean" defaultValueString="NO" usesScalarValueType="YES"/>

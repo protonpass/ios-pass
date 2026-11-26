@@ -76,7 +76,7 @@ extension AccessEntity {
     @NSManaged var monitorMaxCustomEmails: Int64
     @NSManaged var monitorCompromisedPasswords: Bool
     @NSManaged var monitorDeduplication: Bool
-    @NSManaged var monitorReusedPasswords: NSNumber?
+    @NSManaged var monitorReusedPasswords: Bool
 
     @NSManaged var b2bUpsell: Bool
     @NSManaged var manageSubscription: Bool
@@ -116,7 +116,7 @@ extension AccessEntity {
                         monitorMaxCustomEmails: Int(monitorMaxCustomEmails),
                         monitorCompromisedPasswords: monitorCompromisedPasswords,
                         monitorDeduplication: monitorDeduplication,
-                        monitorReusedPasswords: monitorReusedPasswords?.boolValue,
+                        monitorReusedPasswords: monitorReusedPasswords,
                         b2bUpsell: b2bUpsell,
                         organizationPolicies: organizationPolicies,
                         organizationActivityLog: organizationActivityLog,
@@ -180,7 +180,7 @@ extension AccessEntity {
         monitorMaxCustomEmails = Int64(plan.monitorMaxCustomEmails)
         monitorCompromisedPasswords = plan.monitorCompromisedPasswords
         monitorDeduplication = plan.monitorDeduplication
-        monitorReusedPasswords = plan.monitorReusedPasswords.map(NSNumber.init(value:))
+        monitorReusedPasswords = plan.monitorReusedPasswords
         b2bUpsell = plan.b2bUpsell
         manageSubscription = plan.manageSubscription
         organizationPolicies = plan.organizationPolicies
