@@ -108,7 +108,7 @@ struct CreateEditVaultView: View {
 
         case .member:
             // swiftlint:disable:next line_length
-            TextBanner(#localized("You have reached the limit of vaults allowed in your plan. Contact your admin to gain access."))
+            TextBanner(#localized("You have reached the limit of vaults allowed in your plan. Contact your admin for upgrade."))
 
         case .free, .none:
             // swiftlint:disable:next line_length

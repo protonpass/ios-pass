@@ -1279,7 +1279,7 @@ extension HomepageCoordinator {
 
             case .member:
                 let message =
-                    #localized("This feature is not supported in your plan. Contact your admin to gain access.")
+                    #localized("This feature is not supported in your plan. Contact your admin for upgrade.")
                 bannerManager.displayBottomInfoMessage(message)
                 return
 

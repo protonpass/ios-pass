@@ -186,7 +186,7 @@ private struct B2BUpsellBanner: View {
                 .underline())
                 .buttonEmbeded(action: onUpgrade)
         } else {
-            banner(Text("This feature is not supported in your plan. Contact your admin to gain access.",
+            banner(Text("This feature is not supported in your plan. Contact your admin for upgrade.",
                         bundle: .module))
         }
     }
