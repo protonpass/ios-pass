@@ -83,8 +83,8 @@ final class ShareElementViewModel: ObservableObject {
         }
     }
 
-    func upsell(entryPoint: UpsellEntry) {
-        router.present(for: .upselling(entryPoint.defaultConfiguration))
+    func upsell() {
+        router.present(for: .upselling(featureUpsell: true))
     }
 
     func shareItem() {

@@ -116,11 +116,11 @@ extension CreateAliasLiteViewModel {
 
     func addMailbox() {
         router.present(for: accessRepository.access.value?.access.plan.isFreeUser == true ?
-            .upselling(.default, .topMost) : .addMailbox)
+            .upselling(featureUpsell: true) : .addMailbox)
     }
 
     func upgrade() {
-        router.present(for: .upgradeFlow)
+        router.present(for: .upselling(featureUpsell: true))
     }
 
     func handle(_ error: any Error,

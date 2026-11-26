@@ -281,7 +281,7 @@ final class ManageSharedShareViewModel: ObservableObject {
     // swiftformat:enable hoistAwait
 
     func upgrade() {
-        router.present(for: .upgradeFlow)
+        router.present(for: .upselling(featureUpsell: true))
     }
 
     func inviteTitle(_ invite: any ShareInvitee) -> String {

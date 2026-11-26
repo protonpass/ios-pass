@@ -376,7 +376,7 @@ private extension PassMonitorView {
                                   titleColor: PassColor.textInvert,
                                   backgroundColor: isBreached ? PassColor
                                       .passwordInteractionNormMajor2 : PassColor.interactionNormMajor2,
-                                  action: { viewModel.upsell(entryPoint: .darkWebMonitorNoBreach) })
+                                  action: { viewModel.upsell() })
                     .padding(.bottom, DesignConstant.sectionPadding)
             }
             passPlusBadge
@@ -472,7 +472,7 @@ private extension PassMonitorView {
                            title: kind.dashboardTitle,
                            subTitle: kind.dashboardSubtitle,
                            badge: true,
-                           action: { viewModel.upsell(entryPoint: kind.upsellEntry) })
+                           action: { viewModel.upsell() })
         } else {
             passMonitorRow(rowType: kind.toSecureRowType(count),
                            title: kind.dashboardTitle,
@@ -569,14 +569,6 @@ private extension PassMonitorView {
 }
 
 private extension WeaknessKind {
-    var upsellEntry: UpsellEntry {
-        switch self {
-        case .compromisedPassword: .compromisedPasswords
-        case .missing2FA: .missing2fa
-        case .reusedPassword, .weakPassword: .generic
-        }
-    }
-
     func toSecureRowType(_ count: Int) -> SecureRowType {
         switch self {
         case .compromisedPassword, .reusedPassword, .weakPassword:

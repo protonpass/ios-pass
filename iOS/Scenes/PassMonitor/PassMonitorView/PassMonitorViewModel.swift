@@ -100,7 +100,7 @@ final class PassMonitorViewModel: ObservableObject {
 
     func sentinelSheetAction() {
         if !isSentinelEligible {
-            upsell(entryPoint: .sentinel)
+            upsell()
         } else {
             showSentinelSheet = false
             toggleSentinelState()
@@ -115,8 +115,8 @@ final class PassMonitorViewModel: ObservableObject {
         plan?.monitorAccess(for: kind) ?? .allowed
     }
 
-    func upsell(entryPoint: UpsellEntry) {
-        router.present(for: .upselling(entryPoint.defaultConfiguration))
+    func upsell() {
+        router.present(for: .upselling(featureUpsell: true))
     }
 }
 
@@ -135,7 +135,7 @@ extension PassMonitorViewModel {
                 updatingSentinel = true
                 isSentinelActive = try await toggleSentinel()
             } catch PassError.sentinelNotEligible {
-                router.present(for: .upselling(.essentials))
+                router.present(for: .upselling(featureUpsell: true))
             } catch {
                 router.display(element: .displayErrorBanner(error))
             }

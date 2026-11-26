@@ -630,7 +630,7 @@ extension BaseCreateEditItemViewModel {
     }
 
     func upgrade() {
-        router.present(for: .upgradeFlow)
+        router.present(for: .upselling(featureUpsell: true))
     }
 
     func openScanner() {
@@ -983,12 +983,7 @@ extension BaseCreateEditItemViewModel: FileAttachmentsEditHandler {
     }
 
     func upsellFileAttachments() {
-        let config = UpsellingViewConfiguration(icon: PassIcon.passPlus,
-                                                title: #localized("File attachments"),
-                                                description: UpsellEntry.fileAttachments.description,
-                                                upsellElements: UpsellEntry.fileAttachments.upsellElements,
-                                                ctaTitle: #localized("Get Pass Plus"))
-        router.present(for: .upselling(config))
+        router.present(for: .upselling(featureUpsell: true))
     }
 
     func showLoadingIndicator() {

@@ -143,12 +143,7 @@ final class AliasSyncConfigurationViewModel: ObservableObject {
     }
 
     func upsell() {
-        let config = UpsellingViewConfiguration(icon: PassIcon.passPlus,
-                                                title: #localized("Manage your aliases"),
-                                                description: UpsellEntry.aliasManagement.description,
-                                                upsellElements: UpsellEntry.aliasManagement.upsellElements,
-                                                ctaTitle: #localized("Get Pass Plus"))
-        router.present(for: .upselling(config))
+        router.present(for: .upselling(featureUpsell: true))
     }
 
     func delete(mailbox: Mailbox, transferMailboxId: Int?) {

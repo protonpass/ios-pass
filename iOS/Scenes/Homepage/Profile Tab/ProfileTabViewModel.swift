@@ -176,7 +176,7 @@ final class ProfileTabViewModel: ObservableObject, DeinitPrintable {
 
 extension ProfileTabViewModel {
     func upgrade() {
-        router.present(for: .upgradeFlow)
+        router.present(for: .upselling(featureUpsell: false))
     }
 
     func webUpgrade() {
@@ -401,8 +401,8 @@ extension ProfileTabViewModel {
         router.present(for: .secureLinks(asSheet: false))
     }
 
-    func upsell(entryPoint: UpsellEntry) {
-        router.present(for: .upselling(entryPoint.defaultConfiguration))
+    func upsell() {
+        router.present(for: .upselling(featureUpsell: true))
     }
 }
 

@@ -92,7 +92,7 @@ private extension ShareElementView {
         .contentShape(.rect)
         .onTapGesture {
             if viewModel.isFreeUser {
-                viewModel.upsell(entryPoint: .secureLink)
+                viewModel.upsell()
             } else {
                 viewModel.shareItem()
             }
@@ -131,7 +131,7 @@ private extension ShareElementView {
             if viewModel.planAllowsPublicLinks {
                 viewModel.secureLinkSharing()
             } else {
-                viewModel.upsell(entryPoint: .secureLink)
+                viewModel.upsell()
             }
         }
         .padding()

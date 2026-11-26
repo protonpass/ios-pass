@@ -751,11 +751,8 @@ extension HomepageCoordinator {
                 case let .acceptRejectInvite(invite):
                     presentAcceptRejectInvite(with: invite)
 
-                case .upgradeFlow:
-                    startUpgradeFlow()
-
-                case let .upselling(configuration, dismissal):
-                    startUpsellingFlow(configuration: configuration, dismissal: dismissal)
+                case let .upselling(featureUpsell):
+                    startUpsellFlow(featureUpsell: featureUpsell)
 
                 case let .vaultCreateEdit(vault: vault):
                     createEditVaultView(vault: vault)
@@ -1172,7 +1169,7 @@ extension HomepageCoordinator {
             return
         }
         if appContentManager.shareSelection.isFolderSelection, folderSupportState.shouldUpsell {
-            router.present(for: .upgradeFlow)
+            router.present(for: .upselling(featureUpsell: true))
             return
         }
         Task { [weak self] in
@@ -1270,7 +1267,7 @@ extension HomepageCoordinator {
         present(alert)
     }
 
-    func startUpgradeFlow() {
+    func startUpsellFlow(featureUpsell: Bool) {
         if let plan = accessRepository.access.value?.access.plan {
             switch plan.upsellAudience {
             case .admin:
@@ -1278,8 +1275,9 @@ extension HomepageCoordinator {
                 return
 
             case .member:
-                let message =
-                    #localized("This feature is not supported in your plan. Contact your admin for upgrade.")
+                let message = featureUpsell ?
+                    #localized("This feature is not supported in your plan. Contact your admin to upgrade your plan.") :
+                    #localized("Contact your admin to upgrade your plan")
                 bannerManager.displayBottomInfoMessage(message)
                 return
 
@@ -1291,12 +1289,6 @@ extension HomepageCoordinator {
             guard let self else { return }
             presentOnboardView(forced: true, mode: .upsell)
         }
-    }
-
-    // periphery:ignore:parameters configuration,dismissal
-    func startUpsellingFlow(configuration: UpsellingViewConfiguration, dismissal: SheetDismissal) {
-        // The feature explanation screens have no designs, so upsell goes straight to payment
-        startUpgradeFlow()
     }
 
     func displaySuccessBanner(with message: String?, and config: NavigationConfiguration?) {
@@ -1607,7 +1599,7 @@ extension HomepageCoordinator {
                     let view = ItemHistoryView(viewModel: ItemHistoryViewModel(item: item))
                     present(view)
                 } else if plan.shouldUpsell {
-                    startUpsellingFlow(configuration: .default, dismissal: .all)
+                    startUpsellFlow(featureUpsell: true)
                 }
             } catch {
                 handle(error: error)

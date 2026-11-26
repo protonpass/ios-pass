@@ -218,7 +218,7 @@ private extension HomepageCoordinator {
                     try await protonAddressBreach(protonAddressId: addressID)
 
                 case .upgrade:
-                    router.present(for: .upgradeFlow)
+                    router.present(for: .upselling(featureUpsell: false))
 
                 case let .viewItem(shareID, itemID):
                     try await itemDetail(shareID: shareID, itemID: itemID)
