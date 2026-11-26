@@ -99,7 +99,7 @@ public final class VaultsAndFoldersMenuViewModel: DeinitPrintable {
     private let itemRepository = dependency(\RepositoryContainer.itemRepository)
     private let checkVaultCreationAllowance = dependency(\UseCasesContainer.checkVaultCreationAllowance)
 
-    private var plan: Plan?
+    private(set) var plan: Plan?
     private var count: Count
     @ObservationIgnored
     private var cancellables = Set<AnyCancellable>()
@@ -122,10 +122,6 @@ public final class VaultsAndFoldersMenuViewModel: DeinitPrintable {
 
     var hasTrashItems: Bool {
         count.trashed > 0
-    }
-
-    var shouldUpsell: Bool {
-        plan?.shouldUpsell ?? false
     }
 
     var trashedAliasesCount: Int {
@@ -239,11 +235,8 @@ public final class VaultsAndFoldersMenuViewModel: DeinitPrintable {
         content.canAddFolder(in: folder.folderId, limits: folderLimits)
     }
 
-    /// Whether the create folder call to action can be shown, either to create or to upsell
     func canOfferFolderCreation(in content: ShareContent) -> Bool {
-        guard folderSupportState.canCreateAndModifyFolders || folderSupportState.shouldUpsell else { return false
-        }
-        return content.canAddFolder(in: content.id, limits: folderLimits)
+        folderSupportState.canOfferFolderCreation(in: content, limits: folderLimits)
     }
 }
 

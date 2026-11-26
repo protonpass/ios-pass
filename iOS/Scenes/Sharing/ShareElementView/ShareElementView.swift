@@ -40,7 +40,7 @@ struct ShareElementView: View {
                 itemSharing
             }
 
-            if viewModel.showSecureLinkCreation, viewModel.publicLinkAllowed {
+            if viewModel.showSecureLinkCreation, viewModel.organizationAllowsPublicLinks {
                 secureLink
             }
 
@@ -119,7 +119,7 @@ private extension ShareElementView {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
 
-            if viewModel.isFreeUser {
+            if !viewModel.planAllowsPublicLinks {
                 PassIcon.passSubscriptionBadge
                     .resizable()
                     .scaledToFit()
@@ -128,10 +128,10 @@ private extension ShareElementView {
         }
         .contentShape(.rect)
         .onTapGesture {
-            if viewModel.isFreeUser {
-                viewModel.upsell(entryPoint: .secureLink)
-            } else {
+            if viewModel.planAllowsPublicLinks {
                 viewModel.secureLinkSharing()
+            } else {
+                viewModel.upsell(entryPoint: .secureLink)
             }
         }
         .padding()

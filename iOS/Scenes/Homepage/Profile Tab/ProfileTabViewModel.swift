@@ -60,6 +60,7 @@ final class ProfileTabViewModel: ObservableObject, DeinitPrintable {
     private let indexAllLoginItems = dependency(\UseCasesContainer.indexAllLoginItems)
     private let unindexAllLoginItems = dependency(\UseCasesContainer.unindexAllLoginItems)
     private let enableAutoFill = dependency(\UseCasesContainer.enableAutoFill)
+    private let makePassDashboardUrl = dependency(\UseCasesContainer.makePassDashboardUrl)
     private let getSharedPreferences = dependency(\UseCasesContainer.getSharedPreferences)
     private let updateSharedPreferences = dependency(\UseCasesContainer.updateSharedPreferences)
     private let secureLinkManager = dependency(\ServiceContainer.secureLinkManager)
@@ -144,11 +145,6 @@ final class ProfileTabViewModel: ObservableObject, DeinitPrintable {
         return .init(used: plan.storageUsed, total: plan.storageQuota)
     }
 
-    var shouldUpsellStorage: Bool {
-        guard let plan else { return false }
-        return !plan.isFreeUser && !plan.isBusinessUser
-    }
-
     init(childCoordinatorDelegate: any ChildCoordinatorDelegate) {
         let access = accessRepository.access.value?.access
         plan = access?.plan
@@ -184,14 +180,14 @@ extension ProfileTabViewModel {
     }
 
     func webUpgrade() {
-        router.navigate(to: .urlPage(urlString: "https://account.proton.me/pass/dashboard"))
+        router.navigate(to: .urlPage(urlString: makePassDashboardUrl(comparing: nil)))
     }
 
     func refreshPlan() async {
         do {
             let access = try await accessRepository.refreshAccess(userId: nil).access
             plan = access.plan
-            if access.plan.isBusinessUser, let settings = try await getOrganizationSettings() {
+            if let settings = try await getOrganizationSettings() {
                 aliasesAllowed = settings.aliasCreateMode != .nobody
             }
         } catch {
@@ -338,8 +334,7 @@ extension ProfileTabViewModel {
             defer { exportFlowTask = nil }
             do {
                 let access = try await accessRepository.getAccess(userId: nil)
-                if access.access.plan.isBusinessUser,
-                   let organization = try await organizationRepository.getOrganization(userId: access.userId),
+                if let organization = try await organizationRepository.getOrganization(userId: access.userId),
                    !organization.exportAllowed {
                     let message = #localized("Your organization doesn't allow exporting data")
                     router.display(element: .errorMessage(message))

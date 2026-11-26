@@ -19,6 +19,7 @@
 // along with Proton Pass. If not, see https://www.gnu.org/licenses/.
 
 import DesignSystem
+import Entities
 import Macro
 import ProtonCoreUIFoundations
 import Screens
@@ -99,9 +100,20 @@ struct CreateEditVaultView: View {
         }
     }
 
+    @ViewBuilder
     private var vaultsLimitMessage: some View {
-        // swiftlint:disable:next line_length
-        TextBanner(#localized("You have reached the limit of vaults you can create. Upgrade to a paid plan to create multiple vaults."))
+        switch viewModel.upsellAudience {
+        case .admin:
+            TextBanner(#localized("You have reached the limit of vaults allowed in your plan."))
+
+        case .member:
+            // swiftlint:disable:next line_length
+            TextBanner(#localized("You have reached the limit of vaults allowed in your plan. Contact your admin for upgrade."))
+
+        case .free, .none:
+            // swiftlint:disable:next line_length
+            TextBanner(#localized("You have reached the limit of vaults you can create. Upgrade to a paid plan to create multiple vaults."))
+        }
     }
 
     private var previewAndTitle: some View {

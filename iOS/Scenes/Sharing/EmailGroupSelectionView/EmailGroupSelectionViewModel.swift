@@ -59,7 +59,6 @@ final class EmailGroupSelectionViewModel: ObservableObject {
     private let shareInviteService = dependency(\ServiceContainer.shareInviteService)
     private let setShareInvitesAndKeys = dependency(\UseCasesContainer.setShareInvitesAndKeys)
     private let userManager = dependency(\ServiceContainer.userManager)
-    @LazyInjected(\RepositoryContainer.accessRepository) private var accessRepository
     @LazyInjected(\RepositoryContainer.groupRepository) private var groupRepository
 
     private let router = dependency(\RouterContainer.mainUIKitSwiftUIRouter)
@@ -279,9 +278,7 @@ private extension EmailGroupSelectionViewModel {
     // MARK: - Utils
 
     func fetchGroupsInfos() async {
-        guard let userAccess = accessRepository.access.value,
-              userAccess.access.plan.isBusinessUser,
-              let userId = try? await userManager.getActiveUserId() else {
+        guard let userId = try? await userManager.getActiveUserId() else {
             return
         }
 

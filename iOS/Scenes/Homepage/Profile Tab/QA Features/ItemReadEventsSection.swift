@@ -30,7 +30,7 @@ import SwiftUI
 struct ItemReadEventsSection: View {
     private let accessRepository = dependency(\RepositoryContainer.accessRepository)
     var enabled: Bool {
-        accessRepository.access.value?.access.plan.isBusinessUser == true
+        accessRepository.access.value?.access.plan.organizationActivityLog == true
     }
 
     var body: some View {
@@ -39,7 +39,7 @@ struct ItemReadEventsSection: View {
                            VStack(alignment: .leading) {
                                Text(verbatim: "Item read events")
                                if !enabled {
-                                   Text(verbatim: "Only applicable to B2B users")
+                                   Text(verbatim: "Only applicable to plans with organization activity log")
                                        .font(.caption)
                                        .foregroundStyle(.secondary)
                                }

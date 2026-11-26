@@ -62,6 +62,28 @@ extension AccessEntity {
     @NSManaged var folderMaxCount: Int64
     @NSManaged var folderMaxChildren: Int64
     @NSManaged var folderMaxDepth: Int64
+
+    @NSManaged var storageMaxFileSize: Int64
+
+    @NSManaged var customFields: Bool
+    @NSManaged var itemHistory: Bool
+    @NSManaged var itemSharing: Bool
+    @NSManaged var folderSharing: Bool
+    @NSManaged var publicLinkCreationAllowed: Bool
+
+    @NSManaged var monitorInactive2FA: Bool
+    @NSManaged var monitorDarkWeb: Bool
+    @NSManaged var monitorMaxCustomEmails: Int64
+    @NSManaged var monitorCompromisedPasswords: Bool
+    @NSManaged var monitorDeduplication: Bool
+    @NSManaged var monitorReusedPasswords: Bool
+
+    @NSManaged var b2bUpsell: Bool
+    @NSManaged var manageSubscription: Bool
+
+    @NSManaged var organizationPolicies: Bool
+    @NSManaged var organizationActivityLog: Bool
+    @NSManaged var organizationUserReports: Bool
 }
 
 extension AccessEntity {
@@ -70,18 +92,35 @@ extension AccessEntity {
                         internalName: internalName,
                         displayName: displayName,
                         hideUpgrade: hideUpgrade,
+                        manageSubscription: manageSubscription,
                         manageAlias: manageAlias,
                         trialEnd: trialEnd == -1 ? nil : Int(trialEnd),
                         vaultLimit: vaultLimit == -1 ? nil : Int(vaultLimit),
                         aliasLimit: aliasLimit == -1 ? nil : Int(aliasLimit),
                         totpLimit: totpLimit == -1 ? nil : Int(totpLimit),
                         storageAllowed: storageAllowed,
+                        storageMaxFileSize: Int(storageMaxFileSize),
                         storageUsed: Int(storageUsed),
                         storageQuota: Int(storageQuota),
                         folderAllowed: folderAllowed,
                         folderMaxCount: folderMaxCount == -1 ? nil : Int(folderMaxCount),
                         folderMaxChildren: folderMaxChildren == -1 ? nil : Int(folderMaxChildren),
-                        folderMaxDepth: folderMaxDepth == -1 ? nil : Int(folderMaxDepth))
+                        folderMaxDepth: folderMaxDepth == -1 ? nil : Int(folderMaxDepth),
+                        customFields: customFields,
+                        itemHistory: itemHistory,
+                        itemSharing: itemSharing,
+                        folderSharing: folderSharing,
+                        publicLinkCreationAllowed: publicLinkCreationAllowed,
+                        monitorInactive2FA: monitorInactive2FA,
+                        monitorDarkWeb: monitorDarkWeb,
+                        monitorMaxCustomEmails: Int(monitorMaxCustomEmails),
+                        monitorCompromisedPasswords: monitorCompromisedPasswords,
+                        monitorDeduplication: monitorDeduplication,
+                        monitorReusedPasswords: monitorReusedPasswords,
+                        b2bUpsell: b2bUpsell,
+                        organizationPolicies: organizationPolicies,
+                        organizationActivityLog: organizationActivityLog,
+                        organizationUserReports: organizationUserReports)
 
         let userAliasSyncData = UserAliasSyncData(defaultShareID: defaultShareID,
                                                   aliasSyncEnabled: aliasSyncEnabled,
@@ -127,5 +166,25 @@ extension AccessEntity {
         folderMaxCount = Int64(plan.folderMaxCount ?? -1)
         folderMaxDepth = Int64(plan.folderMaxDepth ?? -1)
         folderMaxChildren = Int64(plan.folderMaxChildren ?? -1)
+
+        storageMaxFileSize = Int64(plan.storageMaxFileSize)
+
+        customFields = plan.customFields
+        itemHistory = plan.itemHistory
+        itemSharing = plan.itemSharing
+        folderSharing = plan.folderSharing
+        publicLinkCreationAllowed = plan.publicLinkCreationAllowed
+
+        monitorInactive2FA = plan.monitorInactive2FA
+        monitorDarkWeb = plan.monitorDarkWeb
+        monitorMaxCustomEmails = Int64(plan.monitorMaxCustomEmails)
+        monitorCompromisedPasswords = plan.monitorCompromisedPasswords
+        monitorDeduplication = plan.monitorDeduplication
+        monitorReusedPasswords = plan.monitorReusedPasswords
+        b2bUpsell = plan.b2bUpsell
+        manageSubscription = plan.manageSubscription
+        organizationPolicies = plan.organizationPolicies
+        organizationActivityLog = plan.organizationActivityLog
+        organizationUserReports = plan.organizationUserReports
     }
 }

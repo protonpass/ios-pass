@@ -55,7 +55,7 @@ public final class AddItemReadEvent: Sendable, AddItemReadEventUseCase {
             guard let self else { return }
             do {
                 let userId = try await userManager.getActiveUserId()
-                if accessRepository.access.value?.access.plan.isBusinessUser == true {
+                if accessRepository.access.value?.access.plan.organizationActivityLog == true {
                     try await eventRepository.addEvent(userId: userId, item: item)
                 }
             } catch {

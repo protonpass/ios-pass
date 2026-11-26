@@ -85,9 +85,9 @@ struct PassMonitorRepositoryTests {
         itemRepository.stubbedItemsWereUpdated = .init(())
         shareRepository = ShareRepositoryProtocolMock()
         shareRepository.stubbedGetSharesResult = []
-        // Free plan => compromised-password detection (a paid feature) is skipped, so these tests
+        // No compromised-passwords entitlement => that check is skipped, so these tests
         // exercise only the local weakness checks.
-        let accessRepository = Self.makeAccessRepository(planType: "free")
+        let accessRepository = Self.makeAccessRepository(compromisedPasswordsAllowed: false)
         sut = PassMonitorRepository(itemRepository: itemRepository,
                                     shareRepository: shareRepository,
                                     remoteDataSource: RemoteBreachDataSourceProtocolMock(),
@@ -98,31 +98,13 @@ struct PassMonitorRepositoryTests {
                                     isFeatureEnabled: { _ in true })
     }
 
-    static func makeAccessRepository(planType: String) -> AccessRepositoryProtocolMock {
+    static func makeAccessRepository(compromisedPasswordsAllowed: Bool,
+                                     reuseAllowed: Bool = true) -> AccessRepositoryProtocolMock {
         let accessRepository = AccessRepositoryProtocolMock()
-        accessRepository.stubbedGetAccessResult = UserAccess(userId: "test",
-                                                             access: Access(plan: .init(type: planType,
-                                                                                        internalName: planType,
-                                                                                        displayName: "Free",
-                                                                                        hideUpgrade: false,
-                                                                                        manageAlias: false,
-                                                                                        trialEnd: nil,
-                                                                                        vaultLimit: 1,
-                                                                                        aliasLimit: 10,
-                                                                                        totpLimit: 3,
-                                                                                        storageAllowed: false,
-                                                                                        storageUsed: 0,
-                                                                                        storageQuota: 0,
-                                                                                        folderAllowed: false,
-                                                                                        folderMaxCount: 0,
-                                                                                        folderMaxChildren: 0,
-                                                                                        folderMaxDepth: 0),
-                                                                            monitor: .init(protonAddress: true,
-                                                                                           aliases: false),
-                                                                            pendingInvites: 0,
-                                                                            waitingNewUserInvites: 0,
-                                                                            minVersionUpgrade: nil,
-                                                                            userData: UserAliasSyncData.default))
+        accessRepository.stubbedGetAccessResult =
+            .mock(access: .mock(plan: .mock(monitorCompromisedPasswords: compromisedPasswordsAllowed,
+                                            monitorDeduplication: reuseAllowed,
+                                            monitorReusedPasswords: reuseAllowed)))
         return accessRepository
     }
 
@@ -507,9 +489,34 @@ struct PassMonitorRepositoryTests {
         #expect(sent.stats.count(for: .weakPassword) == 1)
     }
 
+    @Test func `Compromised check is skipped for plans without the entitlement`() async throws {
+        itemRepository.stubbedGetActiveLogInItemsResult = createEncryptedLoginItems(weakness: [.weakPasswords])
+        let checker = CompromisedPasswordCheckerProtocolMock()
+        let sut = makePaidSut(checker: checker, compromisedPasswordsAllowed: false)
+
+        try await sut.refreshSecurityChecks()
+
+        #expect(!checker.invokedCheckfunction)
+        #expect(sut.itemsWithSecurityIssues.value.allSatisfy { !$0.detected.contains(.compromisedPassword) })
+    }
+
+    @Test func `Reuse check is skipped for plans without the entitlement`() async throws {
+        itemRepository.stubbedGetActiveLogInItemsResult = createEncryptedLoginItems(weakness: [.reusedPasswords])
+        let sut = makePaidSut(checker: CompromisedPasswordCheckerProtocolMock(),
+                              compromisedPasswordsAllowed: false,
+                              reuseAllowed: false)
+
+        try await sut.refreshSecurityChecks()
+
+        #expect(sut.itemsWithSecurityIssues.value.allSatisfy { !$0.detected.contains(.reusedPassword) })
+        #expect(try #require(sut.weaknessStats.value).count(for: .reusedPassword) == 0)
+    }
+
     func makePaidSut(checker: any CompromisedPasswordCheckerProtocol,
                      remoteDataSource: RemoteBreachDataSourceProtocolMock = .init(),
                      isFeatureEnabled: @escaping @Sendable (FeatureFlagType) -> Bool = { _ in true },
+                     compromisedPasswordsAllowed: Bool = true,
+                     reuseAllowed: Bool = true,
                      weaknessEvaluator: any ItemWeaknessEvaluatorProtocol = ItemWeaknessEvaluator())
         -> PassMonitorRepository {
         PassMonitorRepository(itemRepository: itemRepository,
@@ -517,7 +524,8 @@ struct PassMonitorRepositoryTests {
                               remoteDataSource: remoteDataSource,
                               symmetricKeyProvider: symmetricKeyProviderMockFactory.getProvider(),
                               userManager: userManager,
-                              accessRepository: Self.makeAccessRepository(planType: "plus"),
+                              accessRepository: Self.makeAccessRepository(compromisedPasswordsAllowed: compromisedPasswordsAllowed,
+                                                                        reuseAllowed: reuseAllowed),
                               compromisedPasswordChecker: checker,
                               isFeatureEnabled: isFeatureEnabled,
                               weaknessEvaluator: weaknessEvaluator)

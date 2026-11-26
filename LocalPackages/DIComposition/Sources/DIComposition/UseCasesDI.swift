@@ -201,7 +201,6 @@ public extension UseCasesContainer {
 
     var checkAddressesForInvite: Factory<any CheckAddressesForInviteUseCase> {
         self { CheckAddressesForInvite(userManager: self.userManager,
-                                       accessRepository: self.accessRepository,
                                        organizationRepository: RepositoryContainer.shared
                                            .organizationRepository(),
                                        shareInviteRepository: self.inviteRepository) }
@@ -466,6 +465,10 @@ public extension UseCasesContainer {
 
     var makeAccountSettingsUrl: Factory<any MakeAccountSettingsUrlUseCase> {
         self { MakeAccountSettingsUrl(doh: ToolingContainer.shared.doh()) }
+    }
+
+    var makePassDashboardUrl: Factory<any MakePassDashboardUrlUseCase> {
+        self { MakePassDashboardUrl(doh: ToolingContainer.shared.doh()) }
     }
 }
 
@@ -864,11 +867,6 @@ public extension UseCasesContainer {
 // MARK: Data
 
 public extension UseCasesContainer {
-    var revokeCurrentSession: Factory<any RevokeCurrentSessionUseCase> {
-        self { RevokeCurrentSession(networkRepository: RepositoryContainer.shared.networkRepository(),
-                                    userManager: self.userManager) }
-    }
-
     var deleteLocalDataBeforeFullSync: Factory<any DeleteLocalDataBeforeFullSyncUseCase> {
         self { DeleteLocalDataBeforeFullSync(itemRepository: self.itemRepository,
                                              shareRepository: self.shareRepository,
@@ -1051,6 +1049,7 @@ public extension UseCasesContainer {
     @MainActor
     var logOutAllAccounts: Factory<any LogOutAllAccountsUseCase> {
         self { LogOutAllAccounts(userManager: self.userManager,
+                                 networkRepository: RepositoryContainer.shared.networkRepository(),
                                  syncEventLoop: self.syncEventLoop,
                                  preferencesManager: self.preferencesManager,
                                  removeUserLocalData: self.removeUserLocalData(),

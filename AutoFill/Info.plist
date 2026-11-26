@@ -15,11 +15,11 @@
 			<key>ASCredentialProviderExtensionCapabilities</key>
 			<dict>
 				<key>SupportsSavePasswordCredentials</key>
-				<true/>
+				<false/>
 				<key>ProvidesPasskeys</key>
 				<true/>
 				<key>ProvidesPasswords</key>
-				<true/>
+				<false/>
 				<key>ShowsConfigurationUI</key>
 				<true/>
 				<key>ProvidesOneTimeCodes</key>

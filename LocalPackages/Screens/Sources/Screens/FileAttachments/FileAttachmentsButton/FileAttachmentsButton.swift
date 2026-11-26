@@ -45,7 +45,7 @@ struct FileAttachmentsButton: View {
     }
 
     var body: some View {
-        if handler.isFreeUser {
+        if handler.fileAttachmentsAccess == .upsell {
             attachFileButton {
                 handler.upsellFileAttachments()
             }

@@ -43,6 +43,9 @@ public struct ArePasskeysAllowed: ArePasskeysAllowedUseCase {
     }
 
     public func callAsFunction(userId: String) async -> Bool {
+        // swiftlint:disable:next todo
+        // TODO: Passkey policy disabled temporarily, remove this early return to enforce it again
+        return true
         do {
             let organization = try await localOrganizationDatasource.getOrganization(userId: userId)
             return organization?.settings?.passkeysAllowed ?? true

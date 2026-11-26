@@ -78,14 +78,15 @@ final class HomepageCoordinator: Coordinator, DeinitPrintable, FullSyncPresentin
     @LazyInjected(\RepositoryContainer.shareRepository) var shareRepository
     @LazyInjected(\RepositoryContainer.passMonitorRepository) var passMonitorRepository
     @LazyInjected(\RepositoryContainer.aliasRepository) var aliasRepository
+    @LazyInjected(\RepositoryContainer.networkRepository) var networkRepository
     @LazyInjected(\RepositoryContainer.passwordHistoryRepository)
     private var passwordHistoryRepository
     @LazyInjected(\ServiceContainer.featureDiscoveryManager)
     private var featureDiscoveryManager
 
     private let refreshFeatureFlags = dependency(\UseCasesContainer.refreshFeatureFlags)
-    let revokeCurrentSession = dependency(\UseCasesContainer.revokeCurrentSession)
     private let makeAccountSettingsUrl = dependency(\UseCasesContainer.makeAccountSettingsUrl)
+    private let makePassDashboardUrl = dependency(\UseCasesContainer.makePassDashboardUrl)
     private let refreshUserSettings = dependency(\UseCasesContainer.refreshUserSettings)
     private let overrideSecuritySettings = dependency(\UseCasesContainer.overrideSecuritySettings)
     private let copyToClipboard = dependency(\UseCasesContainer.copyToClipboard)
@@ -1270,6 +1271,22 @@ extension HomepageCoordinator {
     }
 
     func startUpgradeFlow() {
+        if let plan = accessRepository.access.value?.access.plan {
+            switch plan.upsellAudience {
+            case .admin:
+                urlOpener.open(urlString: makePassDashboardUrl(comparing: plan.internalName))
+                return
+
+            case .member:
+                let message =
+                    #localized("This feature is not supported in your plan. Contact your admin for upgrade.")
+                bannerManager.displayBottomInfoMessage(message)
+                return
+
+            case .free, .none:
+                break
+            }
+        }
         dismissAllViewControllers(animated: true) { [weak self] in
             guard let self else { return }
             presentOnboardView(forced: true, mode: .upsell)
@@ -1349,14 +1366,8 @@ extension HomepageCoordinator {
     }
 
     func handleFailedLocalAuthentication(_ errorMessage: String?) {
-        Task { [weak self] in
-            guard let self else { return }
-            logger.error("Failed to locally authenticate. Logging out.")
-            showLoadingHud()
-            await revokeCurrentSession()
-            hideLoadingHud()
-            delegate?.homepageCoordinatorDidFailLocallyAuthenticating(errorMessage)
-        }
+        logger.error("Failed to locally authenticate. Logging out.")
+        delegate?.homepageCoordinatorDidFailLocallyAuthenticating(errorMessage)
     }
 
     func presentChangePassword(mode: PasswordChangeModule.PasswordChangeMode) {
@@ -1592,11 +1603,11 @@ extension HomepageCoordinator {
             guard let self else { return }
             do {
                 let plan = try await accessRepository.getPlan(userId: nil)
-                if plan.isFreeUser {
-                    startUpsellingFlow(configuration: .default, dismissal: .all)
-                } else {
+                if plan.itemHistory {
                     let view = ItemHistoryView(viewModel: ItemHistoryViewModel(item: item))
                     present(view)
+                } else if plan.shouldUpsell {
+                    startUpsellingFlow(configuration: .default, dismissal: .all)
                 }
             } catch {
                 handle(error: error)

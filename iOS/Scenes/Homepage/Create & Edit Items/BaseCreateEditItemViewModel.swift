@@ -75,6 +75,7 @@ class BaseCreateEditItemViewModel: ObservableObject {
     @Published var note = ""
     @Published var selectedContainer: ShareSelectionPayload
     @Published private(set) var isFreeUser = false
+    @Published private(set) var fileAttachmentsAccess: FeatureAccess = .allowed
     @Published private(set) var isSaving = false
     @Published private(set) var canAddMoreCustomFields = true
     @Published private(set) var canScanDocuments = false
@@ -435,6 +436,7 @@ private extension BaseCreateEditItemViewModel {
             guard let self else { return }
             do {
                 isFreeUser = try await upgradeChecker.isFreeUser()
+                fileAttachmentsAccess = try await accessRepository.getPlan(userId: nil).fileAttachmentsAccess
                 canAddMoreCustomFields = !isFreeUser
                 canScanDocuments = DocScanner.isSupported
             } catch {

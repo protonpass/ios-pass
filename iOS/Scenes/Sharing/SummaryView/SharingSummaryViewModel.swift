@@ -107,7 +107,7 @@ final class SharingSummaryViewModel: ObservableObject {
                     }
                 }
             } catch {
-                if plan?.isBusinessUser == true,
+                if plan?.isFreeUser == false,
                    let apiError = error.asPassApiError,
                    case .resourceLimitExceeded = apiError {
                     showContactSupportAlert = true

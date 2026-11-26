@@ -19,34 +19,97 @@
 // along with Proton Pass. If not, see https://www.gnu.org/licenses/.
 
 @testable import Entities
+import EntitiesMocks
 import Testing
 
 @Suite(.tags(.entity))
 struct PlanTests {
-    @Test func `plan type is derived from the type and trial end`() {
-        #expect(plan(type: "plus", trialEnd: nil).planType == .plus)
-        #expect(plan(type: "free", trialEnd: nil).planType == .free)
-        #expect(plan(type: "plus", trialEnd: .random(in: 1...1_000)).planType == .trial)
+    @Test func `only the free type is a free user`() {
+        #expect(plan(type: "free", trialEnd: nil).isFreeUser)
+        #expect(!plan(type: "plus", trialEnd: nil).isFreeUser)
+        #expect(!plan(type: "business", trialEnd: nil).isFreeUser)
+    }
+
+    @Test func `trial is derived from a positive trial end`() {
+        #expect(plan(type: "plus", trialEnd: .random(in: 1...1_000)).isInTrial)
+        #expect(!plan(type: "plus", trialEnd: nil).isInTrial)
+        #expect(!plan(type: "plus", trialEnd: 0).isInTrial)
+    }
+
+    @Test func `file attachments are allowed with storage`() {
+        #expect(Plan.mock(type: "free", storageAllowed: true).fileAttachmentsAccess == .allowed)
+        #expect(Plan.mock(storageAllowed: true).fileAttachmentsAccess == .allowed)
+    }
+
+    @Test func `plans without storage get the regular upsell unless flagged for b2b upsell`() {
+        #expect(Plan.mock(type: "free", storageAllowed: false).fileAttachmentsAccess == .upsell)
+        #expect(Plan.mock(type: "business", storageAllowed: false).fileAttachmentsAccess == .upsell)
+        #expect(Plan.mock(type: "business",
+                          manageSubscription: true,
+                          storageAllowed: false,
+                          b2bUpsell: true).fileAttachmentsAccess == .b2bUpsell(canUpgrade: true))
+        #expect(Plan.mock(type: "business",
+                          manageSubscription: false,
+                          storageAllowed: false,
+                          b2bUpsell: true).fileAttachmentsAccess == .b2bUpsell(canUpgrade: false))
+    }
+
+    @Test func `monitor features follow their entitlements`() {
+        let entitled = Plan.mock(monitorInactive2FA: true,
+                                 monitorDarkWeb: true,
+                                 monitorCompromisedPasswords: true,
+                                 monitorReusedPasswords: true)
+        #expect(entitled.darkWebMonitorAccess == .allowed)
+        #expect(WeaknessKind.allCases.allSatisfy { entitled.monitorAccess(for: $0) == .allowed })
+
+        let basic = Plan.mock(monitorInactive2FA: false,
+                              monitorDarkWeb: false,
+                              monitorCompromisedPasswords: false,
+                              monitorReusedPasswords: false)
+        #expect(basic.darkWebMonitorAccess == .upsell)
+        #expect(basic.monitorAccess(for: .weakPassword) == .allowed)
+        #expect(basic.monitorAccess(for: .compromisedPassword) == .upsell)
+        #expect(basic.monitorAccess(for: .reusedPassword) == .upsell)
+        #expect(basic.monitorAccess(for: .missing2FA) == .upsell)
+    }
+
+    @Test func `reused passwords follow their own entitlement, not deduplication`() {
+        #expect(Plan.mock(monitorDeduplication: true, monitorReusedPasswords: false)
+            .monitorAccess(for: .reusedPassword) == .upsell)
+        #expect(Plan.mock(monitorDeduplication: false, monitorReusedPasswords: true)
+            .monitorAccess(for: .reusedPassword) == .allowed)
+    }
+
+    @Test func `missing monitor features get the b2b upsell when flagged`() {
+        let plan = Plan.mock(manageSubscription: false, monitorDarkWeb: false, b2bUpsell: true)
+        #expect(plan.darkWebMonitorAccess == .b2bUpsell(canUpgrade: false))
+    }
+
+    @Test(arguments: [
+        ("free", false, false, false, UpsellAudience.free),
+        ("free", true, false, false, .none),
+        ("plus", false, false, false, .none),
+        ("business", false, true, true, .admin),
+        ("business", false, true, false, .member),
+        ("business", true, true, true, .admin),
+        ("business", true, true, false, .member)
+    ])
+    func `upsell audience follows plan type and b2b flags`(type: String,
+                                                           hideUpgrade: Bool,
+                                                           b2bUpsell: Bool,
+                                                           manageSubscription: Bool,
+                                                           expected: UpsellAudience) {
+        let sut = Plan.mock(type: type,
+                            hideUpgrade: hideUpgrade,
+                            manageSubscription: manageSubscription,
+                            b2bUpsell: b2bUpsell)
+        #expect(sut.upsellAudience == expected)
+        #expect(sut.shouldUpsell == (expected != .none))
     }
 }
 
 private extension PlanTests {
     func plan(type: String, trialEnd: Int?) -> Plan {
-        Plan(type: type,
-             internalName: "test",
-             displayName: "test",
-             hideUpgrade: false,
-             manageAlias: false,
-             trialEnd: trialEnd,
-             vaultLimit: nil,
-             aliasLimit: nil,
-             totpLimit: nil,
-             storageAllowed: false,
-             storageUsed: 1,
-             storageQuota: 2,
-             folderAllowed: false,
-             folderMaxCount: 5,
-             folderMaxChildren: 5,
-             folderMaxDepth: 5)
+        .mock(type: type, trialEnd: trialEnd)
     }
 }

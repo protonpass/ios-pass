@@ -97,7 +97,7 @@ struct SendUserMonitoringStatsTests {
     }
 
     @Test
-    func `Should not send stats as more than 24 hours has passed since last sent but plan is not business`() async throws {
+    func `Should not send stats as more than 24 hours has passed since last sent but plan has no organization user reports`() async throws {
         // Arrange: Store a timestamp 25 hours ago
         let oldTime = Date().addingTimeInterval(-60 * 60 * 25) // 25 hours ago
         userDefaults.set(oldTime, forKey: lastSavedTimestampKey)
@@ -109,11 +109,12 @@ struct SendUserMonitoringStatsTests {
     }
 
     @Test
-    func `Should send stats as more than 24 hours has passed since last sent and plan is business`() async throws {
+    func `Should send stats as more than 24 hours has passed since last sent and plan has organization user reports`() async throws {
         // Arrange: Store a timestamp 25 hours ago
         let oldTime = Date().addingTimeInterval(-60 * 60 * 25) // 25 hours ago
         userDefaults.set(oldTime, forKey: lastSavedTimestampKey)
-        accessRepository.stubbedGetAccessResult = UserAccess.mock(access: .mock(plan: .mockBusinessPlan))
+        accessRepository.stubbedGetAccessResult = UserAccess
+            .mock(access: .mock(plan: .mock(organizationUserReports: true)))
         // Act
         try await sut()
 
@@ -121,12 +122,13 @@ struct SendUserMonitoringStatsTests {
     }
 
     @Test
-    func `Should send as stats never sent and plan is business`() async throws {
+    func `Should send as stats never sent and plan has organization user reports`() async throws {
         userDefaults.removeObject(forKey: lastSavedTimestampKey)
 
         passMonitorRepository.invokedSendUserMonitorStatsfunction = false
 
-        accessRepository.stubbedGetAccessResult = UserAccess.mock(access: .mock(plan: .mockBusinessPlan))
+        accessRepository.stubbedGetAccessResult = UserAccess
+            .mock(access: .mock(plan: .mock(organizationUserReports: true)))
         // Act
         try await sut()
 
@@ -140,7 +142,8 @@ struct SendUserMonitoringStatsTests {
         userDefaults.set(oldTime, forKey: lastSavedTimestampKey)
         passMonitorRepository.invokedSendUserMonitorStatsfunction = false
 
-        accessRepository.stubbedGetAccessResult = UserAccess.mock(access: .mock(plan: .mockBusinessPlan))
+        accessRepository.stubbedGetAccessResult = UserAccess
+            .mock(access: .mock(plan: .mock(organizationUserReports: true)))
         // Act
         try await sut()
 

@@ -38,7 +38,7 @@ struct GetOrganizationSettingsTests {
                                                  vaultCreateMode: nil,
                                                  aliasCreateMode: nil,
                                                  canStorePasskey: nil)
-    private let businessAccess = UserAccess.mock(access: .mock(plan: .mockBusinessPlan))
+    private let access = UserAccess.mock()
 
     init() {
         organizationRepository.stubbedGetOrganizationResult = .init(canUpdate: false, settings: settings)
@@ -46,7 +46,7 @@ struct GetOrganizationSettingsTests {
 
     @Test func `loads access when none has been published`() async throws {
         accessRepository.stubbedAccess = .init(nil)
-        accessRepository.stubbedGetAccessResult = businessAccess
+        accessRepository.stubbedGetAccessResult = access
 
         let result = try await sut.execute()
 
@@ -55,7 +55,7 @@ struct GetOrganizationSettingsTests {
     }
 
     @Test func `uses published access without loading it`() async throws {
-        accessRepository.stubbedAccess = .init(businessAccess)
+        accessRepository.stubbedAccess = .init(access)
 
         let result = try await sut.execute()
 

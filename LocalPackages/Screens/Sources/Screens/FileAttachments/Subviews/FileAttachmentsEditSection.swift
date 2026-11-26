@@ -28,7 +28,7 @@ import SwiftUI
 public protocol FileAttachmentsEditHandler: AnyObject {
     var fileAttachmentsSectionPrimaryColor: Color { get }
     var fileAttachmentsSectionSecondaryColor: Color { get }
-    var isFreeUser: Bool { get }
+    var fileAttachmentsAccess: FeatureAccess { get }
 
     func generateDatedFileName(prefix: String, extension: String) -> String
     func writeToTemporaryDirectory(data: Data, fileName: String) throws -> URL
@@ -116,7 +116,7 @@ public struct FileAttachmentsEditSection: View {
                         .opacityReduced(isUploading)
                 }
 
-                if handler.isFreeUser {
+                if handler.fileAttachmentsAccess == .upsell {
                     PassIcon.passSubscriptionBadge
                         .resizable()
                         .scaledToFit()
@@ -139,8 +139,15 @@ public struct FileAttachmentsEditSection: View {
             }
 
             if !isFetching, fetchError == nil {
-                FileAttachmentsButton(handler: handler)
-                    .opacityReduced(isUploading)
+                if case let .b2bUpsell(canUpgrade) = handler.fileAttachmentsAccess {
+                    B2BUpsellBanner(canUpgrade: canUpgrade,
+                                    linkColor: handler.fileAttachmentsSectionPrimaryColor,
+                                    backgroundColor: handler.fileAttachmentsSectionSecondaryColor,
+                                    onUpgrade: handler.upsellFileAttachments)
+                } else {
+                    FileAttachmentsButton(handler: handler)
+                        .opacityReduced(isUploading)
+                }
             }
         }
         .animation(.default, value: files)
@@ -161,5 +168,35 @@ public struct FileAttachmentsEditSection: View {
                message: {
                    Text("This action cannot be undone", bundle: .module)
                })
+    }
+}
+
+private struct B2BUpsellBanner: View {
+    let canUpgrade: Bool
+    let linkColor: Color
+    let backgroundColor: Color
+    let onUpgrade: () -> Void
+
+    var body: some View {
+        if canUpgrade {
+            banner(Text("This feature is not supported in your plan.", bundle: .module)
+                + Text(verbatim: " ")
+                + Text("Upgrade", bundle: .module)
+                .foregroundStyle(linkColor)
+                .underline())
+                .buttonEmbeded(action: onUpgrade)
+        } else {
+            banner(Text("This feature is not supported in your plan. Contact your admin for upgrade.",
+                        bundle: .module))
+        }
+    }
+
+    private func banner(_ text: Text) -> some View {
+        text
+            .foregroundStyle(PassColor.textNorm)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(DesignConstant.sectionPadding)
+            .background(backgroundColor)
+            .clipShape(.rect(cornerRadius: 16))
     }
 }

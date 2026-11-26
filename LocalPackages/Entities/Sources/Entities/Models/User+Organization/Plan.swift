@@ -22,8 +22,7 @@
 import Foundation
 
 public struct Plan: Decodable, Hashable, Sendable {
-    /// ⚠️ Use `planType` instead
-    /// Possible values: `free`, `plus`
+    /// ⚠️ Only reliable to tell free users apart, use entitlements for everything else
     public let type: String
 
     /// Plan name for telemetry
@@ -36,6 +35,8 @@ public struct Plan: Decodable, Hashable, Sendable {
     /// E.g premium SimpleLogin users
     public let hideUpgrade: Bool
 
+    public let manageSubscription: Bool
+
     public let trialEnd: Int?
     public let vaultLimit: Int?
     public let aliasLimit: Int?
@@ -44,6 +45,7 @@ public struct Plan: Decodable, Hashable, Sendable {
     public let manageAlias: Bool
 
     public let storageAllowed: Bool
+    public let storageMaxFileSize: Int
     public let storageUsed: Int
     public let storageQuota: Int
     public let folderAllowed: Bool
@@ -51,42 +53,31 @@ public struct Plan: Decodable, Hashable, Sendable {
     public let folderMaxChildren: Int?
     public let folderMaxDepth: Int?
 
-    /// Enum representation of `type`
-    public enum PlanType {
-        case free, plus, trial, business
-    }
+    public let customFields: Bool
+    public let itemHistory: Bool
+    public let itemSharing: Bool
+    public let folderSharing: Bool
+    public let publicLinkCreationAllowed: Bool
 
-    public var planType: PlanType {
-        switch type {
-        case "plus":
-            if let trialEnd, trialEnd > 0 {
-                .trial
-            } else {
-                .plus
-            }
+    public let monitorInactive2FA: Bool
+    public let monitorDarkWeb: Bool
+    public let monitorMaxCustomEmails: Int
+    public let monitorCompromisedPasswords: Bool
+    public let monitorDeduplication: Bool
+    public let monitorReusedPasswords: Bool
 
-        case "business":
-            .business
+    public let b2bUpsell: Bool
 
-        default:
-            .free
-        }
-    }
+    public let organizationPolicies: Bool
+    public let organizationActivityLog: Bool
+    public let organizationUserReports: Bool
 
     public var isFreeUser: Bool {
-        planType == .free
-    }
-
-    public var isBusinessUser: Bool {
-        planType == .business
+        type == "free"
     }
 
     public var isInTrial: Bool {
-        planType == .trial
-    }
-
-    public var shouldUpsell: Bool {
-        isFreeUser && !hideUpgrade
+        (trialEnd ?? 0) > 0
     }
 
     public var folderLimits: FolderLimits? {
@@ -102,33 +93,67 @@ public struct Plan: Decodable, Hashable, Sendable {
                 internalName: String,
                 displayName: String,
                 hideUpgrade: Bool,
+                manageSubscription: Bool,
                 manageAlias: Bool,
                 trialEnd: Int? = nil,
                 vaultLimit: Int? = nil,
                 aliasLimit: Int? = nil,
                 totpLimit: Int? = nil,
                 storageAllowed: Bool,
+                storageMaxFileSize: Int,
                 storageUsed: Int,
                 storageQuota: Int,
                 folderAllowed: Bool,
                 folderMaxCount: Int?,
                 folderMaxChildren: Int?,
-                folderMaxDepth: Int?) {
+                folderMaxDepth: Int?,
+                customFields: Bool,
+                itemHistory: Bool,
+                itemSharing: Bool,
+                folderSharing: Bool,
+                publicLinkCreationAllowed: Bool,
+                monitorInactive2FA: Bool,
+                monitorDarkWeb: Bool,
+                monitorMaxCustomEmails: Int,
+                monitorCompromisedPasswords: Bool,
+                monitorDeduplication: Bool,
+                monitorReusedPasswords: Bool,
+                b2bUpsell: Bool,
+                organizationPolicies: Bool,
+                organizationActivityLog: Bool,
+                organizationUserReports: Bool) {
         self.type = type
         self.internalName = internalName
         self.displayName = displayName
         self.hideUpgrade = hideUpgrade
+        self.manageSubscription = manageSubscription
         self.trialEnd = trialEnd
         self.vaultLimit = vaultLimit
         self.aliasLimit = aliasLimit
         self.totpLimit = totpLimit
         self.manageAlias = manageAlias
         self.storageAllowed = storageAllowed
+        self.storageMaxFileSize = storageMaxFileSize
         self.storageUsed = storageUsed
         self.storageQuota = storageQuota
         self.folderAllowed = folderAllowed
         self.folderMaxCount = folderMaxCount
         self.folderMaxChildren = folderMaxChildren
         self.folderMaxDepth = folderMaxDepth
+        self.customFields = customFields
+        self.itemHistory = itemHistory
+        self.itemSharing = itemSharing
+        self.folderSharing = folderSharing
+        self.publicLinkCreationAllowed = publicLinkCreationAllowed
+        self.monitorInactive2FA = monitorInactive2FA
+        self.monitorDarkWeb = monitorDarkWeb
+        self.monitorMaxCustomEmails = monitorMaxCustomEmails
+        self.monitorCompromisedPasswords = monitorCompromisedPasswords
+        self.monitorDeduplication = monitorDeduplication
+        self.monitorReusedPasswords = monitorReusedPasswords
+        self.b2bUpsell = b2bUpsell
+        self.organizationPolicies = organizationPolicies
+        self.organizationActivityLog = organizationActivityLog
+        self.organizationUserReports = organizationUserReports
     }
 }

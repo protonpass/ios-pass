@@ -137,6 +137,26 @@ struct CoreDataEntityStructureTests {
         verifyAttribute(named: "storageUsed", on: sut, hasType: .integer64)
         verifyAttribute(named: "storageQuota", on: sut, hasType: .integer64)
         verifyAttribute(named: "folderAllowed", on: sut, hasType: .boolean)
+        verifyAttribute(named: "folderMaxCount", on: sut, hasType: .integer64)
+        verifyAttribute(named: "folderMaxChildren", on: sut, hasType: .integer64)
+        verifyAttribute(named: "folderMaxDepth", on: sut, hasType: .integer64)
+        verifyAttribute(named: "storageMaxFileSize", on: sut, hasType: .integer64)
+        verifyAttribute(named: "monitorMaxCustomEmails", on: sut, hasType: .integer64)
+
+        let planFeatureFlags = ["customFields",
+                                "itemHistory",
+                                "itemSharing",
+                                "folderSharing",
+                                "publicLinkCreationAllowed",
+                                "monitorInactive2FA",
+                                "monitorDarkWeb",
+                                "monitorCompromisedPasswords",
+                                "monitorDeduplication",
+                                "monitorReusedPasswords"]
+        for name in planFeatureFlags {
+            verifyAttribute(named: name, on: sut, hasType: .boolean)
+            #expect(sut.attributesByName[name]?.defaultValue as? Bool == true, "\(name) should default to YES")
+        }
     }
 
     @Test func `the SpotlightVaultEntity model has the expected attributes`() throws {

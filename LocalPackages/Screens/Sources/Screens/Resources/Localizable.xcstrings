@@ -46851,6 +46851,26 @@
         }
       }
     },
+    "This feature is not supported in your plan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This feature is not supported in your plan."
+          }
+        }
+      }
+    },
+    "This feature is not supported in your plan. Contact your admin for upgrade." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This feature is not supported in your plan. Contact your admin for upgrade."
+          }
+        }
+      }
+    },
     "invites the group %@ to access items in" : {
       "localizations" : {
         "be" : {

@@ -267,6 +267,7 @@ private struct TrashTrailingMenu: View {
 // MARK: - Upsell & bottom bar
 
 struct UpsellRow: View {
+    let isFreeUser: Bool
     let onUpgrade: () -> Void
 
     var body: some View {
@@ -297,7 +298,7 @@ struct UpsellRow: View {
                 .frame(width: 20, height: 20)
                 .scaledToFit()
                 .foregroundStyle(PassColor.interactionNormMajor2)
-            Text("Upgrade to Pass Plus", bundle: .module)
+            Text(isFreeUser ? "Upgrade to Pass Plus" : "Upgrade", bundle: .module)
                 .foregroundStyle(PassColor.textNorm)
                 .frame(maxWidth: .infinity, alignment: .leading)
             IconProvider.chevronRight

@@ -50,7 +50,7 @@ public final class GetLocalAuthenticationMethods: GetLocalAuthenticationMethodsU
         var supportedTypes = [LocalAuthenticationMethodUiModel]()
 
         var enforcedAppLockTime = false
-        for access in accessRepository.accesses.value where access.access.plan.isBusinessUser {
+        for access in accessRepository.accesses.value {
             if let organization = try await organizationRepository.getOrganization(userId: access.userId),
                organization.settings?.appLockTime != nil,
                !enforcedAppLockTime {

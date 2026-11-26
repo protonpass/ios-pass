@@ -58,7 +58,6 @@ final class AccountViewModel: ObservableObject, DeinitPrintable {
     @Published private(set) var shouldShowSecurityKeys = false
     @Published private(set) var plan: Plan?
     @Published private(set) var isLoading = false
-    @Published private(set) var canManageSubscription = false
     @Published private(set) var passwordMode: UserSettings.Password.PasswordMode = .singlePassword
     @Published private(set) var extraPasswordEnabled = false
     @Published var extraPassword = ""
@@ -71,8 +70,12 @@ final class AccountViewModel: ObservableObject, DeinitPrintable {
         userManager.currentActiveUser.value?.user.email ?? ""
     }
 
+    var canManageSubscription: Bool {
+        plan?.manageSubscription ?? false
+    }
+
     var canRestorePurchases: Bool {
-        !Bundle.main.isBetaBuild && plan?.isBusinessUser == false
+        !Bundle.main.isBetaBuild && canManageSubscription
     }
 
     var isSSOUser: Bool {
@@ -94,13 +97,10 @@ final class AccountViewModel: ObservableObject, DeinitPrintable {
             .store(in: &cancellables)
 
         accessRepository.access
-            .combineLatest(userManager.currentActiveUser)
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] access, userData in
+            .sink { [weak self] access in
                 guard let self else { return }
                 plan = access?.access.plan
-                let isB2B = access?.access.plan.isBusinessUser == true
-                canManageSubscription = (userData?.user.canManageSubscription ?? false) && !isB2B
             }
             .store(in: &cancellables)
     }
@@ -236,7 +236,6 @@ private extension AccountViewModel {
     func setup() {
         plan = accessRepository.access.value?.access.plan
         extraPasswordEnabled = preferencesManager.userPreferences.unwrapped().extraPasswordEnabled
-        canManageSubscription = userManager.currentActiveUser.value?.user.canManageSubscription ?? false
         refreshUserPlan()
         refreshAccountRecovery()
         refreshAccountPasswordMode()
@@ -317,11 +316,5 @@ private extension AccountViewModel {
         case let .failure(error):
             logger.error(error)
         }
-    }
-}
-
-private extension User {
-    var canManageSubscription: Bool {
-        role != 1
     }
 }

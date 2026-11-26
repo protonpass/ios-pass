@@ -23,6 +23,7 @@ import ClientMocks
 import Combine
 import Core
 import Entities
+import EntitiesMocks
 import Foundation
 import ProtonCoreLogin
 import ProtonCoreNetworking
@@ -172,75 +173,15 @@ extension TelemetryEventRepositoryTests {
             case userId2:
                 // Paid user
                     .init(userId: userId2,
-                          access: Access(plan: .init(type: "plus",
-                                                     internalName: .random(),
-                                                     displayName: .random(),
-                                                     hideUpgrade: false,
-                                                     manageAlias: false,
-                                                     trialEnd: .random(in: 1...100),
-                                                     vaultLimit: .random(in: 1...100),
-                                                     aliasLimit: .random(in: 1...100),
-                                                     totpLimit: .random(in: 1...100),
-                                                     storageAllowed: true,
-                                                     storageUsed: .random(in: 1...100),
-                                                     storageQuota: .random(in: 1...100),
-                                                     folderAllowed: false,
-                                                     folderMaxCount: 5,
-                                                     folderMaxChildren: 5,
-                                                     folderMaxDepth: 5),
-                                         monitor: .init(protonAddress: .random(), aliases: .random()),
-                                         pendingInvites: 1,
-                                         waitingNewUserInvites: 1,
-                                         minVersionUpgrade: nil, 
-                                         userData: UserAliasSyncData.default))
+                          access: Access.mock(plan: .mock(type: "plus")))
             case userId3:
-                // Business user
+                // Organization activity log user
                     .init(userId: userId3,
-                          access: Access(plan: .init(type: "business",
-                                                     internalName: .random(),
-                                                     displayName: .random(),
-                                                     hideUpgrade: false,
-                                                     manageAlias: false,
-                                                     trialEnd: .random(in: 1...100),
-                                                     vaultLimit: .random(in: 1...100),
-                                                     aliasLimit: .random(in: 1...100),
-                                                     totpLimit: .random(in: 1...100),
-                                                     storageAllowed: true,
-                                                     storageUsed: .random(in: 1...100),
-                                                     storageQuota: .random(in: 1...100),
-                                                     folderAllowed: false,
-                                                     folderMaxCount: 5,
-                                                     folderMaxChildren: 5,
-                                                     folderMaxDepth: 5),
-                                         monitor: .init(protonAddress: .random(), aliases: .random()),
-                                         pendingInvites: 1,
-                                         waitingNewUserInvites: 1,
-                                         minVersionUpgrade: nil,
-                                         userData: UserAliasSyncData.default))
+                          access: Access.mock(plan: .mock(organizationActivityLog: true)))
             default:
                 // Free user
                     .init(userId: userId3,
-                          access: Access(plan: .init(type: "free",
-                                                     internalName: .random(),
-                                                     displayName: .random(),
-                                                     hideUpgrade: false,
-                                                     manageAlias: false,
-                                                     trialEnd: .random(in: 1...100),
-                                                     vaultLimit: .random(in: 1...100),
-                                                     aliasLimit: .random(in: 1...100),
-                                                     totpLimit: .random(in: 1...100),
-                                                     storageAllowed: false,
-                                                     storageUsed: .random(in: 1...100),
-                                                     storageQuota: .random(in: 1...100),
-                                                     folderAllowed: false,
-                                                     folderMaxCount: 5,
-                                                     folderMaxChildren: 5,
-                                                     folderMaxDepth: 5),
-                                         monitor: .init(protonAddress: .random(), aliases: .random()),
-                                         pendingInvites: 1,
-                                         waitingNewUserInvites: 1,
-                                         minVersionUpgrade: nil,
-                                         userData: UserAliasSyncData.default))
+                          access: Access.mock(plan: .mockFreePlan))
             }
 
             nonMutatingSelf.localAccessDatasource.stubbedGetAccessResult = access
@@ -258,7 +199,7 @@ extension TelemetryEventRepositoryTests {
                           flags: .init(edmOptOut: .optedIn))
 
             case userId3:
-                // Business user with telemetry turned on
+                // Organization activity log user with telemetry turned on
                     .init(telemetry: true,
                           highSecurity: .default,
                           password: .init(mode: .singlePassword),
@@ -343,27 +284,7 @@ extension TelemetryEventRepositoryTests {
                                                                 twoFactor: .init(type: .disabled),
                                                                 flags: .init(edmOptOut: .optedIn))
 
-        let freeAccess = Access(plan: .init(type: "free",
-                                            internalName: .random(),
-                                            displayName: .random(),
-                                            hideUpgrade: false,
-                                            manageAlias: false,
-                                            trialEnd: .random(in: 1...100),
-                                            vaultLimit: .random(in: 1...100),
-                                            aliasLimit: .random(in: 1...100),
-                                            totpLimit: .random(in: 1...100),
-                                            storageAllowed: false,
-                                            storageUsed: .random(in: 1...100),
-                                            storageQuota: .random(in: 1...100),
-                                            folderAllowed: false,
-                                            folderMaxCount: 5,
-                                            folderMaxChildren: 5,
-                                            folderMaxDepth: 5),
-                                monitor: .init(protonAddress: .random(), aliases: .random()),
-                                pendingInvites: 1,
-                                waitingNewUserInvites: 1,
-                                minVersionUpgrade: nil, 
-                                userData: UserAliasSyncData.default)
+        let freeAccess = Access.mock(plan: .mockFreePlan)
         localAccessDatasource.stubbedGetAccessResult = .init(userId: userId, access: freeAccess)
 
         thresholdProvider.telemetryThreshold = givenCurrentDate.addingTimeInterval(-1).timeIntervalSince1970
@@ -406,7 +327,7 @@ extension TelemetryEventRepositoryTests {
         #expect(!itemReadEventRepository.invokedSendAllEventsfunction)
     }
 
-    @Test mutating func `send item read events for B2B when threshold is reached but telemetry is off`() async throws {
+    @Test mutating func `send item read events with activity log when threshold is reached but telemetry is off`() async throws {
         // Given
         let user = UserData.random()
         let userId = user.user.ID
@@ -426,28 +347,8 @@ extension TelemetryEventRepositoryTests {
                                                                 twoFactor: .init(type: .disabled),
                                                                 flags: .init(edmOptOut: .optedIn))
 
-        let businessAccess = Access(plan: .init(type: "business",
-                                                internalName: .random(),
-                                                displayName: .random(),
-                                                hideUpgrade: false,
-                                                manageAlias: false,
-                                                trialEnd: .random(in: 1...100),
-                                                vaultLimit: .random(in: 1...100),
-                                                aliasLimit: .random(in: 1...100),
-                                                totpLimit: .random(in: 1...100),
-                                                storageAllowed: true,
-                                                storageUsed: .random(in: 1...100),
-                                                storageQuota: .random(in: 1...100),
-                                                folderAllowed: false,
-                                                folderMaxCount: 5,
-                                                folderMaxChildren: 5,
-                                                folderMaxDepth: 5),
-                                    monitor: .init(protonAddress: .random(), aliases: .random()),
-                                    pendingInvites: 1,
-                                    waitingNewUserInvites: 1,
-                                    minVersionUpgrade: nil, 
-                                    userData: UserAliasSyncData.default)
-        localAccessDatasource.stubbedGetAccessResult = .init(userId: userId, access: businessAccess)
+        let activityLogAccess = Access.mock(plan: .mock(organizationActivityLog: true))
+        localAccessDatasource.stubbedGetAccessResult = .init(userId: userId, access: activityLogAccess)
 
         sut = TelemetryEventRepository(localDatasource: localDatasource,
                                        remoteDatasource: MockedRemoteDatasource(),
@@ -466,7 +367,7 @@ extension TelemetryEventRepositoryTests {
         #expect(itemReadEventRepository.invokedSendAllEventsfunction)
     }
 
-    @Test mutating func `send item read events for B2B when threshold is reached`() async throws {
+    @Test mutating func `send item read events with activity log when threshold is reached`() async throws {
         // Given
         let user = UserData.random()
         let userId = user.user.ID
@@ -486,28 +387,8 @@ extension TelemetryEventRepositoryTests {
                                                                 twoFactor: .init(type: .disabled),
                                                                 flags: .init(edmOptOut: .optedIn))
 
-        let businessAccess = Access(plan: .init(type: "business",
-                                                internalName: .random(),
-                                                displayName: .random(),
-                                                hideUpgrade: false,
-                                                manageAlias: false,
-                                                trialEnd: .random(in: 1...100),
-                                                vaultLimit: .random(in: 1...100),
-                                                aliasLimit: .random(in: 1...100),
-                                                totpLimit: .random(in: 1...100),
-                                                storageAllowed: true,
-                                                storageUsed: .random(in: 1...100),
-                                                storageQuota: .random(in: 1...100),
-                                                folderAllowed: false,
-                                                folderMaxCount: 5,
-                                                folderMaxChildren: 5,
-                                                folderMaxDepth: 5),
-                                    monitor: .init(protonAddress: .random(), aliases: .random()),
-                                    pendingInvites: 1,
-                                    waitingNewUserInvites: 1,
-                                    minVersionUpgrade: nil, 
-                                    userData: UserAliasSyncData.default)
-        localAccessDatasource.stubbedGetAccessResult = .init(userId: userId, access: businessAccess)
+        let activityLogAccess = Access.mock(plan: .mock(organizationActivityLog: true))
+        localAccessDatasource.stubbedGetAccessResult = .init(userId: userId, access: activityLogAccess)
 
         sut = TelemetryEventRepository(localDatasource: localDatasource,
                                        remoteDatasource: MockedRemoteDatasource(),

@@ -373,15 +373,12 @@ extension HomepageTabBarController {
             do {
                 let plan = try await accessRepository.getPlan(userId: nil)
 
-                let (image, selectedImage): (UIImage, UIImage) = switch plan.planType {
-                case .free:
+                let (image, selectedImage): (UIImage, UIImage) = if plan.isFreeUser {
                     (IconProvider.user, IconProvider.user)
-
-                case .business, .plus:
-                    (PassIcon.tabProfilePaidUnselected, PassIcon.tabProfilePaidSelected)
-
-                case .trial:
+                } else if plan.isInTrial {
                     (PassIcon.tabProfileTrialUnselected, PassIcon.tabProfileTrialSelected)
+                } else {
+                    (PassIcon.tabProfilePaidUnselected, PassIcon.tabProfilePaidSelected)
                 }
 
                 profileTabViewController?.tabBarItem.image = image

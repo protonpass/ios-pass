@@ -132,17 +132,7 @@ final class AliasContactsViewModel: ObservableObject {
     }
 
     func sendEmail(to contact: AliasContact) {
-        let url: URL? = if let namedUrl = contact.mailToNamedAddressUrl,
-                           UIApplication.shared.canOpenURL(namedUrl) {
-            namedUrl
-        } else if let url = contact.mailToAddressUrl,
-                  UIApplication.shared.canOpenURL(url) {
-            url
-        } else {
-            nil
-        }
-
-        if let url {
+        if let url = contact.mailToNamedAddressUrl ?? contact.mailToAddressUrl {
             UIApplication.shared.open(url, options: [:], completionHandler: nil)
         }
     }

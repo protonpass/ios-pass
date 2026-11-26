@@ -25,17 +25,9 @@ public extension UserUiModel {
         .init(id: .random(),
               displayName: .random(),
               email: .random(),
-              plan: .init(type: .random(),
+              plan: .mock(type: .random(),
                           internalName: .random(),
                           displayName: .random(),
-                          hideUpgrade: .random(),
-                          manageAlias: false,
-                          storageAllowed: false,
-                          storageUsed: 1,
-                          storageQuota: 2,
-                          folderAllowed: false,
-                          folderMaxCount: 5,
-                          folderMaxChildren: 5,
-                          folderMaxDepth: 5))
+                          hideUpgrade: .random()))
     }
 }

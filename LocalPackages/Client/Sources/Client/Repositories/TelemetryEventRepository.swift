@@ -140,8 +140,8 @@ public extension TelemetryEventRepository {
 
 private extension TelemetryEventRepository {
     func sendAllItemReadEvents(userId: String, plan: Plan) async throws {
-        if plan.isBusinessUser {
-            logger.trace("[B2B] Ignore telemetry settings and send read events")
+        if plan.organizationActivityLog {
+            logger.trace("Organization activity log enabled, ignore telemetry settings and send read events")
             try await itemReadEventRepository.sendAllEvents(userId: userId)
         }
     }

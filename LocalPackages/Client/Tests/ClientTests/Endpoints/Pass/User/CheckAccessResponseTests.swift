@@ -28,37 +28,63 @@ struct CheckAccessResponseTests {
     @Test func `check access response decodes plan monitor invites and user data`() throws {
         let string = """
 {
-   "Code":1000,
-   "Access":{
-      "Plan":{
-         "Type":"free",
-         "InternalName":"bundle2022",
-         "DisplayName":"Unlimited",
-         "HideUpgrade":true,
-        "ManageAlias": false,
-         "TrialEnd":163823923,
-         "VaultLimit":1,
-         "AliasLimit":10,
-         "TotpLimit":3,
-         "StorageAllowed":false,
-         "StorageUsed":1,
-         "StorageQuota":2,
+   "Code": 1000,
+   "Access": {
+      "Plan": {
+         "Type": "free",
+         "InternalName": "bundle2022",
+         "DisplayName": "Unlimited",
+         "ManageSubscription": true,
+         "SubscriptionEnd": 1938423242,
+         "SubscriptionCycle": 1,
+         "SubscriptionRenewal": true,
+         "SubscriptionCoupon": "PROMO!@#E!",
+         "SubscriptionOffer": "passlaunch",
+         "HideUpgrade": true,
+         "TrialEnd": 163823923,
+         "VaultLimit": 1,
+         "AliasLimit": 10,
+         "TotpLimit": 3,
+         "ManageAlias": false,
+         "StorageAllowed": false,
+         "StorageMaxFileSize": 102400,
+         "StorageUsed": 19384,
+         "StorageQuota": 1938400,
+         "CliAllowed": true,
          "FolderAllowed": true,
-         "FolderMaxCount": 5,
-         "FolderMaxChildren": 5,
-         "FolderMaxDepth": 5
+         "FolderMaxCount": 100,
+         "FolderMaxChildren": 10,
+         "FolderMaxDepth": 5,
+         "CustomFields": true,
+         "CreditCardType": false,
+         "ItemHistory": true,
+         "ItemSharing": false,
+         "FolderSharing": true,
+         "PublicLinkCreationAllowed": false,
+         "AutoTypeAllowed": true,
+         "SshAgentAllowed": false,
+         "OrganizationPolicies": true,
+         "OrganizationActivityLog": false,
+         "OrganizationUserReports": true,
+         "MonitorInactive2FA": false,
+         "MonitorDarkWeb": true,
+         "MonitorMaxCustomEmails": 10,
+         "MonitorCompromisedPasswords": false,
+         "MonitorDeduplication": true,
+         "MonitorReusedPasswords": false,
+         "B2bUpsell": true
       },
-      "Monitor":{
+      "Monitor": {
          "ProtonAddress": true,
          "Aliases": false
       },
-      "PendingInvites":3,
-      "WaitingNewUserInvites":0,
+      "PendingInvites": 3,
+      "WaitingNewUserInvites": 0,
       "UserData": {
-            "DefaultShareID": null,
-            "AliasSyncEnabled": false,
-            "PendingAliasToSync": 0
-       }
+         "DefaultShareID": null,
+         "AliasSyncEnabled": false,
+         "PendingAliasToSync": 0
+      }
    }
 }
 """
@@ -67,18 +93,35 @@ struct CheckAccessResponseTests {
                                                        internalName: "bundle2022",
                                                        displayName: "Unlimited",
                                                        hideUpgrade: true,
+                                                       manageSubscription: true,
                                                        manageAlias: false,
                                                        trialEnd: 163_823_923,
                                                        vaultLimit: 1,
                                                        aliasLimit: 10,
                                                        totpLimit: 3,
                                                        storageAllowed: false,
-                                                       storageUsed: 1,
-                                                       storageQuota: 2,
+                                                       storageMaxFileSize: 102_400,
+                                                       storageUsed: 19_384,
+                                                       storageQuota: 1_938_400,
                                                        folderAllowed: true,
-                                                       folderMaxCount: 5,
-                                                       folderMaxChildren: 5,
-                                                       folderMaxDepth: 5),
+                                                       folderMaxCount: 100,
+                                                       folderMaxChildren: 10,
+                                                       folderMaxDepth: 5,
+                                                       customFields: true,
+                                                       itemHistory: true,
+                                                       itemSharing: false,
+                                                       folderSharing: true,
+                                                       publicLinkCreationAllowed: false,
+                                                       monitorInactive2FA: false,
+                                                       monitorDarkWeb: true,
+                                                       monitorMaxCustomEmails: 10,
+                                                       monitorCompromisedPasswords: false,
+                                                       monitorDeduplication: true,
+                                                       monitorReusedPasswords: false,
+                                                       b2bUpsell: true,
+                                                       organizationPolicies: true,
+                                                       organizationActivityLog: false,
+                                                       organizationUserReports: true),
                                            monitor: .init(protonAddress: true, aliases: false),
                                            pendingInvites: 3,
                                            waitingNewUserInvites: 0,
@@ -88,5 +131,9 @@ struct CheckAccessResponseTests {
         let sut = try CheckAccessResponse.decode(from: string)
 
         #expect(sut == expectedResult)
+
+        let plan = sut.access.plan
+        #expect(plan.storageMaxFileSize == 102_400)
+        #expect(plan.monitorMaxCustomEmails == 10)
     }
 }
