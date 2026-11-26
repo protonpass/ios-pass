@@ -26,6 +26,8 @@ struct OnboardingV3Page<Content: View, Buttons: View>: View {
     private let subtitle: String?
     private let content: Content
     private let buttons: Buttons
+    @State private var keyboardHeight: CGFloat = 0
+    @State private var bottomInset: CGFloat = 0
 
     init(title: String,
          subtitle: String? = nil,
@@ -57,6 +59,9 @@ struct OnboardingV3Page<Content: View, Buttons: View>: View {
             .padding(.vertical, 8)
         }
         .scrollBounceBehavior(.basedOnSize)
+        .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { bottomInset = $0 }
+        // Buttons stay pinned behind the keyboard, so the margin keeps content scrollable above it
+        .contentMargins(.bottom, max(keyboardHeight - bottomInset, 0), for: .scrollContent)
         .safeAreaInset(edge: .bottom) {
             buttons
                 .background {
@@ -73,6 +78,13 @@ struct OnboardingV3Page<Content: View, Buttons: View>: View {
                         .padding(.top, -48)
                         .ignoresSafeArea(edges: .bottom)
                 }
+        }
+        .ignoresSafeArea(.keyboard, edges: .bottom)
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) {
+            keyboardHeight = ($0.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect)?.height ?? 0
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            keyboardHeight = 0
         }
         .background(BlurredGradientBlobsBackground())
         .toolbarBackground(.hidden, for: .navigationBar)

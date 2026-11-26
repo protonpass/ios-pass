@@ -10404,6 +10404,16 @@
         }
       }
     },
+    "Add email or username" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add email or username"
+          }
+        }
+      }
+    },
     "Add field" : {
       "comment" : "Title of the button to add a new custom field",
       "localizations" : {
@@ -10597,6 +10607,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新增欄位"
+          }
+        }
+      }
+    },
+    "Add it as typed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add it as typed"
           }
         }
       }
@@ -88590,6 +88610,16 @@
         }
       }
     },
+    "Use \"%@\"" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use \"%@\""
+          }
+        }
+      }
+    },
     "Use Hide-My-Email aliases against phishing threats." : {
       "localizations" : {
         "be" : {
@@ -96956,202 +96986,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your passwords are now stored in Proton Pass. Face ID makes sure only you can open them."
-          }
-        }
-      }
-    },
-    "Your personal data was leaked by an online service in a data breach. Upgrade to view full details and get recommended actions." : {
-      "localizations" : {
-        "be" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Парушэнне вашых асабістых даных адбылося праз сэрвіс у інтэрнэце ў выніку ўцечкі даных. Палепшыце сваю падпіску, каб азнаёміцца з падрабязнасцямі і прыняць неабходныя меры."
-          }
-        },
-        "ca" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les vostres dades personals van ser filtrades per un servei en línia en una violació de dades. Milloreu el vostre pla per veure tots els detalls i obtenir accions recomanades."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vaše osobní údaje unikly online službě při úniku informací. Navyšte váš tarif pro zobrazení veškerých detailů a získejte doporučení k dalším akcím."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dine personlige data er blevet lækket af en onlinetjeneste i et databrud. Opgradér for at se alle detaljer og anbefalede handlinger."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ihre persönlichen Daten sind bei einem Online Service durch einen Datendiebstahl bekannt geworden. Upgrade, um alle Details anzuzeigen und Handlungsempfehlungen zu erhalten."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Τα προσωπικά σας δεδομένα διέρρευσαν από μια διαδικτυακή υπηρεσία σε παραβίαση δεδομένων. Κάντε αναβάθμιση για να δείτε όλες τις λεπτομέρειες και να λάβετε προτεινόμενες ενέργειες."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your personal data was leaked by an online service in a data breach. Upgrade to view full details and get recommended actions."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tus datos personales han sido filtrados por un servicio en línea en una vulneración de datos. Mejora tu plan para ver los detalles completos y recibe las acciones recomendadas."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sus datos personales fueron filtrados por un servicio en línea en una vulneración de datos. Mejore el plan para ver los detalles completos y reciba las acciones recomendadas."
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Henkilökohtaisia tietojasi on paljastunut verkkopalvelun tietomurron yhteydessä. Tarkastele vuotaneita tietoja päivittämällä tilauksesi ja ryhdy tarvittaviin toimenpiteisiin."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vos données personnelles ont été divulguées par un service en ligne dans une fuite de données. Changez d'abonnement pour voir l'ensemble des informations et recevoir les mesures recommandées."
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Az Ön személyes adatai kiszivárogtak egy online szolgáltatás által elkövetett adatvédelmi incidens során. Frissítse a csomagot a további részletek megtekintéséhez és a javasolt intézkedésekhez."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Data pribadi Anda telah bocor oleh sebuah layanan daring dalam peristiwa kebocoran data. Tingkatkan untuk melihat detail lanjut dan mendapatkan tindakan yang disarankan."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I tuoi dati personali sono stati resi pubblici da un servizio online a seguito di una violazione di dati. Effettua l'upgrade per visualizzare i dettagli completi e le azioni consigliate."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "オンライン サービスによるデータ侵害により、あなたの個人データが漏洩しました。アップグレードすると、完全な詳細が表示され、推奨されるアクションが表示されます。"
-          }
-        },
-        "ka" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "თქვენი პერსონალური მონაცემები გაიჟონა ინტერნეტსერვისის მიერ მონაცემების გაჟონვისას. სრული დეტალების სანახავად და რეკომენდებული ქმედებების მისაღებად ასწიეთ სატარიფო გეგმა."
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "회원님의 개인정보가 데이터 침해 사례에 속하는 온라인 서비스로부터 유출되었습니다. 전체 세부사항을 보고 권장하는 대응을 취하려면 업그레이드 하세요."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dine personlige data ble lekket av en nettjeneste i et databrudd. Oppgrader for å vise alle detaljer og få anbefalte handlinger."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Je persoonlijke gegevens zijn gelekt door een online dienst in een datalek. Upgrade om alle details te bekijken en krijg aanbevolen acties."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Twoje dane zostały ujawnione w wycieku danych. Ulepsz konto, aby zobaczyć szczegóły i zalecane kroki."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Os seus dados pessoais foram divulgados por um serviço on-line numa violação de dados. Melhore o seu plano para ver todos os detalhes e receber ações recomendadas."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seus dados pessoais foram vazados por um serviço online em uma violação de dados. Faça o upgrade para visualizar os detalhes completos e obter ações recomendadas."
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Datele personale v-au fost divulgate de un serviciu online printr-o compromitere a datelor. Alegeți un plan superior pentru a vedea detaliile complete și pentru a primi acțiuni recomandate."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ваши персональные данные были раскрыты онлайн-сервисом в результате утечки. Улучшите тариф, чтобы ознакомиться с полной информацией и получить рекомендации к действию."
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vaše osobné údaje unikli online službe počas úniku informacií. Ak chcete zobraziť všetky podrobnosti a získať odporúčané opatrenia, prejdite na vyšší tarif."
-          }
-        },
-        "sl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vaše osebne podatke je razkrila spletna storitev zaradi kršitve varstva podatkov. Nadgradite, če si želite ogledati vse podrobnosti in pridobiti priporočena dejanja."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dina personuppgifter läcktes av en onlinetjänst i ett dataintrång. Uppgradera för att visa alla detaljer och få rekommenderade åtgärder."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verileri sızdırılmış bir çevrim içi bir hizmet tarafındaki kişisel verileriniz açığa çıkmış. Tüm ayrıntıları görüntülemek ve önerilen işlemleri yapmak için tarifenizi yükseltin."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ваші персональні дані було виявлено онлайн-сервісом в результаті витоку даних. Покращте тариф, щоби переглянути повну інформацію та отримати рекомендації."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Thông tin cá nhân của bạn đã lộ trong một vụ rò rỉ thông tin. Nâng cấp dịch vụ để có thể thấy đầy đủ thông tin và xem các hướng dẫn."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "您的个人数据在一次数据泄露事件中被某在线服务泄露。升级以查看全部详情并获取建议操作。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "您的個人資料在資料外露事件中遭到已連線服務外洩。升級以檢視完整詳細資料並取得建議動作。"
           }
         }
       }

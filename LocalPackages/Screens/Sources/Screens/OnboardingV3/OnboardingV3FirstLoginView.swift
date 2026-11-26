@@ -28,34 +28,16 @@ struct OnboardingV3FirstLoginView: View {
     let onSave: (OnboardingV3SavedLogin) -> Void
     let onSkip: () -> Void
 
-    @State private var website: Website = .google
-    @State private var customWebsite = ""
-    @State private var username = ""
-    @State private var password = ""
+    @State private var viewModel = OnboardingV3FirstLoginViewModel()
     @State private var isPasswordVisible = false
+    @FocusState private var focusedField: Field?
 
-    enum Website: CaseIterable {
-        case google, netflix, instagram, payPal, spotify, amazon, somethingElse
-
-        var name: String {
-            switch self {
-            case .google: "Google"
-            case .netflix: "Netflix"
-            case .instagram: "Instagram"
-            case .payPal: "PayPal"
-            case .spotify: "Spotify"
-            case .amazon: "Amazon"
-            case .somethingElse: #localized("Something else", bundle: .module)
-            }
-        }
+    private enum Field {
+        case website, username, password
     }
 
-    private var websiteName: String {
-        website == .somethingElse ? customWebsite.trimmingCharacters(in: .whitespaces) : website.name
-    }
-
-    private var canSave: Bool {
-        !websiteName.isEmpty && !username.isEmpty && !password.isEmpty
+    private var isShowingSuggestions: Bool {
+        focusedField == .website && !viewModel.website.trimmingCharacters(in: .whitespaces).isEmpty
     }
 
     var body: some View {
@@ -66,32 +48,45 @@ struct OnboardingV3FirstLoginView: View {
             VStack(alignment: .leading, spacing: 16) {
                 OnboardingV3SectionHeader(title: #localized("Common websites", bundle: .module))
                 chips
-                fields
+                if viewModel.service == .somethingElse {
+                    websiteField
+                }
+                credentialFields
             }
+            .animation(.default, value: viewModel.service == .somethingElse)
         } buttons: {
             OnboardingV3ActionButtons(primaryTitle: #localized("Save to my vault", bundle: .module),
-                                      isPrimaryDisabled: !canSave,
+                                      isPrimaryDisabled: !viewModel.canSave,
                                       onPrimary: save,
                                       secondaryTitle: #localized("Skip for now", bundle: .module),
                                       onSecondary: onSkip)
         }
+        .onTapGesture { focusedField = nil }
+        .task { await viewModel.loadPopularServices() }
     }
 }
 
 private extension OnboardingV3FirstLoginView {
     func save() {
-        onSave(.init(website: websiteName, username: username))
-        customWebsite = ""
-        username = ""
-        password = ""
+        onSave(viewModel.makeLoginAndReset())
         isPasswordVisible = false
+        focusedField = nil
+    }
+
+    func togglePasswordVisibility() {
+        let wasFocused = focusedField == .password
+        isPasswordVisible.toggle()
+        guard wasFocused else { return }
+        // Toggling swaps SecureField and TextField, so the focused field is removed. Setting focus in the
+        // same update targets the field being removed; the Task defers it until the new field is rendered.
+        Task { focusedField = .password }
     }
 
     var chips: some View {
         FlowLayout(spacing: 8) {
-            ForEach(Website.allCases, id: \.self) { item in
-                let isSelected = item == website
-                Button { website = item } label: {
+            ForEach(CommonService.allCases, id: \.self) { item in
+                let isSelected = item == viewModel.service
+                Button { viewModel.service = item } label: {
                     Text(verbatim: item.name)
                         .font(.subheadline.weight(isSelected ? .semibold : .regular))
                         .foregroundStyle(isSelected ? .white : PassColor.textNorm)
@@ -105,49 +100,104 @@ private extension OnboardingV3FirstLoginView {
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
-        .animation(.default, value: website)
+        .animation(.default, value: viewModel.service)
     }
 
-    var fields: some View {
-        VStack(spacing: 1) {
-            if website == .somethingElse {
-                field(icon: IconProvider.earth, label: #localized("Website", bundle: .module)) {
-                    TextField(text: $customWebsite) { EmptyView() }
-                        .keyboardType(.URL)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
+    func pick(_ service: PopularService?) {
+        if let service {
+            viewModel.pick(service)
+        }
+        focusedField = .username
+    }
+
+    var websiteField: some View {
+        field(icon: IconProvider.earth, label: #localized("Website", bundle: .module)) {
+            TextField(text: $viewModel.website) { Text(verbatim: "https://") }
+                .keyboardType(.URL)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .focused($focusedField, equals: .website)
+                .submitLabel(.next)
+                .onSubmit { pick(nil) }
+        }
+        .fieldCard()
+        .dropdown(isPresented: isShowingSuggestions) {
+            SuggestionDropdown(items: viewModel.suggestions, onSelect: pick) { service in
+                suggestionRow(title: service.title, subtitle: service.domain) {
+                    SquircleThumbnail(data: .initials(String(service.title.prefix(1)).uppercased()),
+                                      tintColor: PassColor.controlBrandFill,
+                                      backgroundColor: PassColor.controlBrandFill.opacity(0.2),
+                                      height: 40)
+                        .frame(width: 40)
+                }
+            } onSelectFooter: {
+                pick(nil)
+            } footer: {
+                suggestionRow(title: #localized("Use \"%@\"",
+                                                bundle: .module,
+                                                viewModel.website.trimmingCharacters(in: .whitespaces)),
+                              subtitle: #localized("Add it as typed", bundle: .module)) {
+                    IconProvider.plus
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 20, height: 20)
+                        .foregroundStyle(PassColor.controlBrandFill)
+                        .frame(width: 40, height: 40)
+                        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .stroke(PassColor.textWeak, style: StrokeStyle(lineWidth: 1, dash: [3])))
                 }
             }
+        }
+    }
 
+    func suggestionRow(title: String, subtitle: String?, @ViewBuilder icon: () -> some View) -> some View {
+        HStack(spacing: 16) {
+            icon()
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(verbatim: title)
+                    .foregroundStyle(PassColor.textNorm)
+                if let subtitle {
+                    Text(verbatim: subtitle)
+                        .font(.subheadline)
+                        .foregroundStyle(PassColor.textWeak)
+                }
+            }
+            .lineLimit(1)
+        }
+    }
+
+    var credentialFields: some View {
+        VStack(spacing: 1) {
             field(icon: IconProvider.user, label: #localized("Username or email", bundle: .module)) {
-                TextField(text: $username) { EmptyView() }
+                TextField(text: $viewModel.username) { Text("Add email or username", bundle: .module) }
                     .textContentType(.username)
                     .keyboardType(.emailAddress)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
+                    .focused($focusedField, equals: .username)
+                    .submitLabel(.next)
+                    .onSubmit { focusedField = .password }
             }
 
             field(icon: IconProvider.key, label: #localized("Password", bundle: .module)) {
                 HStack(spacing: 16) {
                     Group {
                         if isPasswordVisible {
-                            TextField(text: $password) { EmptyView() }
+                            TextField(text: $viewModel.password) { Text("Add password", bundle: .module) }
                         } else {
-                            SecureField(text: $password) { EmptyView() }
+                            SecureField(text: $viewModel.password) { Text("Add password", bundle: .module) }
                         }
                     }
                     .textContentType(.password)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
+                    .focused($focusedField, equals: .password)
+                    .submitLabel(.done)
+                    .onSubmit { focusedField = nil }
 
-                    Button { isPasswordVisible.toggle() } label: {
-                        (isPasswordVisible ? IconProvider.eyeSlash : IconProvider.eye)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 20, height: 20)
-                            .foregroundStyle(PassColor.textNorm)
-                            .frame(width: 44, height: 44)
-                            .background(.white.opacity(0.1), in: .circle)
+                    Button { togglePasswordVisibility() } label: {
+                        passwordVisibilityIcon
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(isPasswordVisible ?
@@ -156,10 +206,22 @@ private extension OnboardingV3FirstLoginView {
                 }
             }
         }
-        .background(PassColor.backgroundStrong, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous)
-            .stroke(PassColor.borderWeak))
-        .animation(.default, value: website == .somethingElse)
+        .fieldCard()
+    }
+
+    @ViewBuilder
+    var passwordVisibilityIcon: some View {
+        let icon = (isPasswordVisible ? IconProvider.eyeSlash : IconProvider.eye)
+            .resizable()
+            .scaledToFit()
+            .frame(width: 20, height: 20)
+            .foregroundStyle(PassColor.textNorm)
+            .frame(width: 44, height: 44)
+        if #available(iOS 26.0, *) {
+            icon.glassEffect(.regular.interactive(), in: .circle)
+        } else {
+            icon.background(.white.opacity(0.1), in: .circle)
+        }
     }
 
     func field(icon: Image, label: String, @ViewBuilder input: () -> some View) -> some View {
@@ -168,7 +230,7 @@ private extension OnboardingV3FirstLoginView {
                 .resizable()
                 .scaledToFit()
                 .frame(width: 20, height: 20)
-                .foregroundStyle(ItemContentType.login.normMajor2Color)
+                .foregroundStyle(PassColor.controlBrandFill)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: label)
@@ -181,5 +243,12 @@ private extension OnboardingV3FirstLoginView {
         }
         .padding(16)
         .frame(minHeight: 76)
+    }
+}
+
+private extension View {
+    func fieldCard() -> some View {
+        background(PassColor.backgroundStrong, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(PassColor.borderWeak))
     }
 }

@@ -30,19 +30,11 @@ struct OnboardingV3PermissionView: View {
     let onAction: () -> Void
     let onNotNow: () -> Void
 
-    private static let edgeFade: [Gradient.Stop] = [
-        .init(color: .clear, location: 0),
-        .init(color: .black, location: 0.12),
-        .init(color: .black, location: 0.88),
-        .init(color: .clear, location: 1)
-    ]
-
     var body: some View {
         VStack(spacing: 0) {
             illustration
                 .resizable()
                 .scaledToFit()
-                .mask(LinearGradient(stops: Self.edgeFade, startPoint: .top, endPoint: .bottom))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .accessibilityHidden(true)
 

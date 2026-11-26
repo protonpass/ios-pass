@@ -24,7 +24,7 @@ import Testing
 @MainActor
 @Suite(.tags(.viewModel))
 struct OnboardingV3ViewModelTests {
-    private let login = OnboardingV3SavedLogin(website: "Netflix", username: "john@proton.me")
+    private let login = OnboardingV3SavedLogin(title: "Netflix", username: "john@proton.me")
 
     @Test func `stages go from import to upsell and stop there`() {
         let sut = OnboardingV3ViewModel()

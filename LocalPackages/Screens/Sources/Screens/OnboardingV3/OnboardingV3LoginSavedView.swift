@@ -45,20 +45,19 @@ struct OnboardingV3LoginSavedView: View {
                                       secondaryTitle: #localized("Add another", bundle: .module),
                                       onSecondary: onAddAnother)
         }
-        .navigationBarBackButtonHidden()
     }
 }
 
 private extension OnboardingV3LoginSavedView {
     func row(for login: OnboardingV3SavedLogin) -> some View {
         HStack(spacing: 16) {
-            SquircleThumbnail(data: .initials(String(login.website.prefix(2)).uppercased()),
+            SquircleThumbnail(data: .initials(String(login.title.prefix(2)).uppercased()),
                               tintColor: ItemContentType.login.normMajor2Color,
                               backgroundColor: ItemContentType.login.normMinor1Color,
                               height: 40)
                 .frame(width: 40)
             VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: login.website)
+                Text(verbatim: login.title)
                 Text(verbatim: login.username)
                     .font(.subheadline)
                     .foregroundStyle(PassColor.textWeak)

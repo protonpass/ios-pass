@@ -124,6 +124,7 @@ private extension OnboardingV3ImportInstructionsView {
             Image(systemName: "lock.iphone")
                 .font(.largeTitle)
                 .frame(minWidth: 39)
+                .foregroundStyle(PassColor.signalInfo)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
                 Text("Encrypted end-to-end", bundle: .module)

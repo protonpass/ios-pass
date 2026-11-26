@@ -28,7 +28,7 @@ enum OnboardingV3ImportRoute: Hashable {
 }
 
 struct OnboardingV3SavedLogin: Hashable {
-    let website: String
+    let title: String
     let username: String
 }
 
