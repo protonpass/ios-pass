@@ -45107,12 +45107,12 @@
         }
       }
     },
-    "Importing…" : {
+    "Importing..." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Importing…"
+            "value" : "Importing..."
           }
         }
       }

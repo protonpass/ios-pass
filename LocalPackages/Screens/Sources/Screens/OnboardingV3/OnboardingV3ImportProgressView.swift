@@ -51,7 +51,7 @@ struct OnboardingV3ImportProgressView: View {
 
     var body: some View {
         OnboardingV3Page(title: isComplete ? #localized("Import complete", bundle: .module) :
-            #localized("Importing…", bundle: .module)) {
+            #localized("Importing...", bundle: .module)) {
                 VStack(alignment: .leading, spacing: 36) {
                     VStack(alignment: .leading, spacing: 16) {
                         Text(verbatim: isComplete ?

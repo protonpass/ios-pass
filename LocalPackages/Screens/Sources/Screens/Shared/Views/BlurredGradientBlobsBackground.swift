@@ -27,7 +27,6 @@ struct BlurredGradientBlobsBackground: View {
         let colors: [Color]
     }
 
-    // The design's warm tones are pale pinks; the note and marigold tokens tint the background yellow
     private static let blushPink = Color(red: 1, green: 0.761, blue: 0.839)
     private static let orchidPink = Color(red: 0.878, green: 0.627, blue: 0.784)
     private static let dustyPink = Color(red: 0.941, green: 0.69, blue: 0.753)

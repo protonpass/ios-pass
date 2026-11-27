@@ -31,8 +31,7 @@ struct OnboardingV3ProviderListView: View {
         OnboardingV3Page(title: #localized("Give your passwords a safer home", bundle: .module),
                          subtitle: #localized("Importing is usually a tap or two. Pick where your passwords live now.",
                                               bundle: .module)) {
-            providerList(OnboardingV3Provider.allCases
-                .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending })
+            providerList(OnboardingV3Provider.allCases)
         } buttons: {
             OnboardingV3ActionButtons(primaryTitle: #localized("Create a login", bundle: .module),
                                       onPrimary: onCreateLogin,
@@ -61,7 +60,12 @@ private extension OnboardingV3ProviderListView {
     func row(for provider: OnboardingV3Provider) -> some View {
         Button { onSelect(provider) } label: {
             HStack(spacing: 8) {
-                OnboardingV3ProviderIcon(provider: provider)
+                provider.icon
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 24, height: 24)
+                    .clipShape(RoundedRectangle(cornerRadius: 5.5, style: .continuous))
+                    .accessibilityHidden(true)
                 Text(verbatim: provider.name)
                     .foregroundStyle(PassColor.textNorm)
                     .lineLimit(1)
