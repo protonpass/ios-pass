@@ -1,3 +1,15 @@
+# Version 1.24.0
+- Password autofill is now offered as a fallback when passkeys aren't available
+- Fixed issues opening login websites and emailing alias contacts on iOS 26+ when Safari or Mail is uninstalled.
+- Fixed sync issues when access to shared vaults or items is revoked
+- Fixed the pull-to-refresh spinner getting stuck
+
+Others:
+- B2B: Added support for passkey policy
+- B2B: Account limitations are now handled based on entitlements
+- Rust library upgraded from 2.3.4 to 2.4.1
+- Bumped Sentry from 9.32.0 to 9.35.0
+
 # Version 1.23.1
 - Improved VoiceOver labels for tabs and categories
 - The share button now stays visible for individual items when Display Zoom is enabled on iPhone
