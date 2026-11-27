@@ -153,6 +153,24 @@
             }
           }
         },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "(%lld miembro)"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "(%lld miembros)"
+                }
+              }
+            }
+          }
+        },
         "es-419" : {
           "variations" : {
             "plural" : {
@@ -166,6 +184,42 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "(%lld miembros)"
+                }
+              }
+            }
+          }
+        },
+        "fi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "(%lld jäsen)"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "(%lld jäsentä)"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "(%lld membre)"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "(%lld membres)"
                 }
               }
             }
@@ -424,6 +478,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "(%lld člani)"
+                }
+              }
+            }
+          }
+        },
+        "sv" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "(%lld medlem)"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "(%lld medlemmar)"
                 }
               }
             }
@@ -2049,7 +2121,7 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "​​​​%lld alias está presente no SimpleLogin, mas ausente no Proton Pass."
+                  "value" : "​​​​%lld pseudónimo está presente no SimpleLogin, mas ausente no Proton Pass."
                 }
               },
               "other" : {
@@ -5148,13 +5220,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld início de sessão importado"
+                  "value" : "%lld credencial importada"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld inícios de sessão importados"
+                  "value" : "%lld credenciais importadas"
                 }
               }
             }
@@ -10987,7 +11059,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adicionar uma secção"
+            "value" : "Adicionar secção"
           }
         },
         "pt-BR" : {
@@ -11373,7 +11445,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adicionar um campo de utilizador"
+            "value" : "Adicionar campo do nome de utilizador"
           }
         },
         "pt-BR" : {
@@ -15785,7 +15857,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pelo menos 13 caracteres"
+            "value" : "Pelo menos 13 carateres"
           }
         },
         "pt-BR" : {
@@ -16558,7 +16630,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Renovação automática a %@ todos os anos"
+            "value" : "Renova automaticamente em %@ todos os anos"
           }
         },
         "pt-BR" : {
@@ -16944,7 +17016,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Introduza automaticamente as suas palavras-passe no Safari e noutras aplicações de forma muito rápida e fácil."
+            "value" : "Insira automaticamente as suas palavras-passe no Safari e noutras aplicações de uma forma muito rápida e fácil."
           }
         },
         "pt-BR" : {
@@ -17309,6 +17381,12 @@
             "value" : "Basis"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Básico"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17367,6 +17445,12 @@
             "value" : "La biometria està bloquejada. Desbloquegeu el vostre dispositiu amb el codi d'accés i torneu-ho a intentar."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biometrie je uzamčena. Odemkněte zařízení pomocí přístupového kódu a zkuste to znovu."
+          }
+        },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17391,10 +17475,22 @@
             "value" : "Biometrics are locked. Unlock your device with your passcode, then try again."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La biometría está bloqueada. Desbloquea tu dispositivo con tu código y vuelve a intentarlo."
+          }
+        },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "La biométrica está bloqueada. Desbloquee su dispositivo con su código de acceso e intente de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La biométrie est verrouillée. Déverrouillez votre appareil à l'aide de votre code d'accès, puis réessayez."
           }
         },
         "it" : {
@@ -17403,10 +17499,22 @@
             "value" : "I dati biometrici sono bloccati. Sblocca il dispositivo con il codice di accesso, quindi riprova."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生体認証はロックされています。お使いのデバイスをパスコードでロック解除した後、もう一度お試しください。"
+          }
+        },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Biometri er låst. Lås opp enheten din med tilgangskoden, deretter prøv igjen."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A biometria está bloqueada. Desbloqueie seu dispositivo com seu código de acesso e tente novamente."
           }
         },
         "ro" : {
@@ -17443,6 +17551,12 @@
             "value" : "La biometria no està configurada en aquest dispositiu. Configureu-la a Preferències i torneu-ho a intentar."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biometrie není na tomto zařízení nastavena. Nastavte ji v Nastavení a zkuste to znovu."
+          }
+        },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17467,10 +17581,22 @@
             "value" : "Biometrics are not set up on this device. Set them up in Settings, then try again."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biometría no configurada en este equipo. Configúrala en Ajustes y vuelve a probar."
+          }
+        },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "La biométrica no está configurada en este dispositivo. Configúrela en Ajustes e intente de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La biométrie n'est pas configurée sur cet appareil. Configurez-la dans les paramètres, puis réessayez."
           }
         },
         "it" : {
@@ -17479,10 +17605,22 @@
             "value" : "Su questo dispositivo non sono state configurate le impostazioni biometriche. Configurale in “Impostazioni”, quindi riprova."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生体認証はこのデバイスでセットアップされていません。端末の設定からセットアップしたあと、もう一度お試しください。"
+          }
+        },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Biometri er ikke konfigurert på denne enheten. Sett det opp i Innstillinger og prøv igjen."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A biometria não está configurada neste dispositivo. Faça a configuração nas configurações e tente novamente."
           }
         },
         "ro" : {
@@ -17519,6 +17657,12 @@
             "value" : "La biometria no està disponible en aquest dispositiu o s'ha desactivat a Preferències per a Proton Pass."
           }
         },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biometrie není na tomto zařízení k dispozici nebo byla v nastavení pro Proton Pass deaktivována."
+          }
+        },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17543,10 +17687,22 @@
             "value" : "Biometrics are unavailable on this device or have been turned off for Proton Pass in Settings."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los datos biométricos no están disponibles en este dispositivo o se han desactivado para Proton Pass en los ajustes."
+          }
+        },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "La biométrica no está disponible en este dispositivo o fue desactivada para Proton Pass en Ajustes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La biométrie n'est pas disponible sur cet appareil ou a été désactivée pour Proton Pass dans les paramètres."
           }
         },
         "it" : {
@@ -17555,10 +17711,22 @@
             "value" : "Le funzioni biometriche non sono disponibili su questo dispositivo oppure sono state disattivate per Proton Pass nelle Impostazioni."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生体認証はこのデバイスで利用できないか、設定でProton Passで使用できなくなっています。"
+          }
+        },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Biometri er utilgjengelig på denne enheten eller er slått av for Proton Pass i Innstillinger."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A biometria não está disponível nesse dispositivo ou foi desativada para o Proton Pass nas configurações."
           }
         },
         "ro" : {
@@ -17706,7 +17874,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A2F integrada"
+            "value" : "2FA Integrada"
           }
         },
         "pt-BR" : {
@@ -17902,7 +18070,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ao adicionar o seu domínio, pode criar aliases como olá@o-meu-domínio.pt."
+            "value" : "Ao adicionar o seu domínio, pode criar pseudónimos como olá@o-meu-domínio.pt."
           }
         },
         "pt-BR" : {
@@ -19661,7 +19829,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escolher uma foto ou vídeo"
+            "value" : "Escolher uma fotografia ou vídeo"
           }
         },
         "pt-BR" : {
@@ -19857,7 +20025,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Limpar o histórico"
+            "value" : "Limpar histórico"
           }
         },
         "pt-BR" : {
@@ -20422,6 +20590,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gecompromitteerd wachtwoord"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palavra-passe comprometida"
           }
         },
         "pt-BR" : {
@@ -21966,7 +22140,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não foi possível encontrar «%@»."
+            "value" : "Não foi possível encontrar ^%@^."
           }
         },
         "pt-BR" : {
@@ -23725,7 +23899,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Criar uma pasta"
+            "value" : "Criar pasta"
           }
         },
         "pt-BR" : {
@@ -23994,20 +24168,272 @@
     },
     "Create new item" : {
       "localizations" : {
+        "be" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стварыць новы элемент"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crea un element nou"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vytvořit novou položku"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opret nyt element"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuen Eintrag erstellen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δημιουργία νέου στοιχείου"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Create new item"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crear un nuevo elemento"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crear un elemento"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luo uusi kohde"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créer un élément"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crea un nuovo elemento"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新規アイテムを作成する"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opprett nytt element"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maak nieuw item"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utwórz nowy element"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Criar novo item"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Criar um item"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creare articol"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vytvoriť novú položku"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skapa nytt objekt"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni öge oluştur"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tạo mục mới"
           }
         }
       }
     },
     "Create new item for %@:" : {
       "localizations" : {
+        "be" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стварыць новы элемент для %@:"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crea un element nou per a%@:"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vytvořit novou položku pro %@:"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opret nyt element for %@:"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuen Eintrag für %@ erstellen:"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δημιουργία νέου στοιχείου για %@:"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Create new item for %@:"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crear un nuevo elemento para %@:"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crear un elemento para %@:"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créer un élément pour %@ :"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crea un nuovo elemento per %@:"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@用の新規アイテムを作成する"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opprett nytt element for %@:"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maak nieuw item voor %@:"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Criar novo item para %@:"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Criar item para %@:"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creare articol pentru %@:"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vytvoriť novú položku pre %@:"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skapa nytt objekt för %@:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ için yeni öge oluştur:"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tạo mục mới cho %@:"
           }
         }
       }
@@ -24137,7 +24563,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Criar um cofre"
+            "value" : "Criar novo cofre"
           }
         },
         "pt-BR" : {
@@ -24506,6 +24932,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Maak submap"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Criar subpasta"
           }
         },
         "pt-BR" : {
@@ -24879,7 +25311,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Crie o seu primeiro início de sessão"
+            "value" : "Crie a sua primeira autenticação"
           }
         },
         "pt-BR" : {
@@ -27548,6 +27980,12 @@
             "value" : "Personalizar la contraseña"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mukauta salasanaa"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -27588,6 +28026,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wachtwoord aanpassen"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personalizar palavra-passe"
           }
         },
         "pt-BR" : {
@@ -27938,6 +28382,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "STANDAARD"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PREDEFINIÇÃO"
           }
         },
         "pt-BR" : {
@@ -29644,6 +30094,12 @@
             "value" : "Beskrivelsen er for lang. Hold den under %lld tegn."
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A descrição é muito longa. Por favor, mantenha-a com menos de %lld carateres."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -30213,7 +30669,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "P. ex.: LinkedIn"
+            "value" : "Exemplo, LinkedIn"
           }
         },
         "pt-BR" : {
@@ -30606,7 +31062,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Editar o título da seção"
+            "value" : "Editar o título da secção"
           }
         },
         "pt-BR" : {
@@ -31782,7 +32238,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ativar o Optic ID"
+            "value" : "Ativar Optic ID"
           }
         },
         "pt-BR" : {
@@ -32735,6 +33191,12 @@
             "value" : "Voer een maptitel in"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inserir um título da pasta"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -32881,6 +33343,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Skriv inn ny mappetittel"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inserir novo título da pasta"
           }
         },
         "pt-BR" : {
@@ -33444,7 +33912,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Introduza a sua palavra-passe"
+            "value" : "Insira a sua palavra-passe"
           }
         },
         "pt-BR" : {
@@ -34265,6 +34733,12 @@
             "value" : "Uitgesloten item"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Item Excluído"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -34781,6 +35255,12 @@
             "value" : "Export geannuleerd"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportação cancelada"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -34897,6 +35377,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exporteer kluizen (%1$lld/%2$lld)"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportar cofres (%1$lld/%2$lld)"
           }
         },
         "pt-BR" : {
@@ -35425,6 +35911,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rapport kon niet verzonden worden"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível enviar o relatório"
           }
         },
         "pt-BR" : {
@@ -37529,6 +38021,12 @@
             "value" : "Mappe \" %@ \" slettet"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasta « %@ » eliminada"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -39244,6 +39742,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Genereer gebruikersnaam"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerar nome de utilizador"
           }
         },
         "pt-BR" : {
@@ -40967,6 +41471,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ukryte sejfy"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cofres ocultos"
           }
         },
         "pt-BR" : {
@@ -43827,6 +44337,12 @@
             "value" : "Importar elementos"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tuo kohteita"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -43855,6 +44371,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Importeer items"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importar itens"
           }
         },
         "pt-BR" : {
@@ -43973,6 +44495,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Importeer items\nuit %@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importar itens\nde %@"
           }
         },
         "pt-BR" : {
@@ -44493,6 +45021,12 @@
             "value" : "Gebruik bijvoeglijke naamwoorden"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incluir adjetivos"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -44645,6 +45179,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gebruik zelfstandige naamwoorden"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incluir substantivos"
           }
         },
         "pt-BR" : {
@@ -44995,6 +45535,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gebruik werkwoorden"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incluir verbos"
           }
         },
         "pt-BR" : {
@@ -45441,10 +45987,76 @@
     },
     "This feature is not supported in your plan." : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquesta característica no és compatible amb el vostre pla."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτή η δυνατότητα δεν υποστηρίζεται στο πλάνο σας."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "This feature is not supported in your plan."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta función no está incluída en su plan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette fonctionnalité n'est pas prise en charge pour votre abonnement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa funzionalità non è supportata nel tuo piano."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta funcionalidade não é suportada no seu plano."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este recurso não é suportado no seu plano."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Această funcționalitate nu este disponibilă în planul actual."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Táto funkcia nie je vo vašom pláne podporovaná."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denna funktion stöds inte i ditt paket."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu özellik tarifenizde desteklenmiyor."
           }
         }
       }
@@ -47075,6 +47687,12 @@
           }
         },
         "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leetspeak"
+          }
+        },
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Leetspeak"
@@ -48802,6 +49420,12 @@
             "value" : "Kleine letters"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letras minúsculas"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -49747,6 +50371,12 @@
             "value" : "Brak uwierzytelniania dwustopniowego"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2FA em falta"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -50287,6 +50917,12 @@
             "value" : "Verplaats map"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover pasta"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -50439,6 +51075,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nooit invullen op deze website"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nunca preencher neste ''site'' da Web"
           }
         },
         "pt-BR" : {
@@ -57786,6 +58428,12 @@
             "value" : "Optic ID"
           }
         },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID òptic"
+          }
+        },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
@@ -57883,6 +58531,12 @@
           }
         },
         "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optic ID"
+          }
+        },
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Optic ID"
@@ -58505,10 +59159,118 @@
     },
     "Passkeys are disabled" : {
       "localizations" : {
+        "be" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключы доступу адключаны"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les claus d'accés estan desactivades"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přístupové klíče jsou deaktivovány"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adgangsnøgler er deaktiveret"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passkeys sind deaktiviert"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τα κλειδιά πρόσβασης είναι απενεργοποιημένα"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Passkeys are disabled"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las claves de acceso están desactivadas"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las claves de acceso están desactivadas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les clés d'accès sont désactivées"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le chiavi di accesso sono disabilitate"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスキーが無効です"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As chaves de acesso estão desativadas "
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As chaves de acesso estão desativadas"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cheile de acces sunt dezactivate"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prístupové kľúče sú deaktivované"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Identifikacijski ključi so onemogočeni"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lösennycklar är inaktiverade"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçiş anahtarları kapatılmış"
           }
         }
       }
@@ -60853,7 +61615,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bevestig uw back-upwachtwoord om gegevens naar een andere app te exporteren"
+            "value" : "Bevestig uw back-up wachtwoord om gegevens naar een andere app te exporteren"
           }
         },
         "pt-BR" : {
@@ -61463,7 +62225,13 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Houd de Proton Pass open totdat het importeren is voltooid. Als u de app verlaat of uw apparaat vergrendelt, kan deze worden onderbroken."
+            "value" : "Houd de Proton Pass open totdat het importeren is voltooid. Als u de app verlaat of uw apparaat vergrendelt, kan de import worden onderbroken."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantenha o Proton Pass aberto até que a importação seja finalizada. Sair do aplicativo ou bloquear seu dispositivo pode interromper a importação."
           }
         },
         "ro" : {
@@ -66293,6 +67061,12 @@
             "value" : "Herstel waarschuwing"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alerta de restauro"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -66785,6 +67559,12 @@
             "value" : "Contraseña reusada"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toistuva salasana"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -66825,6 +67605,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hergebruikt Wachtwoord"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palavra-passe reutilizada"
           }
         },
         "pt-BR" : {
@@ -66967,6 +67753,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tevreden"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satisfeito"
           }
         },
         "pt-BR" : {
@@ -67211,10 +68003,142 @@
     },
     "Save new password" : {
       "localizations" : {
+        "be" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Захаваць новы пароль"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desar la contrasenya nova"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uložit nové heslo"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gem ny adgangskode"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neues Passwort speichern"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αποθήκευση νέου κωδικού πρόσβασης"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Save new password"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Establecer una nueva contraseña"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar contraseña nueva"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tallenna uusi salasana"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer un nouveau mot de passe"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salva nuova password"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新規パスワードを保存する"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lagre nytt passord"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieuw wachtwoord instellen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisz nowe hasło"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar nova palavra-passe"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvar nova senha"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvare parolă nouă"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uložiť nové heslo"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spara nytt lösenord"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni parolayı kaydet"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lưu mật khẩu mới"
           }
         }
       }
@@ -69069,6 +69993,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Velg en plassering"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selecionar um destino"
           }
         },
         "pt-BR" : {
@@ -71931,6 +72861,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vis %@ mappe"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar pasta %@"
           }
         },
         "pt-BR" : {
@@ -76191,6 +77127,12 @@
             "value" : "Begint met"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Começa com"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -77686,6 +78628,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Symbolen"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Símbolos"
           }
         },
         "pt-BR" : {
@@ -79861,10 +80809,76 @@
     },
     "This feature is not supported in your plan. Contact your admin to upgrade your plan." : {
       "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El vostre pla no admet aquesta funció. Poseu-vos en contacte amb l'administrador per millorar-lo."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτή η δυνατότητα δεν υποστηρίζεται στο πλάνο σας. Επικοινωνήστε με τον διαχειριστή σας για να αναβαθμίσετε το πλάνο σας."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "This feature is not supported in your plan. Contact your admin to upgrade your plan."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta función no está incluída en su plan. Contacte a su administrador para ascender su plan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette fonctionnalité n'est pas disponible dans votre abonnement. Contactez votre administrateur pour changer votre abonnement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa funzionalità non è supportata nel tuo piano. Contatta il tuo amministratore per effettuare l'upgrade del piano."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta funkcja nie jest dostępna w ramach Twojego planu. Skontaktuj się z administratorem, aby zmienić plan na wyższy."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta funcionalidade não é suportada no seu plano. Contacte o administrador para atualizar o seu plano."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Această funcționalitate nu este disponibilă în planul actual. Contactați administratorul pentru a vă modifica planul."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Táto funkcia nie je vo vašom pláne podporovaná. Ak chcete zvýšiť úroveň plánu, kontaktujte svojho správcu."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denna funktion stöds inte i ditt paket. Kontakta din administratör för att uppgradera ditt paket."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu özellik tarifenizde desteklenmiyor. Tarifenizi yükseltmek için yöneticiniz ile görüşün."
           }
         }
       }
@@ -80330,6 +81344,12 @@
             "value" : "Questa password di accesso è stata compromessa in seguito a una violazione dei dati. Ti invitiamo ad accedere al servizio e a modificare la password."
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このログインパスワードは、漏洩した可能性があります。サービスのページに移動してパスワードを変更してください。"
+          }
+        },
         "ka" : {
           "stringUnit" : {
             "state" : "translated",
@@ -80351,7 +81371,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dit inlogwachtwoord verschijnt bij een datalek. Bezoek de service en wijzig het wachtwoord."
+            "value" : "Dit inlogwachtwoord is betrokken bij een datalek. Bezoek de service en wijzig het wachtwoord."
           }
         },
         "pt-BR" : {
@@ -80858,6 +81878,12 @@
             "value" : "Questo URL verrà ignorato durante il riempimento automatico"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このURLでは、今後自動入力を行いません"
+          }
+        },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
@@ -80968,6 +81994,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Questo eliminerà definitivamente la cartella « %@ » e tutti i suoi contenuti. Inserisci il nome della cartella per confermare l'eliminazione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これにより、フォルダ « %@ » とその全ての内容が完全に削除されます。削除を確認するためにフォルダ名を入力してください。"
           }
         },
         "ka" : {
@@ -81860,6 +82892,12 @@
             "value" : "Códigos TOTP"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TOTP-koodit"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -81872,6 +82910,12 @@
             "value" : "Codici TOTP"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TOTPコード"
+          }
+        },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
@@ -81881,7 +82925,13 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "TOTP codes"
+            "value" : "TOTP-codes"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Códigos TOTP"
           }
         },
         "pt-BR" : {
@@ -84858,20 +85908,278 @@
     },
     "Update" : {
       "localizations" : {
+        "be" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Абнавіць"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualitza"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualizovat"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opdater"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualisieren"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ενημέρωση"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Update"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizar"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Päivitä"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mettre à jour"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiorna"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新する"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oppdater"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bijwerken"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaktualizuj"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atualizar"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atualizar"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizare"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualizovať"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uppdatera"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güncelle"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cập nhật"
           }
         }
       }
     },
     "Update existing item" : {
       "localizations" : {
+        "be" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Абнавіць існуючы элемент"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualitzar l'element existent"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualizovat existující položku"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opdater eksisterende element"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorhandenen Eintrag aktualisieren"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ενημέρωση υπάρχοντος στοιχείου"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Update existing item"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizar elemento existente"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizar elemento existente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mettre à jour l'élément existant"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiorna elemento esistente"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "既存のアイテムを更新する"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oppdater eksisterende element"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bestaand artikel bijwerken"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaktualizuj istniejący element"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atualizar item existente"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atualizar item existente"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizare articol existent"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualizovať existujúcu položku"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uppdatera befintliga objekt"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Var olan ögeyi güncelle"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cập nhật mục đã có"
           }
         }
       }
@@ -85586,6 +86894,12 @@
             "value" : "Ulepsz do Pass Plus"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atualizar para Pass Plus"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -85746,6 +87060,12 @@
             "value" : "Upgrade niet beschikbaar op mobiel"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atualização indisponível no telemóvel"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -85868,6 +87188,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Upgrade uw abonnement om voldoende kluizen te krijgen voor deze import."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atualize o seu plano para ter cofres suficientes para esta importação."
           }
         },
         "pt-BR" : {
@@ -86362,6 +87688,12 @@
             "value" : "Lettere maiuscole"
           }
         },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "英大文字"
+          }
+        },
         "ka" : {
           "stringUnit" : {
             "state" : "translated",
@@ -86384,6 +87716,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hoofdletters"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letras maiúsculas"
           }
         },
         "pt-BR" : {
@@ -86700,6 +88038,12 @@
             "value" : "URL vergelijking"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL correspondente"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -86816,6 +88160,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "URL jokertekenpatroon"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Padrão do caráter de substituição do URL"
           }
         },
         "pt-BR" : {
@@ -87148,6 +88498,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gebruik dit wachtwoord"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilizar esta palavra-passe"
           }
         },
         "pt-BR" : {
@@ -87589,10 +88945,142 @@
     },
     "Username or email" : {
       "localizations" : {
+        "be" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Імя карыстальніка або адрас электроннай пошты"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom d'usuari o correu electrònic"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uživatelské jméno nebo e-mail"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brugernavn eller e-mail"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benutzername oder E‐Mail‐Adresse"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Όνομα χρήστη ή email"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Username or email"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre de usuario o correo electrónico"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre de usuario o correo electrónico"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Käyttäjätunnus tai sähköpostiosoite"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom d'utilisateur ou adresse e-mail"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nome utente o indirizzo email"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ユーザー名またはメールアドレス"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brukernavn eller e-post"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gebruikersnaam of e-mailadres"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nazwa użytkownika lub adres e-mail"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nome de utilizador ou e-mail"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nome de usuário ou e-mail"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nume de utilizator sau e-mail"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Používateľské meno alebo email"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Användarnamn eller e-post"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kullanıcı adı ya da e-posta adresi"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tên người dùng hoặc địa chỉ email"
           }
         }
       }
@@ -88887,6 +90375,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Widoczne sejfy"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cofres visíveis"
           }
         },
         "pt-BR" : {
@@ -94760,6 +96254,12 @@
             "value" : "Nie masz żadnych sejfów."
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você não tem cofres."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -94924,10 +96424,118 @@
     },
     "Your organization doesn't allow saving passkeys in Proton Pass." : {
       "localizations" : {
+        "be" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша арганізацыя забараніла захаванне ключоў доступу ў Proton Pass."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La vostra organització no permet desar claus d'accés a Proton Pass."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaše organizace nepovoluje ukládání přístupových klíčů do Proton Pass."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din organisation tillader ikke at gemme adgangsnøgler i Proton Pass."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Organisation verbietet das Speichern von Passkeys in Proton Pass."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο οργανισμός σας δεν επιτρέπει την αποθήκευση κλειδιών πρόσβασης στο Proton Pass."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your organization doesn't allow saving passkeys in Proton Pass."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu organización no permite guardar claves de acceso en Proton Pass."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su organización no permite guardar claves de accesso en Proton Pass."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre organisation n'autorise pas l'enregistrement des clés d'accès dans Proton Pass."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua organizzazione non consente il salvataggio delle chiavi di accesso in Proton Pass."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proton Pass へのパスキーの保存が許可されていません。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sua organização não permite guardar chaves de acesso no Proton Pass."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua organização não permite salvar chaves de acesso no Proton Pass."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organizația nu permite salvarea cheilor de acces în Proton Pass."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaša organizácia neumožňuje ukladanie prístupových kľúčov v aplikácii Proton Pass."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaša organizacija ne dovoli shranjevanja identifikacijskih ključev v Proton Pass."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din organisation tillåter inte sparande av lösennycklar i Proton Pass."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuruluşunuz Proton Pass ile geçiş anahtarlarının kaydedilmesine izin vermiyor."
           }
         }
       }

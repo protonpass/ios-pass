@@ -127,7 +127,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Registos da extensão de ações"
+            "value" : "Registos da extensão de ação"
           }
         },
         "pt-BR" : {
@@ -837,6 +837,12 @@
             "value" : "Importado el %@"
           }
         },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tuotu %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -865,6 +871,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geïmporteerd op %@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importado em %@"
           }
         },
         "pt-BR" : {
@@ -2403,7 +2415,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pesquisar em %@..."
+            "value" : "Procurar em %@..."
           }
         },
         "pt-BR" : {
@@ -2599,7 +2611,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pesquisar em todos os itens…"
+            "value" : "Procurar em todos os itens…"
           }
         },
         "pt-BR" : {
@@ -2795,7 +2807,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pesquisar nos itens partilhados por mim"
+            "value" : "Procurar nos itens partilhados por mim"
           }
         },
         "pt-BR" : {
@@ -2991,7 +3003,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pesquisar nos itens partilhados comigo"
+            "value" : "Procurar nos itens partilhados comigo"
           }
         },
         "pt-BR" : {
@@ -3384,7 +3396,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pesquisar nos itens fixados"
+            "value" : "Procurar nos itens afixados"
           }
         },
         "pt-BR" : {
@@ -4168,7 +4180,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não tem cofres com acesso de editor ou de administrador. Tente criar um cofre no aplicação principal ou peça ajuda ao administrador da sua organização."
+            "value" : "Não tem quaisquer cofres com acesso de editor ou de administrador. Tente criar um cofre na aplicação principal, ou peça ajuda ao administrador da sua organização."
           }
         },
         "pt-BR" : {
@@ -4235,10 +4247,118 @@
     },
     "Your organization doesn't allow saving passkeys in Proton Pass." : {
       "localizations" : {
+        "be" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша арганізацыя забараніла захаванне ключоў доступу ў Proton Pass."
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La vostra organització no permet desar claus d'accés a Proton Pass."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaše organizace nepovoluje ukládání přístupových klíčů do Proton Pass."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din organisation tillader ikke at gemme adgangsnøgler i Proton Pass."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Organisation verbietet das Speichern von Passkeys in Proton Pass."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο οργανισμός σας δεν επιτρέπει την αποθήκευση κλειδιών πρόσβασης στο Proton Pass."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your organization doesn't allow saving passkeys in Proton Pass."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu organización no permite guardar claves de acceso en Proton Pass."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su organización no permite guardar claves de accesso en Proton Pass."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre organisation n'autorise pas l'enregistrement des clés d'accès dans Proton Pass."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua organizzazione non consente il salvataggio delle chiavi di accesso in Proton Pass."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proton Pass へのパスキーの保存が許可されていません。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sua organização não permite guardar chaves de acesso no Proton Pass."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua organização não permite salvar chaves de acesso no Proton Pass."
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organizația nu permite salvarea cheilor de acces în Proton Pass."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaša organizácia neumožňuje ukladanie prístupových kľúčov v aplikácii Proton Pass."
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaša organizacija ne dovoli shranjevanja identifikacijskih ključev v Proton Pass."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din organisation tillåter inte sparande av lösennycklar i Proton Pass."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuruluşunuz Proton Pass ile geçiş anahtarlarının kaydedilmesine izin vermiyor."
           }
         }
       }

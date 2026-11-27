@@ -531,7 +531,7 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "\"%1$@\" is gekopieerd naar het klembord. Verloopt in %2$lld second."
+                  "value" : "\"%1$@\" is gekopieerd naar het klembord. Verloopt in %2$lld seconde."
                 }
               },
               "other" : {
@@ -1142,6 +1142,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%1$@ (%2$lld/ leden)"
+                }
+              }
+            }
+          }
+        },
+        "pt" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ (%2$lld membro)"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ (%2$lld membros)"
                 }
               }
             }
@@ -2068,7 +2086,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@,%2$@,%3$@ in de laatste 14 dagen."
+            "value" : "%1$@, %2$@, %3$@ in de afgelopen 14 dagen."
           }
         },
         "pl" : {
@@ -4403,13 +4421,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld geblokkeerd"
+                  "value" : "%lld  geblokkeerd"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld geblokkeerd"
+                  "value" : "%lld geblokkeerd"
                 }
               }
             }
@@ -6307,13 +6325,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld doorgeschakeld"
+                  "value" : "%lld doorgestuurd"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld doorgeschakeld"
+                  "value" : "%lld doorgestuurd"
                 }
               }
             }
@@ -24845,6 +24863,12 @@
             "value" : "Alias utworzony i skopiowany"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pseudónimo criado e copiado"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -41337,6 +41361,12 @@
             "value" : "Contact aangemaakt en gekopieerd"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contacto criado e copiado"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -44366,7 +44396,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copiar novo endereço de alias automaticamente?"
+            "value" : "Copiar novo alias do endereço automaticamente?"
           }
         },
         "ro" : {
@@ -63318,6 +63348,12 @@
             "value" : "Editor uitvouwen"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expandir editor"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -65286,13 +65322,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Extra wachtwoord moet ten minste %lld teken bevatten"
+                  "value" : "Extra wachtwoord moet minstens %lld teken bevatten"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Extra wachtwoord moet ten minste %lld tekens bevatten"
+                  "value" : "Extra wachtwoord moet minstens %lld tekens bevatten"
                 }
               }
             }
@@ -69428,7 +69464,7 @@
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Generare legătură web sigură"
+            "value" : "Generare legătură web securizată"
           }
         },
         "ru" : {
@@ -69589,6 +69625,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "SSH-sleutel genereren"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerar chave SSH"
           }
         },
         "pt-BR" : {
@@ -70930,6 +70972,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Groep %@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grupo %@"
           }
         },
         "pt-BR" : {
@@ -80506,6 +80554,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Element w udostępnionym sejfie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Item num cofre partilhado"
           }
         },
         "pt-BR" : {
@@ -114040,6 +114094,12 @@
             "value" : "Proton Sentinel"
           }
         },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proton Sentinel"
+          }
+        },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
@@ -129133,6 +129193,12 @@
             "value" : "Selecteer een SSH-sleuteltype"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selecionar um tipo de chave SSH"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -135758,6 +135824,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toon leden"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar Membros"
           }
         },
         "pt-BR" : {
