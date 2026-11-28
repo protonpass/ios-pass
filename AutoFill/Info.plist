@@ -19,7 +19,7 @@
 				<key>ProvidesPasskeys</key>
 				<true/>
 				<key>ProvidesPasswords</key>
-				<false/>
+				<true/>
 				<key>ShowsConfigurationUI</key>
 				<true/>
 				<key>ProvidesOneTimeCodes</key>
@@ -33,9 +33,9 @@
 				<key>SupportsCredentialExchange</key>
 				<true/>
 				<key>SupportsGeneratePasswordCredentials</key>
-				<true/>
+				<false/>
 				<key>SupportsGeneratePasswordCredentialsWithUI</key>
-				<true/>
+				<false/>
 			</dict>
 		</dict>
 		<key>NSExtensionMainStoryboard</key>
