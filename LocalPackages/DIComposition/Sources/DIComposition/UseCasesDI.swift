@@ -980,7 +980,7 @@ public extension UseCasesContainer {
     }
 
     var matchUrls: Factory<any MatchUrlsUseCase> {
-        self { MatchUrls(getRootDomain: self.getRootDomain()) }
+        self { MatchUrls() }
     }
 
     var getParentDomainMatchingExamples: Factory<any GetParentDomainMatchingExamplesUseCase> {

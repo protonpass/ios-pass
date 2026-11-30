@@ -35,7 +35,7 @@ struct ReindexLoginItemTests {
 
     init() {
         sut = ReindexLoginItem(manager: manager,
-                               matchUrls: MatchUrls(getRootDomain: GetRootDomain()),
+                               matchUrls: MatchUrls(),
                                mapServiceIdentifierToUrl: MapASCredentialServiceIdentifierToURL(),
                                arePasskeysAllowed: arePasskeysAllowed,
                                isTotpAllowed: isTotpAllowed)

@@ -79,7 +79,9 @@ final class CredentialsViewModel: AutoFillViewModel<CredentialsFetchResult> {
         if let passkeyRequestParams {
             passkeyRequestParams.relyingPartyIdentifier
         } else {
-            urls.first?.host() ?? ""
+            // As we support advanced URL matching, we want to show the whole URL
+            // instead of just the host
+            urls.first?.absoluteString ?? ""
         }
     }
 

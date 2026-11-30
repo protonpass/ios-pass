@@ -73,6 +73,13 @@ struct AutofillUrlTests {
         #expect(sut.autofillableUrls == ["https://fill.com"])
     }
 
+    @Test(arguments: [AutofillUrlMode.exact, .startWith, .exactPath, .pattern, .regularExpression])
+    func `a mode stricter than domain matching is kept out of the credential store`(mode: AutofillUrlMode) {
+        let sut = login(urls: [], autofillUrls: [.init(url: "https://a.com/login", mode: mode)])
+
+        #expect(sut.autofillableUrls.isEmpty)
+    }
+
     @Test func `a mode this build does not know stays autofillable`() {
         let sut = login(urls: [], autofillUrls: [.init(url: "https://a.com", mode: .unrecognized(9))])
 

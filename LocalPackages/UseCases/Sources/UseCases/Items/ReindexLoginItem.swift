@@ -93,12 +93,8 @@ public final class ReindexLoginItem: ReindexLoginItemUseCase {
 
         let getLastUseTime: (_ url: String) -> Int64 = { url -> Int64 in
             let isMatched = givenUrls.contains { [weak self] givenUrl in
-                guard let self,
-                      let url = URL(string: url),
-                      let result = try? matchUrls(url, with: givenUrl) else {
-                    return false
-                }
-                return result.isMatched
+                guard let self else { return false }
+                return !matchUrls(givenUrl, with: [item.ids: [.init(url: url, mode: .default)]]).isEmpty
             }
 
             return isMatched ?

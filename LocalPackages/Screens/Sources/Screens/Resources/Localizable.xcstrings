@@ -597,6 +597,16 @@
         }
       }
     },
+    "%@ provides powerful control, but a single error can cause autofill to match and fill data on fraudulent or phishing websites." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ provides powerful control, but a single error can cause autofill to match and fill data on fraudulent or phishing websites."
+          }
+        }
+      }
+    },
     "%@ wants to share an item with the group %@." : {
       "localizations" : {
         "be" : {
@@ -12137,124 +12147,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "進階選項"
-          }
-        }
-      }
-    },
-    "Advanced rules are not available on iOS due to limitations in the operating system APIs." : {
-      "localizations" : {
-        "be" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Дадатковыя правілы недаступны на iOS з прычыны абмежаванняў API аперацыйнай сістэмы."
-          }
-        },
-        "ca" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les regles avançades no estan disponibles a iOS a causa de limitacions en les API del sistema operatiu."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pokročilá pravidla nejsou v systému iOS k dispozici kvůli omezením v rozhraních API operačního systému."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Avancerede regler er ikke tilgængelige på iOS på grund af begrænsninger i operativsystemets API'er."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erweiterte Regeln sind unter iOS aufgrund von Einschränkungen in den APIs des Betriebssystems nicht verfügbar."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Οι προηγμένοι κανόνες δεν είναι διαθέσιμοι στο iOS λόγω περιορισμών στα API του λειτουργικού συστήματος."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Advanced rules are not available on iOS due to limitations in the operating system APIs."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las reglas avanzadas no están disponibles en iOS debido a limitaciones de las API del sistema operativo."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las reglas avanzadas no están disponibles en iOS debido a limitaciones en las API del sistema operativo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les règles avancées ne sont pas disponibles sur iOS en raison des limitations des API du système d'exploitation."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le regole avanzate non sono disponibili su iOS a causa delle limitazioni delle API del sistema operativo."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "オペレーティングシステムの API の制限により、iOS では高度なルールをご利用いただけません。"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Avanserte regler er ikke tilgjengelige på iOS på grunn av begrensninger i operativsystemets API-er."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geavanceerde regels zijn niet beschikbaar op iOS vanwege beperkingen in de API's van het besturingssysteem."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "As regras avançadas não estão disponíveis no iOS devido a limitações nas APIs do sistema operacional."
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Regulile avansate nu sunt disponibile pe iOS din cauza limitărilor API-urilor sistemului de operare."
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pokročilé pravidlá nie sú v systéme iOS k dispozícii kvôli obmedzeniam v rozhraniach API operačného systému."
-          }
-        },
-        "sl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Napredna pravila v sistemu iOS niso na voljo zaradi omejitev API vmesnikov operacijskega sistema."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İşletim sistemi API kısıtlamaları nedeniyle gelişmiş kurallar iOS üzerinde kullanılamaz."
           }
         }
       }
@@ -82216,118 +82108,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此服務提供雙重驗證。啟用此功能以加強帳號安全。"
-          }
-        }
-      }
-    },
-    "This URL will be skipped for autofill" : {
-      "localizations" : {
-        "be" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Гэты URL-адрас будзе прапушчаны для аўтазапаўнення"
-          }
-        },
-        "ca" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aquest URL s'ometrà de l'emplenament automàtic"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tato URL bude při automatickém vyplňování přeskočena"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Denne URL springes over for autofyld"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diese URL wird beim automatischen Ausfüllen übersprungen"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Αυτή η διεύθυνση URL θα παραλειφθεί για αυτόματη συμπλήρωση"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This URL will be skipped for autofill"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se omitirá esta URL en el autorrelleno"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esta URL se omitirá para el completado automático"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cet URL sera ignoré pour le remplissage automatique"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Questo URL verrà ignorato durante il riempimento automatico"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このURLでは、今後自動入力を行いません"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "AutoFyll hopper over denne nettadressen"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Este URL será ignorado para preenchimento automático"
-          }
-        },
-        "ro" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Această adresă URL va fi ignorată la autocompletare"
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Táto URL adresa bude pri automatickom vypĺňaní preskočená"
-          }
-        },
-        "sl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ta URL bo pri samodejnem izpolnjevanju prezrt."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu adres otomatik doldurma sırasında atlanacak"
           }
         }
       }
