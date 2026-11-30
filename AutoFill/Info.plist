@@ -15,7 +15,7 @@
 			<key>ASCredentialProviderExtensionCapabilities</key>
 			<dict>
 				<key>SupportsSavePasswordCredentials</key>
-				<false/>
+				<true/>
 				<key>ProvidesPasskeys</key>
 				<true/>
 				<key>ProvidesPasswords</key>
@@ -33,9 +33,9 @@
 				<key>SupportsCredentialExchange</key>
 				<true/>
 				<key>SupportsGeneratePasswordCredentials</key>
-				<false/>
+				<true/>
 				<key>SupportsGeneratePasswordCredentialsWithUI</key>
-				<false/>
+				<true/>
 			</dict>
 		</dict>
 		<key>NSExtensionMainStoryboard</key>
