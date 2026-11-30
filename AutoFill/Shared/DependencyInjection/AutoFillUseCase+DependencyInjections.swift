@@ -138,9 +138,11 @@ extension AutoFillUseCaseContainer {
     }
 
     var createAndAssociatePasskey: Factory<any CreateAndAssociatePasskeyUseCase> {
-        self { CreateAndAssociatePasskey(itemRepository: self.itemRepository,
+        self { CreateAndAssociatePasskey(logManager: self.logManager,
+                                         itemRepository: self.itemRepository,
                                          createPasskey: self.createPasskey,
                                          updateLastUseTimeAndReindex: self.updateLastUseTimeAndReindex(),
+                                         reindexLoginItem: self.reindexLoginItem(),
                                          completePasskeyRegistration: self.completePasskeyRegistration()) }
     }
 

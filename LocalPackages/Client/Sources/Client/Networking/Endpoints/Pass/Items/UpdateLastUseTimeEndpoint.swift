@@ -46,6 +46,6 @@ struct UpdateLastUseTimeEndpoint: Endpoint {
         // Because the autofill extension implicitly expects completion task to be quick
         // long-running task will put the extension into a limbo state in which
         // users can not interact with the extension anymore (select to autofill, cancel autofill...)
-        nonDefaultTimeout = 1
+        nonDefaultTimeout = 2
     }
 }
