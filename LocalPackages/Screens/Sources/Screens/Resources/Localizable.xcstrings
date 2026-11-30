@@ -587,6 +587,16 @@
         }
       }
     },
+    "%@ makes sure only you can open Proton Pass." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ makes sure only you can open Proton Pass."
+          }
+        }
+      }
+    },
     "%@ wants to share an item with the group %@." : {
       "localizations" : {
         "be" : {
@@ -1731,6 +1741,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%2$@ 中的 %1$@"
+          }
+        }
+      }
+    },
+    "%1$lld of %2$lld everyday logins" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld everyday logins"
+          }
+        }
+      }
+    },
+    "%1$lld of %2$lld items" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld items"
+          }
+        }
+      }
+    },
+    "%1$lld of %2$lld items · done" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld items · done"
           }
         }
       }
@@ -6090,6 +6130,16 @@
         }
       }
     },
+    "%lld of %lld imported" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld imported"
+          }
+        }
+      }
+    },
     "%lld of %lld items" : {
       "localizations" : {
         "be" : {
@@ -9756,6 +9806,16 @@
         }
       }
     },
+    "Access your passwords everywhere" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Access your passwords everywhere"
+          }
+        }
+      }
+    },
     "Add account" : {
       "localizations" : {
         "be" : {
@@ -9948,6 +10008,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新增帳戶"
+          }
+        }
+      }
+    },
+    "Add another" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add another"
           }
         }
       }
@@ -10344,6 +10414,16 @@
         }
       }
     },
+    "Add email or username" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add email or username"
+          }
+        }
+      }
+    },
     "Add field" : {
       "comment" : "Title of the button to add a new custom field",
       "localizations" : {
@@ -10537,6 +10617,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新增欄位"
+          }
+        }
+      }
+    },
+    "Add it as typed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add it as typed"
           }
         }
       }
@@ -19900,6 +19990,16 @@
         }
       }
     },
+    "Choose Proton Pass, then confirm" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose Proton Pass, then confirm"
+          }
+        }
+      }
+    },
     "Clear history" : {
       "localizations" : {
         "be" : {
@@ -20484,6 +20584,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "逗號"
+          }
+        }
+      }
+    },
+    "Common websites" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Common websites"
           }
         }
       }
@@ -30740,6 +30850,16 @@
         }
       }
     },
+    "Easy import" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Easy import"
+          }
+        }
+      }
+    },
     "Edit" : {
       "comment" : "Item detail pages",
       "localizations" : {
@@ -31521,6 +31641,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "電子郵件已複製"
+          }
+        }
+      }
+    },
+    "Email me the link" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email me the link"
+          }
+        }
+      }
+    },
+    "Email me those steps" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email me those steps"
           }
         }
       }
@@ -32887,6 +33027,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "啟用 Touch ID"
+          }
+        }
+      }
+    },
+    "Encrypted end-to-end" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encrypted end-to-end"
           }
         }
       }
@@ -36553,6 +36703,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "檔案"
+          }
+        }
+      }
+    },
+    "Fill passwords everywhere" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fill passwords everywhere"
           }
         }
       }
@@ -40964,6 +41124,16 @@
         }
       }
     },
+    "Give your passwords a safer home" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Give your passwords a safer home"
+          }
+        }
+      }
+    },
     "Go back" : {
       "localizations" : {
         "be" : {
@@ -44085,6 +44255,26 @@
         }
       }
     },
+    "Import complete" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import complete"
+          }
+        }
+      }
+    },
+    "Import from %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import from %@"
+          }
+        }
+      }
+    },
     "Import from Chrome" : {
       "localizations" : {
         "be" : {
@@ -44913,6 +45103,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已成功匯入"
+          }
+        }
+      }
+    },
+    "Importing is usually a tap or two. Pick where your passwords live now." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importing is usually a tap or two. Pick where your passwords live now."
+          }
+        }
+      }
+    },
+    "Importing..." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importing..."
+          }
+        }
+      }
+    },
+    "In Proton Pass, go to Settings › Import and pick the file" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Proton Pass, go to Settings › Import and pick the file"
           }
         }
       }
@@ -47748,6 +47968,16 @@
         }
       }
     },
+    "Lock your vault" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lock your vault"
+          }
+        }
+      }
+    },
     "Login" : {
       "localizations" : {
         "be" : {
@@ -48724,6 +48954,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "復原登入"
+          }
+        }
+      }
+    },
+    "Login saved" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Login saved"
           }
         }
       }
@@ -55005,6 +55245,16 @@
         }
       }
     },
+    "Nothing is written in plaintext and there is no file to delete afterwards." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing is written in plaintext and there is no file to delete afterwards."
+          }
+        }
+      }
+    },
     "Numbers" : {
       "localizations" : {
         "be" : {
@@ -56308,6 +56558,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "開啟 **Chrome** 選單"
+          }
+        }
+      }
+    },
+    "Open %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open %@"
+          }
+        }
+      }
+    },
+    "Open %@ %@ on this phone" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open %1$@ %2$@ on this phone"
+          }
+        }
+      }
+    },
+    "Open %@ and export your passwords" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open %@ and export your passwords"
           }
         }
       }
@@ -60748,6 +61028,16 @@
         }
       }
     },
+    "Pick a site you sign in to often and add the password you already use there." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick a site you sign in to often and add the password you already use there."
+          }
+        }
+      }
+    },
     "PIN code" : {
       "localizations" : {
         "be" : {
@@ -64311,6 +64601,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "按住項目以顯示額外選項。"
+          }
+        }
+      }
+    },
+    "Progress" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progress"
           }
         }
       }
@@ -68143,6 +68443,36 @@
         }
       }
     },
+    "Save the exported file on this phone" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save the exported file on this phone"
+          }
+        }
+      }
+    },
+    "Save to my vault" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save to my vault"
+          }
+        }
+      }
+    },
+    "Save your first login" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save your first login"
+          }
+        }
+      }
+    },
     "Scan documents" : {
       "localizations" : {
         "be" : {
@@ -68727,6 +69057,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "安全加密鏈結已複製"
+          }
+        }
+      }
+    },
+    "Secure notes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Secure notes"
           }
         }
       }
@@ -71401,6 +71741,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "設定二步驟驗證以強化帳戶安全"
+          }
+        }
+      }
+    },
+    "Settings › Advanced › Start Export" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings › Advanced › Start Export"
           }
         }
       }
@@ -74671,6 +75021,36 @@
         }
       }
     },
+    "Skip - I'll import later" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip - I'll import later"
+          }
+        }
+      }
+    },
+    "Skip for now" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip for now"
+          }
+        }
+      }
+    },
+    "Something else" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something else"
+          }
+        }
+      }
+    },
     "Sort By" : {
       "localizations" : {
         "be" : {
@@ -77363,6 +77743,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "隨時掌握資訊。"
+          }
+        }
+      }
+    },
+    "Step %lld screenshot" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Step %lld screenshot"
+          }
+        }
+      }
+    },
+    "Steps" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steps"
           }
         }
       }
@@ -81614,6 +82014,16 @@
         }
       }
     },
+    "This phone fills your logins now. Add Proton Pass to your browser and your laptop does the same." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This phone fills your logins now. Add Proton Pass to your browser and your laptop does the same."
+          }
+        }
+      }
+    },
     "This service offers 2FA. Enable it for added account security." : {
       "localizations" : {
         "be" : {
@@ -82836,6 +83246,16 @@
         }
       }
     },
+    "Transfer safely from %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transfer safely from %@"
+          }
+        }
+      }
+    },
     "TOTP codes" : {
       "localizations" : {
         "be" : {
@@ -83556,6 +83976,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "請嘗試使用不同的拼寫或關鍵字搜尋"
+          }
+        }
+      }
+    },
+    "Turn on %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on %@"
           }
         }
       }
@@ -88196,6 +88626,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adres genel arama modeli"
+          }
+        }
+      }
+    },
+    "Use \"%@\"" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use \"%@\""
           }
         }
       }
@@ -96310,6 +96750,26 @@
         }
       }
     },
+    "Your data is in. Lock it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your data is in. Lock it."
+          }
+        }
+      }
+    },
+    "Your logins and codes can fill themselves in Safari and every app." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your logins and codes can fill themselves in Safari and every app."
+          }
+        }
+      }
+    },
     "Your organization doesn't allow creating the vaults this import needs." : {
       "localizations" : {
         "be" : {
@@ -96540,6 +97000,16 @@
         }
       }
     },
+    "Your passwords are now stored in Proton Pass. %@ makes sure only you can open them." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your passwords are now stored in Proton Pass. %@ makes sure only you can open them."
+          }
+        }
+      }
+    },
     "Your storage is full." : {
       "localizations" : {
         "be" : {
@@ -96732,6 +97202,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "您的儲存空間已滿."
+          }
+        }
+      }
+    },
+    "Your vault is no longer empty. Add the few sites you sign in to every day - that is when AutoFill starts saving you time." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your vault is no longer empty. Add the few sites you sign in to every day - that is when AutoFill starts saving you time."
           }
         }
       }

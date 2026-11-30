@@ -159,6 +159,10 @@ public extension RepositoryContainer {
         }
     }
 
+    var remotePopularServicesDatasource: Factory<any RemotePopularServicesDatasourceProtocol> {
+        self { RemotePopularServicesDatasource() }
+    }
+
     var localCompromisedPasswordDatasource: Factory<any LocalCompromisedPasswordDatasourceProtocol> {
         self { LocalCompromisedPasswordDatasource(databaseService: self.databaseService) }
     }
@@ -389,6 +393,11 @@ public extension RepositoryContainer {
         self {
             FeatureFlagsRepository.makeFeatureFlagsRepository(userDefaults: .standard)
         }
+    }
+
+    var popularServiceRepository: Factory<any PopularServiceRepositoryProtocol> {
+        self { PopularServiceRepository(remoteDatasource: self.remotePopularServicesDatasource(),
+                                        logManager: self.logManager) }
     }
 
     var favIconRepository: Factory<any FavIconRepositoryProtocol> {
