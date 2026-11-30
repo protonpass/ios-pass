@@ -98,6 +98,11 @@ public extension Organization {
         case disabled = 1
     }
 
+    enum CanStoreTotpMode: Int, Sendable, Equatable {
+        case allowed = 0
+        case disabled = 1
+    }
+
     struct Settings: Sendable, Decodable, Equatable {
         public let shareMode: ShareMode
 
@@ -118,6 +123,8 @@ public extension Organization {
 
         public let canStorePasskey: CanStorePasskeyMode?
 
+        public let canStoreTotp: CanStoreTotpMode?
+
         public init(shareMode: ShareMode,
                     itemShareMode: ItemShareMode,
                     publicLinkMode: PublicLinkMode,
@@ -126,7 +133,8 @@ public extension Organization {
                     passwordPolicy: PasswordPolicy?,
                     vaultCreateMode: VaultCreateMode?,
                     aliasCreateMode: AliasCreateMode?,
-                    canStorePasskey: CanStorePasskeyMode?) {
+                    canStorePasskey: CanStorePasskeyMode?,
+                    canStoreTotp: CanStoreTotpMode?) {
             self.shareMode = shareMode
             self.itemShareMode = itemShareMode
             self.publicLinkMode = publicLinkMode
@@ -136,6 +144,7 @@ public extension Organization {
             self.vaultCreateMode = vaultCreateMode
             self.aliasCreateMode = aliasCreateMode
             self.canStorePasskey = canStorePasskey
+            self.canStoreTotp = canStoreTotp
         }
     }
 }
@@ -250,9 +259,21 @@ extension Organization.CanStorePasskeyMode: Decodable {
     }
 }
 
+extension Organization.CanStoreTotpMode: Decodable {
+    public init(from decoder: any Decoder) throws {
+        let rawValue = try decoder.singleValueContainer().decode(Int.self)
+        // Same leniency as `CanStorePasskeyMode`
+        self = Self(rawValue: rawValue) ?? .allowed
+    }
+}
+
 public extension Organization.Settings {
     var passkeysAllowed: Bool {
         canStorePasskey != .disabled
+    }
+
+    var totpAllowed: Bool {
+        canStoreTotp != .disabled
     }
 }
 

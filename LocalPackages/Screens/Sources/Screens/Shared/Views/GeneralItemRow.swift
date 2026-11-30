@@ -32,7 +32,7 @@ public struct GeneralItemRow<ThumbnailView: View>: View {
     let description: String?
     let descriptionLineLimit: Int
     let spellOutDescription: Bool
-    let hasTotp: Bool
+    let showTotpBadge: Bool
     let isShared: Bool
     let showTitleDiscovery: Bool
     let verticalPadding: CGFloat
@@ -45,7 +45,7 @@ public struct GeneralItemRow<ThumbnailView: View>: View {
                 spellOutDescription: Bool = false,
                 secondaryTitle: String? = nil,
                 secondaryTitleColor: Color? = nil,
-                hasTotp: Bool = false,
+                showTotpBadge: Bool = false,
                 isShared: Bool = false,
                 showTitleDiscovery: Bool = false,
                 verticalPadding: CGFloat = 6) {
@@ -57,7 +57,7 @@ public struct GeneralItemRow<ThumbnailView: View>: View {
         self.spellOutDescription = spellOutDescription
         self.secondaryTitle = secondaryTitle
         self.secondaryTitleColor = secondaryTitleColor
-        self.hasTotp = hasTotp
+        self.showTotpBadge = showTotpBadge
         self.isShared = isShared
         self.showTitleDiscovery = showTitleDiscovery
         self.verticalPadding = verticalPadding
@@ -81,7 +81,7 @@ public struct GeneralItemRow<ThumbnailView: View>: View {
                         .frame(alignment: .leading)
                         .fixedSize(horizontal: false, vertical: true)
 
-                    if hasTotp {
+                    if showTotpBadge {
                         PassIcon.shieldLock
                             .resizable()
                             .frame(width: 16, height: 16)

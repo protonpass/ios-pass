@@ -55,6 +55,7 @@ final class CompleteAutoFill: @unchecked Sendable, CompleteAutoFillUseCase {
     private let resetFactory: any ResetFactoryUseCase
     private let userManager: any UserManagerProtocol
     private let arePasskeysAllowed: any ArePasskeysAllowedUseCase
+    private let isTotpAllowed: any IsTotpAllowedUseCase
     private let reindexLoginItem: any ReindexLoginItemUseCase
     private let cancelAutoFill: any CancelAutoFillUseCase
 
@@ -64,6 +65,7 @@ final class CompleteAutoFill: @unchecked Sendable, CompleteAutoFillUseCase {
          copyTotpTokenAndNotify: any CopyTotpTokenAndNotifyUseCase,
          updateLastUseTimeAndReindex: any UpdateLastUseTimeAndReindexUseCase,
          arePasskeysAllowed: any ArePasskeysAllowedUseCase,
+         isTotpAllowed: any IsTotpAllowedUseCase,
          reindexLoginItem: any ReindexLoginItemUseCase,
          cancelAutoFill: any CancelAutoFillUseCase,
          resetFactory: any ResetFactoryUseCase) {
@@ -75,6 +77,7 @@ final class CompleteAutoFill: @unchecked Sendable, CompleteAutoFillUseCase {
         self.resetFactory = resetFactory
         self.userManager = userManager
         self.arePasskeysAllowed = arePasskeysAllowed
+        self.isTotpAllowed = isTotpAllowed
         self.reindexLoginItem = reindexLoginItem
         self.cancelAutoFill = cancelAutoFill
     }
@@ -94,12 +97,11 @@ final class CompleteAutoFill: @unchecked Sendable, CompleteAutoFillUseCase {
             resetFactory()
         }
         do {
-            // Backstop for a stale credential index: the OS can still surface a passkey
+            // Backstop for a stale credential index: the OS can still surface a passkey or a one-time code
             // that `IndexAllLoginItems` would no longer index.
-            if credential is ASPasskeyAssertionCredential,
-               await !arePasskeysAllowed(userId: itemContent.userId) {
-                logger.info("Passkeys are disabled by the organization of user \(itemContent.userId)")
-                // Unindexes the item's passkeys so the OS stops suggesting them
+            if await isDisabledByOrganization(credential, userId: itemContent.userId) {
+                logger.info("Credential disabled by the organization of user \(itemContent.userId)")
+                // Unindexes the item's passkeys and one-time codes so the OS stops suggesting them
                 do {
                     try await reindexLoginItem(item: itemContent, identifiers: [], lastUseTime: .now)
                 } catch {
@@ -123,7 +125,9 @@ final class CompleteAutoFill: @unchecked Sendable, CompleteAutoFillUseCase {
                 resetFactory()
             }
             await logManager.saveAllLogs()
-            try await copyTotpTokenAndNotify(itemContent: itemContent)
+            if await isTotpAllowed(userId: itemContent.userId) {
+                try await copyTotpTokenAndNotify(itemContent: itemContent)
+            }
             let completion: @Sendable (Bool) -> Void = { [weak self] _ in
                 guard let self else { return }
                 update(item: itemContent, identifiers: identifiers)
@@ -153,6 +157,16 @@ final class CompleteAutoFill: @unchecked Sendable, CompleteAutoFillUseCase {
 }
 
 private extension CompleteAutoFill {
+    func isDisabledByOrganization(_ credential: any ASAuthorizationCredential, userId: String) async -> Bool {
+        if credential is ASPasskeyAssertionCredential {
+            return await !arePasskeysAllowed(userId: userId)
+        }
+        if #available(iOS 18, *), credential is ASOneTimeCodeCredential {
+            return await !isTotpAllowed(userId: userId)
+        }
+        return false
+    }
+
     func update(item: sending ItemContent, identifiers: sending [ASCredentialServiceIdentifier]) {
         Task { [weak self] in
             guard let self else { return }

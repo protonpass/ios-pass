@@ -171846,6 +171846,16 @@
         }
       }
     },
+    "Your organization doesn't allow adding 2FA secrets" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your organization doesn't allow adding 2FA secrets"
+          }
+        }
+      }
+    },
     "Your organization doesn't allow exporting data" : {
       "localizations" : {
         "en" : {

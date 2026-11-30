@@ -41,6 +41,7 @@ struct FetchCredentials: FetchCredentialsUseCase {
     private let matchUrls: any MatchUrlsUseCase
     private let mapServiceIdentifierToURL: any MapASCredentialServiceIdentifierToURLUseCase
     private let arePasskeysAllowed: any ArePasskeysAllowedUseCase
+    private let isTotpAllowed: any IsTotpAllowedUseCase
     private let logger: Logger
 
     init(symmetricKeyProvider: any SymmetricKeyProvider,
@@ -50,6 +51,7 @@ struct FetchCredentials: FetchCredentialsUseCase {
          matchUrls: any MatchUrlsUseCase,
          mapServiceIdentifierToURL: any MapASCredentialServiceIdentifierToURLUseCase,
          arePasskeysAllowed: any ArePasskeysAllowedUseCase,
+         isTotpAllowed: any IsTotpAllowedUseCase,
          logManager: any LogManagerProtocol) {
         self.symmetricKeyProvider = symmetricKeyProvider
         self.accessRepository = accessRepository
@@ -58,6 +60,7 @@ struct FetchCredentials: FetchCredentialsUseCase {
         self.matchUrls = matchUrls
         self.mapServiceIdentifierToURL = mapServiceIdentifierToURL
         self.arePasskeysAllowed = arePasskeysAllowed
+        self.isTotpAllowed = isTotpAllowed
         logger = .init(manager: logManager)
     }
 
@@ -104,9 +107,11 @@ private extension FetchCredentials {
         var matchedEncryptedItems = [ScoredSymmetricallyEncryptedItem]()
         var notMatchedEncryptedItems = [SymmetricallyEncryptedItem]()
         let allowedVaultIds = Set(vaults.autofillAllowedVaults.map(\.shareId))
+        let totpAllowed = await isTotpAllowed(userId: userId)
 
         for encryptedItem in encryptedItems {
             let decryptedItem = try encryptedItem.getItemContent(symmetricKey: symmetricKey)
+                .applyingTotpPolicy(totpAllowed: totpAllowed)
             guard allowedVaultIds.contains(decryptedItem.shareId) || !plan.isFreeUser,
                   let data = decryptedItem.loginItem else {
                 continue
@@ -145,9 +150,9 @@ private extension FetchCredentials {
         }
 
         let matchedItems = try await matchedEncryptedItems.sorted()
-            .parallelMap { try $0.item.toItemUiModel(symmetricKey) }
+            .parallelMap { try $0.item.toItemUiModel(symmetricKey, totpAllowed: totpAllowed) }
         let notMatchedItems = try await notMatchedEncryptedItems.sorted()
-            .parallelMap { try $0.toItemUiModel(symmetricKey) }
+            .parallelMap { try $0.toItemUiModel(symmetricKey, totpAllowed: totpAllowed) }
 
         logger.debug("Mapped \(encryptedItems.count) encrypted items for autofill.")
         logger.debug("\(vaults.count) vaults, \(searchableItems.count) searchable items")
@@ -157,5 +162,11 @@ private extension FetchCredentials {
                                       searchableItems: searchableItems,
                                       matchedItems: matchedItems,
                                       notMatchedItems: notMatchedItems)
+    }
+}
+
+private extension SymmetricallyEncryptedItem {
+    func toItemUiModel(_ symmetricKey: SymmetricKey, totpAllowed: Bool) throws -> ItemUiModel {
+        try getItemContent(symmetricKey: symmetricKey).applyingTotpPolicy(totpAllowed: totpAllowed).toItemUiModel
     }
 }

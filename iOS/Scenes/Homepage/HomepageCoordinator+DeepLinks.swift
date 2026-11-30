@@ -20,16 +20,27 @@
 
 import DesignSystem
 import Entities
+import Macro
 import SwiftUI
 
 extension HomepageCoordinator {
-    func totpDeepLink(totpUri: String) {
-        let viewModel = TotpLoginsViewModel(totpUri: totpUri)
-        let view = TotpLoginsView(viewModel: viewModel)
-        let viewController = UIHostingController(rootView: view)
-        viewController.setDetentType(.large, parentViewController: rootViewController)
+    func totpDeepLink(totpUri: String) async {
+        do {
+            let userId = try await userManager.getActiveUserId()
+            guard await isTotpAllowed(userId: userId) else {
+                let message = #localized("Your organization doesn't allow adding 2FA secrets")
+                bannerManager.displayTopErrorMessage(message)
+                return
+            }
+            let viewModel = TotpLoginsViewModel(totpUri: totpUri)
+            let view = TotpLoginsView(viewModel: viewModel)
+            let viewController = UIHostingController(rootView: view)
+            viewController.setDetentType(.large, parentViewController: rootViewController)
 
-        present(viewController)
+            present(viewController)
+        } catch {
+            handle(error: error)
+        }
     }
 
     @available(iOS 26.0, *)

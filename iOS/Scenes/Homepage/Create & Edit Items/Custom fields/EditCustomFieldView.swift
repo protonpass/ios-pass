@@ -25,6 +25,7 @@ import Screens
 import SwiftUI
 
 struct EditCustomFieldView<Field: Hashable>: View {
+    @Environment(\.totpAllowed) private var totpAllowed
     let focusedField: FocusState<Field?>.Binding
     let field: Field
     @State private var isRemoved = false
@@ -62,15 +63,20 @@ struct EditCustomFieldView<Field: Hashable>: View {
                             .focused(focusedField, equals: field)
 
                     case .totp:
-                        SensitiveTextField(text: $value.content,
-                                           placeholder: placeholder,
-                                           focusedField: focusedField,
-                                           field: field,
-                                           font: .body.monospacedFont(for: value.content))
-                            .foregroundStyle(PassColor.textNorm)
-                            .keyboardType(.URL)
-                            .textInputAutocapitalization(.never)
-                            .autocorrectionDisabled()
+                        if totpAllowed {
+                            SensitiveTextField(text: $value.content,
+                                               placeholder: placeholder,
+                                               focusedField: focusedField,
+                                               field: field,
+                                               font: .body.monospacedFont(for: value.content))
+                                .foregroundStyle(PassColor.textNorm)
+                                .keyboardType(.URL)
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled()
+                        } else {
+                            SensitiveText(value.content, font: .body.monospacedFont(for: value.content))
+                                .foregroundStyle(PassColor.textNorm)
+                        }
 
                     case .hidden:
                         SensitiveTextField(text: $value.content,

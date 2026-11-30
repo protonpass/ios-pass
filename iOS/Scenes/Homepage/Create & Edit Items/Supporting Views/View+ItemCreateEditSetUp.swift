@@ -110,10 +110,19 @@ struct ItemCreateEditSetUpModifier: ViewModifier {
                                       shouldUpgrade: viewModel.shouldUpgrade,
                                       onAction: viewModel.handle(_:))
             }
+            .environment(\.totpAllowed, viewModel.totpAllowed)
             .task {
                 await viewModel.fetchAttachedFiles()
             }
+            .task {
+                await viewModel.loadTotpPolicy()
+            }
     }
+}
+
+extension EnvironmentValues {
+    /// Whether the organization of the user saving the item allows adding TOTPs
+    @Entry var totpAllowed = true
 }
 
 private extension ItemCreateEditSetUpModifier {

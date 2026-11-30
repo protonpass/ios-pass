@@ -39,8 +39,19 @@ struct OrganizationTests {
                                              passwordPolicy: nil,
                                              vaultCreateMode: nil,
                                              aliasCreateMode: nil,
-                                             canStorePasskey: nil)
+                                             canStorePasskey: nil,
+                                             canStoreTotp: nil)
         #expect(Organization(canUpdate: canUpdate, settings: settings).exportAllowed == expected)
+    }
+
+    @Test(arguments: [
+        (Organization.CanStoreTotpMode.allowed, true),
+        (.disabled, false),
+        (nil, true)
+    ])
+    func `totp allowed unless the organization disables it`(mode: Organization.CanStoreTotpMode?,
+                                                            expected: Bool) {
+        #expect(Organization.Settings.mock(canStoreTotp: mode).totpAllowed == expected)
     }
 
     @Test func `export allowed for members when settings are missing`() {

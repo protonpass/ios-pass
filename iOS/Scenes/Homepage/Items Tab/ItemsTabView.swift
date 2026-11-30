@@ -299,8 +299,8 @@ private extension ItemsTabView {
                           .isAlphabetical,
                           rowSpacing: 8,
                           bottomInset: floatingCreateButtonClearance),
-                      // Force reload rows when bulk selecting
-                      id: viewModel.currentSelectedItems.value.hashValue,
+                      // Force reload rows when bulk selecting or when the 2FA badge visibility changes
+                      id: viewModel.currentSelectedItems.value.hashValue &+ (viewModel.totpAllowed ? 0 : 1),
                       itemView: { itemRow($0) },
                       headerView: { _ in nil },
                       onRefresh: viewModel.forceSyncIfNotEditMode)
@@ -314,6 +314,7 @@ private extension ItemsTabView {
         let isEditable = viewModel.isEditable(item)
         let isSelected = viewModel.isSelected(item)
         ItemRow(item: item,
+                showTotpBadge: item.hasTotpUri && viewModel.totpAllowed,
                 isEditMode: viewModel.isEditMode,
                 isEditable: isEditable,
                 isSelected: isSelected,
@@ -330,6 +331,7 @@ private extension ItemsTabView {
 private struct ItemRow: View {
     @Environment(\.accessibilityShowButtonShapes) private var showButtonShapes
     let item: ItemUiModel
+    let showTotpBadge: Bool
     let isEditMode: Bool
     let isEditable: Bool
     let isSelected: Bool
@@ -356,7 +358,7 @@ private struct ItemRow: View {
                            title: item.title,
                            description: item.description,
                            spellOutDescription: [.login, .alias].contains(item.type),
-                           hasTotp: item.hasTotpUri,
+                           showTotpBadge: showTotpBadge,
                            isShared: item.shared)
                 .if(!isEditMode) { view in
                     view.itemContextMenu(item: item,

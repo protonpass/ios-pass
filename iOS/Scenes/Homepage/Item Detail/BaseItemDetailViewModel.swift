@@ -41,6 +41,7 @@ protocol ItemDetailViewModelDelegate: AnyObject {
 class BaseItemDetailViewModel: ObservableObject {
     @Published private(set) var isFreeUser = false
     @Published private(set) var isMonitored = false // Only applicable to login items
+    @Published private(set) var totpAllowed = true
     @Published private(set) var files: FetchableObject<[ItemFile]> = .fetching
     @Published var filePreviewMode: FileAttachmentPreviewMode?
     @Published var urlToSave: URL?
@@ -103,6 +104,7 @@ class BaseItemDetailViewModel: ObservableObject {
     private let unpinItems = dependency(\UseCasesContainer.unpinItems)
     private let toggleItemMonitoring = dependency(\UseCasesContainer.toggleItemMonitoring)
     private let addItemReadEvent = dependency(\UseCasesContainer.addItemReadEvent)
+    private let isTotpAllowed = dependency(\UseCasesContainer.isTotpAllowed)
     @LazyInjected(\RepositoryContainer.itemRepository) private(set) var itemRepository
     @LazyInjected(\RouterContainer.mainUIKitSwiftUIRouter) private(set) var router
     @LazyInjected(\UIComponentsContainer.itemContextMenuHandler) var itemContextMenuHandler
@@ -244,6 +246,10 @@ class BaseItemDetailViewModel: ObservableObject {
     func share() {
         guard let vault, vault.vault.shareRole != .read else { return }
         router.present(for: .shareVaultFromItemDetail(vault, itemContent))
+    }
+
+    func loadTotpPolicy() async {
+        totpAllowed = await isTotpAllowed(userId: itemContent.userId)
     }
 
     func fetchAttachments() async {

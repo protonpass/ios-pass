@@ -44,6 +44,7 @@ final class ProfileTabViewModel: ObservableObject, DeinitPrintable {
     deinit { print(deinitMessage) }
 
     private let credentialManager = dependency(\ServiceContainer.credentialManager)
+    private let isTotpAllowed = dependency(\UseCasesContainer.isTotpAllowed)
     private let logger = dependency(\ToolingContainer.logger)
     private let preferencesManager = dependency(\ToolingContainer.preferencesManager)
     private let accessRepository = dependency(\RepositoryContainer.accessRepository)
@@ -89,6 +90,7 @@ final class ProfileTabViewModel: ObservableObject, DeinitPrintable {
     @Published private(set) var quickTypeBar: Bool
     @Published private(set) var automaticallyCopyTotpCode: Bool
     @Published private(set) var showAutomaticCopyTotpCodeExplanation = false
+    @Published private(set) var totpAllowed = true
     @Published private(set) var plan: Entities.Plan?
     @Published private(set) var secureLinks: [SecureLink]?
     @Published private(set) var aliasesAllowed = true
@@ -165,6 +167,7 @@ final class ProfileTabViewModel: ObservableObject, DeinitPrintable {
     func reload() async {
         autoFillEnabled = await credentialManager.isAutoFillEnabled
         refreshLocalAuthenticationMethod()
+        await loadTotpPolicy()
         await refreshPlan()
         async let authMethod: Void = updateSupportedLocalAuthenticationMethods()
         async let secureLink: Void = fetchSecureLinks()
@@ -181,6 +184,11 @@ extension ProfileTabViewModel {
 
     func webUpgrade() {
         router.navigate(to: .urlPage(urlString: makePassDashboardUrl(comparing: nil)))
+    }
+
+    func loadTotpPolicy() async {
+        guard let userId = userManager.activeUserId else { return }
+        totpAllowed = await isTotpAllowed(userId: userId)
     }
 
     func refreshPlan() async {
@@ -525,6 +533,7 @@ private extension ProfileTabViewModel {
             guard let self else {
                 return
             }
+            await loadTotpPolicy()
             await refreshPlan()
             await fetchSecureLinks()
         }

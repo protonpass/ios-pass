@@ -38,9 +38,11 @@ struct CustomFieldSections: View {
     let onSelectHiddenText: (String) -> Void
     let onSelectTotpToken: (String) -> Void
     let onUpgrade: () -> Void
+    @Environment(\.totpAllowed) private var totpAllowed
 
     var body: some View {
-        ForEach(fields) { field in
+        let visibleFields = fields.filter { totpAllowed || $0.type != .totp }
+        ForEach(visibleFields) { field in
             let title = field.title
             let content = field.content
 
@@ -84,7 +86,7 @@ struct CustomFieldSections: View {
                                             onUpgrade: onUpgrade)
             }
 
-            if field != fields.last, !isASection {
+            if field != visibleFields.last, !isASection {
                 PassSectionDivider()
             }
         }

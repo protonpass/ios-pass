@@ -44,6 +44,7 @@ extension OrganizationEntity {
     @NSManaged var vaultCreateMode: Int64
     @NSManaged var aliasCreateMode: Int64
     @NSManaged var canStorePasskey: Int64
+    @NSManaged var canStoreTotp: Int64
 }
 
 extension OrganizationEntity {
@@ -72,6 +73,9 @@ extension OrganizationEntity {
             let orgCanStorePasskey: Organization.CanStorePasskeyMode? =
                 canStorePasskey == -1 ? nil : .init(rawValue: Int(canStorePasskey))
 
+            let orgCanStoreTotp: Organization.CanStoreTotpMode? =
+                canStoreTotp == -1 ? nil : .init(rawValue: Int(canStoreTotp))
+
             settings = .init(shareMode: shareMode,
                              itemShareMode: itemShareMode,
                              publicLinkMode: publicLinkMode,
@@ -80,7 +84,8 @@ extension OrganizationEntity {
                              passwordPolicy: passwordPolicy,
                              vaultCreateMode: orgVaultCreateMode,
                              aliasCreateMode: orgAliasCreateMode,
-                             canStorePasskey: orgCanStorePasskey)
+                             canStorePasskey: orgCanStorePasskey,
+                             canStoreTotp: orgCanStoreTotp)
         }
         return .init(canUpdate: canUpdate, settings: settings)
     }
@@ -115,5 +120,7 @@ extension OrganizationEntity {
         } else {
             canStorePasskey = -1
         }
+
+        canStoreTotp = Int64(org.settings?.canStoreTotp?.rawValue ?? -1)
     }
 }

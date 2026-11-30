@@ -36,6 +36,7 @@ struct IndexAllLoginItemsTests {
     private let userId: String
     private let credentialManager: CredentialManagerProtocolMock
     private let arePasskeysAllowed: ArePasskeysAllowedUseCaseMock
+    private let isTotpAllowed: IsTotpAllowedUseCaseMock
     private let sut: any IndexAllLoginItemsUseCase
 
     init() throws {
@@ -62,6 +63,7 @@ struct IndexAllLoginItemsTests {
 
         credentialManager = CredentialManagerProtocolMock()
         arePasskeysAllowed = ArePasskeysAllowedUseCaseMock()
+        isTotpAllowed = IsTotpAllowedUseCaseMock()
 
         sut = IndexAllLoginItems(userManager: userManager,
                                  itemRepository: itemRepository,
@@ -69,6 +71,7 @@ struct IndexAllLoginItemsTests {
                                  credentialManager: credentialManager,
                                  mapLoginItem: MapLoginItem(),
                                  arePasskeysAllowed: arePasskeysAllowed,
+                                 isTotpAllowed: isTotpAllowed,
                                  symmetricKeyProvider: symmetricKeyProvider,
                                  logManager: LogManagerProtocolMock())
     }
@@ -90,5 +93,23 @@ extension IndexAllLoginItemsTests {
 
         #expect(!credentialManager.inserted.contains { $0.passkey != nil })
         #expect(credentialManager.inserted.contains { $0.password != nil })
+    }
+
+    @Test func `Index one-time codes when the organization allows TOTP`() async throws {
+        isTotpAllowed.allowedByUserId[userId] = true
+
+        try await sut()
+
+        #expect(credentialManager.inserted.contains { $0.oneTimeCode != nil })
+    }
+
+    @Test func `Skip one-time codes when the organization disables TOTP`() async throws {
+        isTotpAllowed.allowedByUserId[userId] = false
+
+        try await sut()
+
+        #expect(!credentialManager.inserted.contains { $0.oneTimeCode != nil })
+        #expect(credentialManager.inserted.contains { $0.password != nil })
+        #expect(credentialManager.inserted.contains { $0.passkey != nil })
     }
 }

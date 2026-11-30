@@ -46,7 +46,8 @@ extension LocalOrganizationDatasourceTests {
                                                      exportMode: .admins,
                                                      vaultCreateMode: .allowed,
                                                      aliasCreateMode: .allowedForAllMembers,
-                                                     canStorePasskey: .allowed))
+                                                     canStorePasskey: .allowed,
+                                                     canStoreTotp: .allowed))
 
         // When
         try await sut.upsertOrganization(org1, userId: userId)
@@ -65,7 +66,8 @@ extension LocalOrganizationDatasourceTests {
                                                      exportMode: .anyone,
                                                      vaultCreateMode: .onlyOrgAdmins,
                                                      aliasCreateMode: .nobody,
-                                                     canStorePasskey: .disabled))
+                                                     canStorePasskey: .disabled,
+                                                     canStoreTotp: .disabled))
 
         // When
         try await sut.upsertOrganization(org2, userId: userId)
@@ -81,7 +83,8 @@ extension LocalOrganizationDatasourceTests {
         let org = Organization.mock(settings: .mock(passwordPolicy: nil,
                                                     vaultCreateMode: nil,
                                                     aliasCreateMode: nil,
-                                                    canStorePasskey: nil))
+                                                    canStorePasskey: nil,
+                                                    canStoreTotp: nil))
 
         // When
         try await sut.upsertOrganization(org, userId: userId)
@@ -91,6 +94,8 @@ extension LocalOrganizationDatasourceTests {
         #expect(result == org)
         #expect(result.settings?.canStorePasskey == nil)
         #expect(result.settings?.passkeysAllowed == true)
+        #expect(result.settings?.canStoreTotp == nil)
+        #expect(result.settings?.totpAllowed == true)
     }
 
     @Test func `Remove organization`() async throws {

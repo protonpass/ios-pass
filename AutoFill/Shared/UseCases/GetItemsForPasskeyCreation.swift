@@ -22,6 +22,7 @@ import Client
 @preconcurrency import CryptoKit
 import Entities
 import Foundation
+import UseCases
 
 protocol GetItemsForPasskeyCreationUseCase: Sendable {
     func execute(userId: String, _ request: PasskeyCredentialRequest) async throws
@@ -40,15 +41,18 @@ final class GetItemsForPasskeyCreation: GetItemsForPasskeyCreationUseCase {
     private let shareRepository: any ShareRepositoryProtocol
     private let itemRepository: any ItemRepositoryProtocol
     private let accessRepository: any AccessRepositoryProtocol
+    private let isTotpAllowed: any IsTotpAllowedUseCase
 
     init(symmetricKeyProvider: any SymmetricKeyProvider,
          shareRepository: any ShareRepositoryProtocol,
          itemRepository: any ItemRepositoryProtocol,
-         accessRepository: any AccessRepositoryProtocol) {
+         accessRepository: any AccessRepositoryProtocol,
+         isTotpAllowed: any IsTotpAllowedUseCase) {
         self.symmetricKeyProvider = symmetricKeyProvider
         self.shareRepository = shareRepository
         self.itemRepository = itemRepository
         self.accessRepository = accessRepository
+        self.isTotpAllowed = isTotpAllowed
     }
 
     // swiftlint:disable:next todo
@@ -80,8 +84,12 @@ final class GetItemsForPasskeyCreation: GetItemsForPasskeyCreationUseCase {
                                              allVaults: results.shares))
         }
 
+        let totpAllowed = await isTotpAllowed(userId: userId)
         let uiModels = try await includedItems
-            .parallelMap { try $0.getItemContent(symmetricKey: results.symmetricKey) }
+            .parallelMap {
+                try $0.getItemContent(symmetricKey: results.symmetricKey)
+                    .applyingTotpPolicy(totpAllowed: totpAllowed)
+            }
             .sorted { lhs, rhs in
                 let lhsMatched = lhs
                     .loginIdentifiableFields

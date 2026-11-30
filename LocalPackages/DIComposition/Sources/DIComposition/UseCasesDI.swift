@@ -743,6 +743,7 @@ public extension UseCasesContainer {
                                   credentialManager: self.credentialManager,
                                   mapLoginItem: self.mapLoginItem(),
                                   arePasskeysAllowed: self.arePasskeysAllowed(),
+                                  isTotpAllowed: self.isTotpAllowed(),
                                   symmetricKeyProvider: self.symmetricKeyProvider,
                                   logManager: self.logManager) }
     }
@@ -918,6 +919,13 @@ public extension UseCasesContainer {
         self {
             let datasource = RepositoryContainer.shared.localOrganizationDatasource()
             return ArePasskeysAllowed(localOrganizationDatasource: datasource, logManager: self.logManager)
+        }
+    }
+
+    var isTotpAllowed: Factory<any IsTotpAllowedUseCase> {
+        self {
+            let datasource = RepositoryContainer.shared.localOrganizationDatasource()
+            return IsTotpAllowed(localOrganizationDatasource: datasource, logManager: self.logManager)
         }
     }
 

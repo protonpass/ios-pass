@@ -107,6 +107,7 @@ private func makeSut(store: CredentialStoreFake,
                               credentialManager: store,
                               mapLoginItem: MapLoginItem(),
                               arePasskeysAllowed: policy,
+                              isTotpAllowed: IsTotpAllowedUseCaseMock(),
                               symmetricKeyProvider: symmetricKeyProvider,
                               logManager: LogManagerProtocolMock())
 }

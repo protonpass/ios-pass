@@ -46,15 +46,18 @@ public final class ReindexLoginItem: ReindexLoginItemUseCase {
     private let matchUrls: any MatchUrlsUseCase
     private let mapServiceIdentifierToUrl: any MapASCredentialServiceIdentifierToURLUseCase
     private let arePasskeysAllowed: any ArePasskeysAllowedUseCase
+    private let isTotpAllowed: any IsTotpAllowedUseCase
 
     public init(manager: any CredentialManagerProtocol,
                 matchUrls: any MatchUrlsUseCase,
                 mapServiceIdentifierToUrl: any MapASCredentialServiceIdentifierToURLUseCase,
-                arePasskeysAllowed: any ArePasskeysAllowedUseCase) {
+                arePasskeysAllowed: any ArePasskeysAllowedUseCase,
+                isTotpAllowed: any IsTotpAllowedUseCase) {
         self.manager = manager
         self.matchUrls = matchUrls
         self.mapServiceIdentifierToUrl = mapServiceIdentifierToUrl
         self.arePasskeysAllowed = arePasskeysAllowed
+        self.isTotpAllowed = isTotpAllowed
     }
 
     public func execute(item: ItemContent,
@@ -114,8 +117,9 @@ public final class ReindexLoginItem: ReindexLoginItemUseCase {
             }
         }
 
+        // The old one-time codes are removed above, so a disabling TOTP policy only has to skip the insert
         var oneTimeCodes = [CredentialIdentity]()
-        if !data.authIdentifier.isEmpty, !data.totpUri.isEmpty {
+        if !data.authIdentifier.isEmpty, !data.totpUri.isEmpty, await isTotpAllowed(userId: item.userId) {
             oneTimeCodes = data.autofillableUrls.map { url -> CredentialIdentity in
                 let lastUseTime = getLastUseTime(url)
                 return CredentialIdentity.oneTimeCode(.init(shareId: item.shareId,

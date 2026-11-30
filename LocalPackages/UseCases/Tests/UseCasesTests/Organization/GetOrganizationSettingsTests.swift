@@ -37,7 +37,8 @@ struct GetOrganizationSettingsTests {
                                                  passwordPolicy: nil,
                                                  vaultCreateMode: nil,
                                                  aliasCreateMode: nil,
-                                                 canStorePasskey: nil)
+                                                 canStorePasskey: nil,
+                                                 canStoreTotp: nil)
     private let access = UserAccess.mock()
 
     init() {

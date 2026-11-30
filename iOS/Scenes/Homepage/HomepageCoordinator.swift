@@ -59,6 +59,7 @@ final class HomepageCoordinator: Coordinator, DeinitPrintable, FullSyncPresentin
     let accessRepository = dependency(\RepositoryContainer.accessRepository)
     private let organizationRepository = dependency(\RepositoryContainer.organizationRepository)
     let appContentManager = dependency(\ServiceContainer.appContentManager)
+    let isTotpAllowed = dependency(\UseCasesContainer.isTotpAllowed)
     private let fullSyncManager = dependency(\ServiceContainer.fullSyncManager)
     private let loginMethod = dependency(\DataContainer.loginMethod)
     private let userSettingsRepository = dependency(\RepositoryContainer.userSettingsRepository)
@@ -1150,11 +1151,21 @@ extension HomepageCoordinator {
     }
 
     func presentCloneItemView(for itemContent: ItemContent) {
-        dismissAllViewControllers { [weak self] in
+        Task { [weak self] in
             guard let self else { return }
             do {
-                let coordinator = makeCreateEditItemCoordinator()
-                try coordinator.presentEditOrCloneItemView(for: itemContent, isEdit: false)
+                // A clone is a new item: the form starts without the TOTPs its user may not add
+                let userId = try await userManager.getActiveUserId()
+                let source = await isTotpAllowed(userId: userId) ? itemContent : itemContent.withoutTotps
+                dismissAllViewControllers { [weak self] in
+                    guard let self else { return }
+                    do {
+                        let coordinator = makeCreateEditItemCoordinator()
+                        try coordinator.presentEditOrCloneItemView(for: source, isEdit: false)
+                    } catch {
+                        handle(error: error)
+                    }
+                }
             } catch {
                 handle(error: error)
             }

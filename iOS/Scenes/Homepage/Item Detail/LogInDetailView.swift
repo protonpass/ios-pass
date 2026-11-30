@@ -148,22 +148,24 @@ private extension LogInDetailView {
 
             passwordRow
 
-            switch viewModel.totpTokenState {
-            case .loading:
-                EmptyView()
-
-            case .notAllowed:
-                PassSectionDivider()
-                totpNotAllowedRow
-
-            case .allowed:
-                if viewModel.totpUri.isEmpty {
+            if viewModel.totpAllowed {
+                switch viewModel.totpTokenState {
+                case .loading:
                     EmptyView()
-                } else {
+
+                case .notAllowed:
                     PassSectionDivider()
-                    TOTPRow(uri: viewModel.totpUri,
-                            tintColor: iconTintColor,
-                            onCopyTotpToken: { viewModel.copyTotpToken($0) })
+                    totpNotAllowedRow
+
+                case .allowed:
+                    if viewModel.totpUri.isEmpty {
+                        EmptyView()
+                    } else {
+                        PassSectionDivider()
+                        TOTPRow(uri: viewModel.totpUri,
+                                tintColor: iconTintColor,
+                                onCopyTotpToken: { viewModel.copyTotpToken($0) })
+                    }
                 }
             }
         }
