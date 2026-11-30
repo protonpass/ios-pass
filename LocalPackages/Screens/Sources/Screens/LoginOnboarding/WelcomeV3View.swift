@@ -70,23 +70,11 @@ public struct WelcomeV3View: View {
             pageIndicators
                 .padding(.top, 24)
 
-            VStack(spacing: 10) {
-                CapsuleTextButton(title: #localized("Create an account", bundle: .module),
-                                  titleColor: .white,
-                                  font: .body,
-                                  fontWeight: .semibold,
-                                  backgroundColor: PassColor.controlBrandFill,
-                                  height: 52,
-                                  action: { onAction(.signUp) })
-                CapsuleTextBorderedButton(title: #localized("Sign in", bundle: .module),
-                                          titleColor: PassColor.textNorm,
-                                          font: .body.weight(.semibold),
-                                          borderColor: .white.opacity(0.3),
-                                          height: 52,
-                                          action: { onAction(.logIn) })
-            }
-            .padding(.horizontal, 36)
-            .padding(.top, 48)
+            OnboardingV3ActionButtons(primaryTitle: #localized("Create an account", bundle: .module),
+                                      onPrimary: { onAction(.signUp) },
+                                      secondaryTitle: #localized("Sign in", bundle: .module),
+                                      onSecondary: { onAction(.logIn) })
+                .padding(.top, 24)
 
             IconProvider.footer
                 .resizable()
@@ -94,7 +82,8 @@ public struct WelcomeV3View: View {
                 .scaledToFit()
                 .foregroundStyle(PassColor.textNorm)
                 .frame(height: 20)
-                .padding(.vertical, 32)
+                .padding(.top, 24)
+                .padding(.bottom, 32)
         }
         .background(BlurredGradientBlobsBackground())
         .environment(\.colorScheme, .dark)

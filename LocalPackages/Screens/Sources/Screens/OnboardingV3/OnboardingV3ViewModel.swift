@@ -18,6 +18,12 @@
 // You should have received a copy of the GNU General Public License
 // along with Proton Pass. If not, see https://www.gnu.org/licenses/.
 
+import Client
+import Core
+import DIComposition
+import Entities
+import FactoryKit
+import LocalAuthentication
 import Observation
 
 enum OnboardingV3ImportRoute: Hashable {
@@ -33,17 +39,45 @@ struct OnboardingV3SavedLogin: Hashable {
 }
 
 @Observable
-final class OnboardingV3ViewModel {
+final class OnboardingV3ViewModel: DeinitPrintable {
     enum Stage: CaseIterable {
         case importing, biometric, autofill, browserExtension, upsell
     }
 
-    private(set) var stage: Stage = .importing
+    static let everydayLoginGoal = 5
+
     var importPath: [OnboardingV3ImportRoute] = []
     private(set) var savedLogins: [OnboardingV3SavedLogin] = []
+    private(set) var stage: Stage = .importing
+
+    /// `nil` when the device has no usable biometry, in which case the biometric stage is skipped
+    let biometryName: String?
+
+    private let checkBiometryType = dependency(\UseCasesContainer.checkBiometryType)
+    private let policy = dependency(\ToolingContainer.localAuthenticationEnablingPolicy)
+    private var didImport = false
+
+    var hasStoredPasswords: Bool {
+        didImport || !savedLogins.isEmpty
+    }
+
+    var canAddAnotherLogin: Bool {
+        savedLogins.count < Self.everydayLoginGoal
+    }
+
+    init() {
+        let type = try? checkBiometryType(policy: policy)
+        biometryName = if let type, type.usable {
+            LocalAuthenticationMethodUiModel.biometric(type).title
+        } else {
+            nil
+        }
+    }
+
+    deinit { print(deinitMessage) }
 
     func goToNextStage() {
-        let stages = Stage.allCases
+        let stages = Stage.allCases.filter { $0 != .biometric || biometryName != nil }
         guard let index = stages.firstIndex(of: stage), stages.indices.contains(index + 1) else { return }
         importPath.removeAll()
         stage = stages[index + 1]
@@ -57,6 +91,11 @@ final class OnboardingV3ViewModel {
         importPath.append(.progress(provider))
     }
 
+    func finishImport() {
+        didImport = true
+        goToNextStage()
+    }
+
     func createLogin() {
         importPath.append(.firstLogin)
     }
@@ -67,7 +106,7 @@ final class OnboardingV3ViewModel {
     }
 
     func addAnotherLogin() {
-        guard importPath.last == .loginSaved else { return }
+        guard canAddAnotherLogin, importPath.last == .loginSaved else { return }
         importPath.removeLast()
     }
 }

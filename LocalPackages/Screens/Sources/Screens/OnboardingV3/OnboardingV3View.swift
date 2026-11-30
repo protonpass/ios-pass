@@ -29,11 +29,21 @@ public struct OnboardingV3View: View {
 
     public var body: some View {
         Group {
-            if viewModel.stage == .upsell {
+            switch viewModel.stage {
+            case .importing:
+                importFlow
+
+            case .biometric:
+                permissionView(biometricContent)
+
+            case .autofill:
+                permissionView(autofillContent)
+
+            case .browserExtension:
+                permissionView(browserExtensionContent)
+
+            case .upsell:
                 OnboardingView(mode: .upsell)
-            } else {
-                stageView
-                    .environment(\.colorScheme, .dark)
             }
         }
         .animation(.default, value: viewModel.stage)
@@ -41,45 +51,45 @@ public struct OnboardingV3View: View {
 }
 
 private extension OnboardingV3View {
-    @ViewBuilder
-    var stageView: some View {
-        switch viewModel.stage {
-        case .importing:
-            importFlow
+    func permissionView(_ content: OnboardingV3PermissionView.Content) -> some View {
+        OnboardingV3PermissionView(content: content,
+                                   onAction: viewModel.goToNextStage,
+                                   onNotNow: viewModel.goToNextStage)
+            .environment(\.colorScheme, .dark)
+    }
 
-        case .biometric:
-            OnboardingV3PermissionView(illustration: PassIcon.onboardingV3Biometric,
-                                       title: #localized("Your data is in. Lock it.", bundle: .module),
-                                       // swiftlint:disable:next line_length
-                                       message: #localized("Your passwords are now stored in Proton Pass. Face ID makes sure only you can open them.",
-                                                           bundle: .module),
-                                       actionTitle: #localized("Turn on Face ID", bundle: .module),
-                                       onAction: viewModel.goToNextStage,
-                                       onNotNow: viewModel.goToNextStage)
+    var biometricContent: OnboardingV3PermissionView.Content {
+        let biometryName = viewModel.biometryName ?? ""
+        return .init(illustration: PassIcon.onboardingV3Biometric,
+                     title: viewModel.hasStoredPasswords ?
+                         #localized("Your data is in. Lock it.", bundle: .module) :
+                         #localized("Lock your vault", bundle: .module),
+                     message: viewModel.hasStoredPasswords ?
+                         // swiftlint:disable:next line_length
+                         #localized("Your passwords are now stored in Proton Pass. %@ makes sure only you can open them.",
+                                    bundle: .module,
+                                    biometryName) :
+                         #localized("%@ makes sure only you can open Proton Pass.",
+                                    bundle: .module,
+                                    biometryName),
+                     actionTitle: #localized("Turn on %@", bundle: .module, biometryName))
+    }
 
-        case .autofill:
-            OnboardingV3PermissionView(illustration: PassIcon.onboardingV3AutoFill,
-                                       title: #localized("Fill passwords everywhere", bundle: .module),
-                                       // swiftlint:disable:next line_length
-                                       message: #localized("Your logins and codes can fill themselves in Safari and every app.",
-                                                           bundle: .module),
-                                       actionTitle: #localized("Turn on AutoFill", bundle: .module),
-                                       onAction: viewModel.goToNextStage,
-                                       onNotNow: viewModel.goToNextStage)
+    var autofillContent: OnboardingV3PermissionView.Content {
+        .init(illustration: PassIcon.onboardingV3AutoFill,
+              title: #localized("Fill passwords everywhere", bundle: .module),
+              message: #localized("Your logins and codes can fill themselves in Safari and every app.",
+                                  bundle: .module),
+              actionTitle: #localized("Turn on AutoFill", bundle: .module))
+    }
 
-        case .browserExtension:
-            OnboardingV3PermissionView(illustration: PassIcon.onboardingV3BrowserExtension,
-                                       title: #localized("Access your passwords everywhere", bundle: .module),
-                                       // swiftlint:disable:next line_length
-                                       message: #localized("This phone fills your logins now. Add Proton Pass to your browser and your laptop does the same.",
-                                                           bundle: .module),
-                                       actionTitle: #localized("Email me the link", bundle: .module),
-                                       onAction: viewModel.goToNextStage,
-                                       onNotNow: viewModel.goToNextStage)
-
-        case .upsell:
-            EmptyView()
-        }
+    var browserExtensionContent: OnboardingV3PermissionView.Content {
+        .init(illustration: PassIcon.onboardingV3BrowserExtension,
+              title: #localized("Access your passwords everywhere", bundle: .module),
+              // swiftlint:disable:next line_length
+              message: #localized("This phone fills your logins now. Add Proton Pass to your browser and your laptop does the same.",
+                                  bundle: .module),
+              actionTitle: #localized("Email me the link", bundle: .module))
     }
 
     var importFlow: some View {
@@ -90,6 +100,7 @@ private extension OnboardingV3View {
                 .navigationDestination(for: OnboardingV3ImportRoute.self, destination: destination)
         }
         .tint(PassColor.textNorm)
+        .environment(\.colorScheme, .dark)
     }
 
     @ViewBuilder
@@ -101,13 +112,14 @@ private extension OnboardingV3View {
                                                onEmailSteps: viewModel.goToNextStage)
 
         case .progress:
-            OnboardingV3ImportProgressView(onContinue: viewModel.goToNextStage)
+            OnboardingV3ImportProgressView(onContinue: viewModel.finishImport)
 
         case .firstLogin:
             OnboardingV3FirstLoginView(onSave: viewModel.save, onSkip: viewModel.goToNextStage)
 
         case .loginSaved:
             OnboardingV3LoginSavedView(logins: viewModel.savedLogins,
+                                       canAddAnother: viewModel.canAddAnotherLogin,
                                        onContinue: viewModel.goToNextStage,
                                        onAddAnother: viewModel.addAnotherLogin)
         }

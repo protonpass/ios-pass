@@ -25,26 +25,26 @@ import SwiftUI
 struct KeyboardAwareModifier: ViewModifier {
     @State private var keyboardHeight: CGFloat = 0
 
-    private var keyboardHeightPublisher: AnyPublisher<CGFloat, Never> {
-        Publishers.Merge(NotificationCenter.default
-            .publisher(for: UIResponder.keyboardWillShowNotification)
-            .compactMap { $0.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue }
-            .map(\.cgRectValue.height),
-            NotificationCenter.default
-                .publisher(for: UIResponder.keyboardWillHideNotification)
-                .map { _ in CGFloat(0) }).eraseToAnyPublisher()
-    }
-
     func body(content: Content) -> some View {
         content
             .animation(.default, value: keyboardHeight)
             .padding(.bottom, keyboardHeight)
-            .onReceive(keyboardHeightPublisher) { keyboardHeight = $0 }
+            .onKeyboardHeightChange { keyboardHeight = $0 }
     }
 }
 
 public extension View {
     func keyboardAwarePadding() -> some View {
         modifier(KeyboardAwareModifier())
+    }
+
+    /// Reports the keyboard's height when it shows and `0` when it hides
+    func onKeyboardHeightChange(perform action: @escaping (CGFloat) -> Void) -> some View {
+        let center = NotificationCenter.default
+        let shown = center.publisher(for: UIResponder.keyboardWillShowNotification)
+            .compactMap { ($0.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue.height }
+        let hidden = center.publisher(for: UIResponder.keyboardWillHideNotification)
+            .map { _ in CGFloat(0) }
+        return onReceive(shown.merge(with: hidden), perform: action)
     }
 }

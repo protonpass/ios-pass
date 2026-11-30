@@ -23,26 +23,30 @@ import Macro
 import SwiftUI
 
 struct OnboardingV3PermissionView: View {
-    let illustration: Image
-    let title: String
-    let message: String
-    let actionTitle: String
+    struct Content {
+        let illustration: Image
+        let title: String
+        let message: String
+        let actionTitle: String
+    }
+
+    let content: Content
     let onAction: () -> Void
     let onNotNow: () -> Void
 
     var body: some View {
         VStack(spacing: 0) {
-            illustration
+            content.illustration
                 .resizable()
                 .scaledToFit()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 8) {
-                Text(verbatim: title)
+                Text(verbatim: content.title)
                     .font(.largeTitle.bold())
                     .minimumScaleFactor(0.7)
-                Text(verbatim: message)
+                Text(verbatim: content.message)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .foregroundStyle(PassColor.textNorm)
@@ -50,7 +54,7 @@ struct OnboardingV3PermissionView: View {
             .padding(.horizontal, 20)
             .padding(.top, 24)
 
-            OnboardingV3ActionButtons(primaryTitle: actionTitle,
+            OnboardingV3ActionButtons(primaryTitle: content.actionTitle,
                                       onPrimary: onAction,
                                       secondaryTitle: #localized("Not now", bundle: .module),
                                       onSecondary: onNotNow)

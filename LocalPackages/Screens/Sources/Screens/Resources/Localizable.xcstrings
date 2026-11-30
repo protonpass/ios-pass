@@ -587,6 +587,16 @@
         }
       }
     },
+    "%@ makes sure only you can open Proton Pass." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ makes sure only you can open Proton Pass."
+          }
+        }
+      }
+    },
     "%@ wants to share an item with the group %@." : {
       "localizations" : {
         "be" : {
@@ -1731,6 +1741,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%2$@ 中的 %1$@"
+          }
+        }
+      }
+    },
+    "%1$lld of %2$lld everyday logins" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld everyday logins"
           }
         }
       }
@@ -6306,16 +6326,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%2$lld 個項目中的 %1$lld 個"
-          }
-        }
-      }
-    },
-    "%lld of 5 everyday logins" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld of 5 everyday logins"
           }
         }
       }
@@ -47958,6 +47968,16 @@
         }
       }
     },
+    "Lock your vault" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lock your vault"
+          }
+        }
+      }
+    },
     "Login" : {
       "localizations" : {
         "be" : {
@@ -83960,6 +83980,16 @@
         }
       }
     },
+    "Turn on %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on %@"
+          }
+        }
+      }
+    },
     "Turn on AutoFill" : {
       "localizations" : {
         "be" : {
@@ -84152,16 +84182,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "開啟自動填入"
-          }
-        }
-      }
-    },
-    "Turn on Face ID" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Turn on Face ID"
           }
         }
       }
@@ -96980,12 +97000,12 @@
         }
       }
     },
-    "Your passwords are now stored in Proton Pass. Face ID makes sure only you can open them." : {
+    "Your passwords are now stored in Proton Pass. %@ makes sure only you can open them." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your passwords are now stored in Proton Pass. Face ID makes sure only you can open them."
+            "value" : "Your passwords are now stored in Proton Pass. %@ makes sure only you can open them."
           }
         }
       }

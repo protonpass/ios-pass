@@ -18,6 +18,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Proton Pass. If not, see https://www.gnu.org/licenses/.
 
+import Core
 import DIComposition
 import Entities
 import FactoryKit
@@ -25,7 +26,7 @@ import Foundation
 import Observation
 
 @Observable
-final class OnboardingV3FirstLoginViewModel {
+final class OnboardingV3FirstLoginViewModel: DeinitPrintable {
     var service: CommonService = .google
     var website = ""
     var username = ""
@@ -34,6 +35,8 @@ final class OnboardingV3FirstLoginViewModel {
     private(set) var popularServices: [PopularService] = []
 
     private let popularServiceRepository = dependency(\RepositoryContainer.popularServiceRepository)
+
+    deinit { print(deinitMessage) }
 
     var title: String {
         guard service == .somethingElse else { return service.name }

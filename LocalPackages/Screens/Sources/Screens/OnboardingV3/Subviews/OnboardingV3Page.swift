@@ -80,12 +80,7 @@ struct OnboardingV3Page<Content: View, Buttons: View>: View {
                 }
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)
-        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) {
-            keyboardHeight = ($0.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect)?.height ?? 0
-        }
-        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
-            keyboardHeight = 0
-        }
+        .onKeyboardHeightChange { keyboardHeight = $0 }
         .background(BlurredGradientBlobsBackground())
         .toolbarBackground(.hidden, for: .navigationBar)
     }

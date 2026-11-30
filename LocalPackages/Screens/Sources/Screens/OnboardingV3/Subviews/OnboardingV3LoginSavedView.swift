@@ -25,6 +25,7 @@ import SwiftUI
 
 struct OnboardingV3LoginSavedView: View {
     let logins: [OnboardingV3SavedLogin]
+    let canAddAnother: Bool
     let onContinue: () -> Void
     let onAddAnother: () -> Void
 
@@ -34,15 +35,17 @@ struct OnboardingV3LoginSavedView: View {
                          subtitle: #localized("Your vault is no longer empty. Add the few sites you sign in to every day - that is when AutoFill starts saving you time.",
                                               bundle: .module)) {
             VStack(alignment: .leading, spacing: 16) {
-                OnboardingV3SectionHeader(title: #localized("%lld of 5 everyday logins",
+                OnboardingV3SectionHeader(title: #localized("%1$lld of %2$lld everyday logins",
                                                             bundle: .module,
-                                                            logins.count))
+                                                            logins.count,
+                                                            OnboardingV3ViewModel.everydayLoginGoal))
                 ForEach(logins, id: \.self, content: row)
             }
         } buttons: {
             OnboardingV3ActionButtons(primaryTitle: #localized("Continue", bundle: .module),
                                       onPrimary: onContinue,
-                                      secondaryTitle: #localized("Add another", bundle: .module),
+                                      secondaryTitle: canAddAnother ? #localized("Add another", bundle: .module) :
+                                          nil,
                                       onSecondary: onAddAnother)
         }
     }
