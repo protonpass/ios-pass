@@ -20,7 +20,6 @@
 
 import AuthenticationServices
 import Client
-import Core
 import Entities
 import Foundation
 import UseCases
@@ -43,21 +42,15 @@ final class CreateAndAssociatePasskey: CreateAndAssociatePasskeyUseCase {
     private let itemRepository: any ItemRepositoryProtocol
     private let createPasskey: any CreatePasskeyUseCase
     private let updateLastUseTimeAndReindex: any UpdateLastUseTimeAndReindexUseCase
-    private let reindexLoginItem: any ReindexLoginItemUseCase
     private let completePasskeyRegistration: any CompletePasskeyRegistrationUseCase
-    private let logger: Logger
 
-    init(logManager: any LogManagerProtocol,
-         itemRepository: any ItemRepositoryProtocol,
+    init(itemRepository: any ItemRepositoryProtocol,
          createPasskey: any CreatePasskeyUseCase,
          updateLastUseTimeAndReindex: any UpdateLastUseTimeAndReindexUseCase,
-         reindexLoginItem: any ReindexLoginItemUseCase,
          completePasskeyRegistration: any CompletePasskeyRegistrationUseCase) {
-        logger = .init(manager: logManager)
         self.itemRepository = itemRepository
         self.createPasskey = createPasskey
         self.updateLastUseTimeAndReindex = updateLastUseTimeAndReindex
-        self.reindexLoginItem = reindexLoginItem
         self.completePasskeyRegistration = completePasskeyRegistration
     }
 
@@ -97,29 +90,11 @@ final class CreateAndAssociatePasskey: CreateAndAssociatePasskeyUseCase {
                                             shareId: item.shareId)
         if let updatedItemContent = try await itemRepository.getItemContent(shareId: item.shareId,
                                                                             itemId: item.itemId) {
-            await updateLastUseTimeAndReindexIgnoringErrors(item: updatedItemContent,
-                                                            identifiers: [request.serviceIdentifier])
+            try await updateLastUseTimeAndReindex(item: updatedItemContent,
+                                                  date: .now,
+                                                  identifiers: [request.serviceIdentifier])
         }
 
         completePasskeyRegistration(passkeyResponse, context: context)
-    }
-}
-
-private extension CreateAndAssociatePasskey {
-    /// The passkey is already saved at this point, so a failure here must not abort the registration:
-    /// the user would retry and pile up passkeys the website never received.
-    func updateLastUseTimeAndReindexIgnoringErrors(item: ItemContent,
-                                                   identifiers: [ASCredentialServiceIdentifier]) async {
-        do {
-            try await updateLastUseTimeAndReindex(item: item, date: .now, identifiers: identifiers)
-        } catch {
-            logger.error(error)
-            // The last use time request has a short timeout and its failure skips the reindex
-            do {
-                try await reindexLoginItem(item: item, identifiers: identifiers, lastUseTime: .now)
-            } catch {
-                logger.error(error)
-            }
-        }
     }
 }

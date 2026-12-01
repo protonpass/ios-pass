@@ -138,11 +138,9 @@ extension AutoFillUseCaseContainer {
     }
 
     var createAndAssociatePasskey: Factory<any CreateAndAssociatePasskeyUseCase> {
-        self { CreateAndAssociatePasskey(logManager: self.logManager,
-                                         itemRepository: self.itemRepository,
+        self { CreateAndAssociatePasskey(itemRepository: self.itemRepository,
                                          createPasskey: self.createPasskey,
                                          updateLastUseTimeAndReindex: self.updateLastUseTimeAndReindex(),
-                                         reindexLoginItem: self.reindexLoginItem(),
                                          completePasskeyRegistration: self.completePasskeyRegistration()) }
     }
 
@@ -231,7 +229,8 @@ extension AutoFillUseCaseContainer {
         self { UpdateLastUseTimeAndReindex(itemRepository: self.itemRepository,
                                            localShareDatasource: RepositoryContainer.shared
                                                .localShareDatasource(),
-                                           reindexLoginItem: self.reindexLoginItem()) }
+                                           reindexLoginItem: self.reindexLoginItem(),
+                                           logManager: self.logManager) }
     }
 
     var canSkipLocalAuthentication: Factory<any CanSkipLocalAuthenticationUseCase> {
