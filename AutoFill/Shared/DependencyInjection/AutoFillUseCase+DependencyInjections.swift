@@ -229,7 +229,8 @@ extension AutoFillUseCaseContainer {
         self { UpdateLastUseTimeAndReindex(itemRepository: self.itemRepository,
                                            localShareDatasource: RepositoryContainer.shared
                                                .localShareDatasource(),
-                                           reindexLoginItem: self.reindexLoginItem()) }
+                                           reindexLoginItem: self.reindexLoginItem(),
+                                           logManager: self.logManager) }
     }
 
     var canSkipLocalAuthentication: Factory<any CanSkipLocalAuthenticationUseCase> {

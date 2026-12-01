@@ -21,6 +21,7 @@
 
 import AuthenticationServices
 import Client
+import Core
 import Entities
 import Foundation
 
@@ -42,10 +43,13 @@ public final class UpdateLastUseTimeAndReindex: UpdateLastUseTimeAndReindexUseCa
     private let itemRepository: any ItemRepositoryProtocol
     private let localShareDatasource: any LocalShareDatasourceProtocol
     private let reindexLoginItem: any ReindexLoginItemUseCase
+    private let logger: Logger
 
     public init(itemRepository: any ItemRepositoryProtocol,
                 localShareDatasource: any LocalShareDatasourceProtocol,
-                reindexLoginItem: any ReindexLoginItemUseCase) {
+                reindexLoginItem: any ReindexLoginItemUseCase,
+                logManager: any LogManagerProtocol) {
+        logger = .init(manager: logManager)
         self.itemRepository = itemRepository
         self.localShareDatasource = localShareDatasource
         self.reindexLoginItem = reindexLoginItem
@@ -76,9 +80,15 @@ public final class UpdateLastUseTimeAndReindex: UpdateLastUseTimeAndReindexUseCa
             // We loop through all these related `ShareID` and update the last use time of the corresponding items
             if let itemContent = try await itemRepository.getItemContent(shareId: shareId,
                                                                          itemId: item.itemId) {
-                try await itemRepository.updateLastUseTime(userId: itemContent.userId,
-                                                           item: itemContent,
-                                                           date: date)
+                // Not worth failing the caller: the request has a short timeout, and callers
+                // like passkey creation have already saved the item when they get here
+                do {
+                    try await itemRepository.updateLastUseTime(userId: itemContent.userId,
+                                                               item: itemContent,
+                                                               date: date)
+                } catch {
+                    logger.error(error)
+                }
             }
         }
         try await reindexLoginItem(item: item,
