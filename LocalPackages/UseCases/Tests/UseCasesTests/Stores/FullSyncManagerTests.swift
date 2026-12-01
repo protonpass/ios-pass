@@ -37,6 +37,7 @@ struct FullSyncManagerTests {
     private let deleteLocalData = DeleteLocalDataSpy()
     private let lastEventId = LastEventIdSpy()
     private let aliasSynchronizer = AliasSynchronizerFake()
+    private let pendingAliasSynchronizer = PendingAliasSynchronizerSpy()
     private let contentDelegate = ContentDelegateSpy()
     private let shareRepository = ShareRepositoryProtocolMock()
     private let itemRepository = ItemRepositoryProtocolMock()
@@ -53,6 +54,7 @@ struct FullSyncManagerTests {
                               inviteRepository: FullInviteRepositoryProtocolMock(),
                               folderRepository: FolderRepositoryProtocolMock(),
                               slNoteSynchronizer: aliasSynchronizer,
+                              pendingAliasSynchronizer: pendingAliasSynchronizer,
                               refreshUserData: refresh,
                               deleteLocalDataBeforeFullSync: deleteLocalData,
                               getAndStoreLastEventId: lastEventId,
@@ -120,6 +122,31 @@ struct FullSyncManagerTests {
 
         #expect(storedEventIdsWhenLoading == ["user-a"])
         #expect(contentDelegate.loadedUserIds == ["user-a"])
+    }
+
+    @Test func `Pending aliases are created once the last event ID is stored and before the content loads`() async {
+        var storedEventIdsWhenCreating: [String]?
+        var loadedUserIdsWhenCreating: [String]?
+        pendingAliasSynchronizer.onCreate = {
+            storedEventIdsWhenCreating = lastEventId.storedUserIds
+            loadedUserIdsWhenCreating = contentDelegate.loadedUserIds
+        }
+
+        #expect(await sut.start(userId: "user-a", presentation: .sheet).result().isCompleted)
+
+        #expect(pendingAliasSynchronizer.userIds == ["user-a"])
+        #expect(storedEventIdsWhenCreating == ["user-a"], "An alias pending before that event ID gets no event")
+        #expect(loadedUserIdsWhenCreating == [])
+    }
+
+    @Test func `A sync completes when its pending aliases can't be created`() async {
+        pendingAliasSynchronizer.error = FullSyncTestError.offline
+
+        #expect(await sut.start(userId: "user-a", presentation: .sheet).result().isCompleted)
+
+        #expect(pendingAliasSynchronizer.userIds == ["user-a"])
+        #expect(contentDelegate.loadedUserIds == ["user-a"])
+        #expect(sut.incompleteFullSyncUserIds.isEmpty)
     }
 
     @Test func `A sync failing before its last step loads no content`() async {
@@ -503,6 +530,25 @@ private actor AliasSynchronizerFake: SimpleLoginNoteSynchronizerProtocol {
 
     func syncAliases(userId: String, aliases: [any ItemIdentifiable]) async throws -> Bool {
         false
+    }
+}
+
+@MainActor
+private final class PendingAliasSynchronizerSpy: PendingAliasSynchronizerProtocol {
+    private(set) var userIds: [String] = []
+    var error: (any Error)?
+    var onCreate: (() -> Void)?
+
+    nonisolated func createPendingAliases(userId: String) async throws {
+        try await record(userId)
+    }
+
+    private func record(_ userId: String) throws {
+        onCreate?()
+        userIds.append(userId)
+        if let error {
+            throw error
+        }
     }
 }
 

@@ -103,7 +103,7 @@ public extension ServiceContainer {
                                           accessRepository: container.accessRepository(),
                                           inviteRepository: container.inviteRepository(),
                                           folderRepository: container.folderRepository(),
-                                          aliasRepository: container.aliasRepository(),
+                                          pendingAliasSynchronizer: self.pendingAliasSynchronizer(),
                                           passMonitorRepository: container.passMonitorRepository(),
                                           organizationRepository: container.organizationRepository(),
                                           simpleLoginNoteSynchronizer: self.simpleLoginNoteSynchronizer(),
@@ -139,6 +139,16 @@ public extension ServiceContainer {
         }
     }
 
+    var pendingAliasSynchronizer: Factory<any PendingAliasSynchronizerProtocol> {
+        self {
+            let container = RepositoryContainer.shared
+            return PendingAliasSynchronizer(accessRepository: container.accessRepository(),
+                                            aliasRepository: container.aliasRepository(),
+                                            itemRepository: self.itemRepository,
+                                            logManager: self.logManager)
+        }
+    }
+
     @MainActor
     var fullSyncManager: Factory<FullSyncManager> {
         self { FullSyncManager(itemRepository: self.itemRepository,
@@ -146,6 +156,7 @@ public extension ServiceContainer {
                                inviteRepository: RepositoryContainer.shared.inviteRepository(),
                                folderRepository: RepositoryContainer.shared.folderRepository(),
                                slNoteSynchronizer: ServiceContainer.shared.simpleLoginNoteSynchronizer(),
+                               pendingAliasSynchronizer: ServiceContainer.shared.pendingAliasSynchronizer(),
                                refreshUserData: UseCasesContainer.shared.refreshUserData(),
                                deleteLocalDataBeforeFullSync: UseCasesContainer.shared
                                    .deleteLocalDataBeforeFullSync(),

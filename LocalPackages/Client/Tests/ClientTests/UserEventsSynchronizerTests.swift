@@ -40,7 +40,7 @@ struct UserEventsSynchronizerTests {
     let accessRespository = AccessRepositoryProtocolMock()
     let inviteRepository = FullInviteRepositoryProtocolMock()
     let slNoteSynchronizer = SimpleLoginNoteSynchronizerProtocolMock()
-    let aliasRepository = AliasRepositoryProtocolMock()
+    let pendingAliasSynchronizer = PendingAliasSynchronizerProtocolMock()
     let passMonitorRepository = PassMonitorRepositoryProtocolMock()
     let organizationRepository = OrganizationRepositoryProtocolMock()
     let folderRepositoryProtocolMock = FolderRepositoryProtocolMock()
@@ -64,7 +64,7 @@ struct UserEventsSynchronizerTests {
                                      accessRepository: accessRespository,
                                      inviteRepository: inviteRepository,
                                      folderRepository: folderRepositoryProtocolMock,
-                                     aliasRepository: aliasRepository,
+                                     pendingAliasSynchronizer: pendingAliasSynchronizer,
                                      passMonitorRepository: passMonitorRepository,
                                      organizationRepository: organizationRepository,
                                      simpleLoginNoteSynchronizer: slNoteSynchronizer,
@@ -83,6 +83,7 @@ private extension UserEvents {
                      sharesUpdated: [ShareEvent] = [],
                      sharesDeleted: [ShareEvent] = [],
                      sharesWithInvitesToCreate: [ShareEvent] = [],
+                     pendingAliasToCreateChanged: ChangeEvent? = nil,
                      breachUpdate: ChangeEvent? = nil,
                      breachesChanged: [ChangeEvent] = [],
                      organizationInfoChanged: ChangeEvent? = nil,
@@ -101,7 +102,7 @@ private extension UserEvents {
               sharesWithInvitesToCreate: sharesWithInvitesToCreate,
               foldersUpdated: [],
               foldersDeleted: [],
-              pendingAliasToCreateChanged: nil,
+              pendingAliasToCreateChanged: pendingAliasToCreateChanged,
               breachUpdate: breachUpdate,
               breachesChanged: breachesChanged,
               organizationInfoChanged: organizationInfoChanged,
@@ -279,6 +280,17 @@ private extension UserEventsSynchronizerTests {
         if let refreshItemsInvokeCount = args.refreshItemsInvokeCount {
             #expect(itemRepository.invokedRefreshItemsCount == refreshItemsInvokeCount)
         }
+    }
+
+    @Test func `a pending alias event creates the pending aliases`() async throws {
+        await slNoteSynchronizer.stubResults()
+        localUserEventIdDatasource.stubbedGetLastEventIdResult = .random()
+        remoteUserEventsDatasource.stubbedGetUserEventsResult =
+            .make(lastEventID: "Stored", pendingAliasToCreateChanged: .init(eventToken: .random()))
+
+        _ = try await sut.sync(userId: "User")
+
+        #expect(pendingAliasSynchronizer.invokedCreatePendingAliasesParameters?.userId == "User")
     }
 
     /// A failing folder refresh must not advance the event cursor, otherwise the batch is skipped and the
