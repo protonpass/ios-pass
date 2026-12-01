@@ -46,7 +46,7 @@ struct InviteUserToShareRequestTests {
         """)
     }
 
-    @Test func `existing user invite omits HideSensitiveContent by default`() throws {
+    @Test func `existing user invite sends HideSensitiveContent false by default`() throws {
         let sut = InviteUserToShareRequest(keys: [],
                                            email: "john.doe@example.com",
                                            targetType: .vault,
@@ -55,6 +55,7 @@ struct InviteUserToShareRequestTests {
         #expect(try sortedPrettyJSON(sut) == """
         {
           "Email" : "john.doe@example.com",
+          "HideSensitiveContent" : false,
           "Keys" : [
 
           ],

@@ -64,9 +64,8 @@ public struct InviteNewUserToShareRequest: Sendable {
     public let itemId: String?
     /// Expiration time for the share
     public let expirationTime: Int?
-    /// Only sent as `true`, so requests without the restriction keep their previous body
-    // swiftlint:disable:next discouraged_optional_boolean
-    public let hideSensitiveContent: Bool?
+    /// Whether sensitive content like login password should be hidden or not
+    public let hideSensitiveContent: Bool
 
     public init(email: String,
                 targetType: TargetType,
@@ -85,7 +84,7 @@ public struct InviteNewUserToShareRequest: Sendable {
         } else {
             expirationTime = nil
         }
-        self.hideSensitiveContent = hideSensitiveContent ? true : nil
+        self.hideSensitiveContent = hideSensitiveContent
     }
 }
 

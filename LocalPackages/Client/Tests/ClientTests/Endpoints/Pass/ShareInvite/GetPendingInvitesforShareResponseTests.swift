@@ -86,42 +86,4 @@ struct GetPendingInvitesforShareResponseTests {
 
         #expect(sut == expectedResult)
     }
-
-    @Test func `a pending new user invite decodes HideSensitiveContent`() throws {
-        let sut = try GetPendingInvitesForShareResponse.decode(from: pendingNewUserInvite(extraField: """
-        "HideSensitiveContent": true,
-        """))
-
-        #expect(sut.newUserInvites.first?.hideSensitiveContent == true)
-    }
-
-    @Test func `a pending new user invite without the field decodes nil`() throws {
-        let sut = try GetPendingInvitesForShareResponse.decode(from: pendingNewUserInvite(extraField: ""))
-
-        #expect(sut.newUserInvites.first?.hideSensitiveContent == nil)
-    }
-}
-
-private func pendingNewUserInvite(extraField: String) -> String {
-    """
-    {
-       "Invites": [],
-       "NewUserInvites": [
-          {
-             "NewUserInviteID": "ASDOL983124lsdF==",
-             "State": 1,
-             "TargetType": 1,
-             "TargetID": "a2b2c3==",
-             "ShareRoleID": "3",
-             "InvitedEmail": "invited@someemail.tld",
-             "InviterEmail": "inviter@someemail.tld",
-             "Signature": "Aada9o83rqaw==",
-             \(extraField)
-             "CreateTime": 1674813070,
-             "ModifyTime": 1674813070
-          }
-       ],
-       "Code": 1000
-    }
-    """
 }

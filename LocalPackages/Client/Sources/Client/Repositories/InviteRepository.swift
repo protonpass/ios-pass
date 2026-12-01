@@ -477,7 +477,6 @@ private extension ShareNewUserInvite {
                                     targetType: shareType,
                                     signature: signature,
                                     shareRole: shareRole,
-                                    itemId: shareType == .item ? targetID : nil,
-                                    hideSensitiveContent: hideSensitiveContent ?? false)
+                                    itemId: shareType == .item ? targetID : nil)
     }
 }

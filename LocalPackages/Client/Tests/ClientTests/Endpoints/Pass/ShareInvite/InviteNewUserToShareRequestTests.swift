@@ -38,6 +38,7 @@ struct InviteNewUserToShareRequestTests {
         {
           "Email" : "john.doe@example.com",
           "ExpirationTime" : \(Int(now.timeIntervalSince1970)),
+          "HideSensitiveContent" : false,
           "ItemID" : "item_id_test",
           "ShareRoleID" : "3",
           "Signature" : "signature_test",

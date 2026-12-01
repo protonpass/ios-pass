@@ -36,8 +36,8 @@ struct InviteeDataExtensionsTests {
         let new = sut.newUserInvitesRequests(targetType: .vault, itemId: nil)
 
         #expect(existing.map(\.email) == ["viewer@proton.me", "editor@proton.me"])
-        #expect(existing.map(\.hideSensitiveContent) == [true, nil])
+        #expect(existing.map(\.hideSensitiveContent) == [true, false])
         #expect(new.map(\.email) == ["new-viewer@proton.me", "new-admin@proton.me"])
-        #expect(new.map(\.hideSensitiveContent) == [true, nil])
+        #expect(new.map(\.hideSensitiveContent) == [true, false])
     }
 }
