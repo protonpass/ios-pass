@@ -123758,6 +123758,17 @@
         }
       }
     },
+    "Roles: **Mixed**" : {
+      "comment" : "The surrounding ** should be kept. This is a markdown text.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roles: **Mixed**"
+          }
+        }
+      }
+    },
     "Routing number" : {
       "comment" : "Default custom item field for bank template",
       "localizations" : {

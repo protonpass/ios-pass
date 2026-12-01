@@ -51,6 +51,10 @@ final class UserPermissionViewModel: ObservableObject {
         getFeatureFlagStatus(for: FeatureFlagType.passShareWithHiddenPassword) && invites.values.includesViewer
     }
 
+    var hasMixedRoles: Bool {
+        Set(invites.values).count > 1
+    }
+
     var hasOnlyOneInvite: Bool {
         invites.count == 1
     }

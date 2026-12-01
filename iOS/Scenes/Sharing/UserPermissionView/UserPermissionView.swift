@@ -51,6 +51,7 @@ struct UserPermissionView: View {
             }
             Spacer()
         }
+        .animation(.default, value: viewModel.showsAccessSettings)
         .navigationBarBackButtonHidden(true)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(DesignConstant.sectionPadding)
@@ -181,12 +182,16 @@ private extension UserPermissionView {
                 }
             }
         } label: {
-            Label("Set access level", systemImage: "chevron.down")
+            let mixed = viewModel.hasMixedRoles
+            let cornerRadius: CGFloat = mixed ? 12 : 8
+            Label(mixed ? "Roles: **Mixed**" : "Set access level", systemImage: "chevron.down")
                 .labelStyle(.rightIcon)
-                .foregroundStyle(PassColor.interactionNorm)
+                .foregroundStyle(mixed ? PassColor.interactionNormMajor2 : PassColor.interactionNorm)
                 .padding(12)
-                .overlay(RoundedRectangle(cornerRadius: 8)
-                    .strokeBorder(PassColor.interactionNorm, lineWidth: 1))
+                .background(mixed ? PassColor.interactionNormMinor1 : .clear,
+                            in: .rect(cornerRadius: cornerRadius))
+                .overlay(RoundedRectangle(cornerRadius: cornerRadius)
+                    .strokeBorder(mixed ? .clear : PassColor.interactionNorm, lineWidth: 1))
         }
     }
 
