@@ -154,12 +154,6 @@ public extension UseCasesContainer {
     }
 
     @MainActor
-    var isPasswordHidden: Factory<any IsPasswordHiddenUseCase> {
-        self { IsPasswordHidden(appContentManager: self.appContentManager,
-                                shareRepository: self.shareRepository) }
-    }
-
-    @MainActor
     var getCurrentShareInviteInformations: Factory<any GetCurrentShareInviteInformationsUseCase> {
         self { GetCurrentShareInviteInformations(shareInviteService: self.shareInviteService,
                                                  getFeatureFlagStatus: self.getFeatureFlagStatus()) }

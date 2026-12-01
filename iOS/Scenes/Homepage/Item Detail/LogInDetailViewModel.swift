@@ -82,12 +82,10 @@ final class LogInDetailViewModel: BaseItemDetailViewModel, DeinitPrintable {
     private let getLoginSecurityIssues = dependency(\UseCasesContainer.getLoginSecurityIssues)
     private let passMonitorRepository = dependency(\RepositoryContainer.passMonitorRepository)
     private let arePasskeysAllowed = dependency(\UseCasesContainer.arePasskeysAllowed)
-    private let isPasswordHiddenForShare = dependency(\UseCasesContainer.isPasswordHidden)
 
     let totpManager = dependency(\ServiceContainer.totpManager)
 
     private var fetchSimilarPasswordItemsTask: Task<Void, Never>?
-    private var passwordVisibilityTask: Task<Void, Never>?
 
     init(isShownAsSheet: Bool,
          itemContent: ItemContent,
@@ -169,25 +167,8 @@ final class LogInDetailViewModel: BaseItemDetailViewModel, DeinitPrintable {
 // MARK: - Private APIs
 
 private extension LogInDetailViewModel {
-    /// A share missing from the loaded state is treated as hidden until local storage says otherwise
     func checkPasswordVisibility() {
-        passwordVisibilityTask?.cancel()
-        if let share = vault?.vault {
-            applyPasswordVisibility(hidden: share.passwordHidden)
-            return
-        }
-        applyPasswordVisibility(hidden: true)
-        let shareId = itemContent.shareId
-        passwordVisibilityTask = Task { [weak self] in
-            guard let self else { return }
-            let hidden = await isPasswordHiddenForShare(shareId: shareId)
-            guard !Task.isCancelled else { return }
-            applyPasswordVisibility(hidden: hidden)
-        }
-    }
-
-    func applyPasswordVisibility(hidden: Bool) {
-        isPasswordHidden = hidden && !password.isEmpty
+        isPasswordHidden = (vault?.vault.passwordHidden ?? true) && !password.isEmpty
         passwordScore = password.isEmpty || isPasswordHidden ? nil : scorePassword(password)
     }
 
