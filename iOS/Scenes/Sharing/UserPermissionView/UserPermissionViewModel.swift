@@ -26,22 +26,21 @@ import Entities
 import FactoryKit
 import Foundation
 
+@Observable
 @MainActor
-final class UserPermissionViewModel: ObservableObject {
-    @Published private(set) var selectedUserRole: ShareRole = .read
-    @Published private(set) var invites = [InviteRecommendationType: ShareRole]()
-    @Published private(set) var canContinue = false
-    @Published private(set) var currentUserEmail: String?
-    @Published var viewersCanSeePasswords = true {
+final class UserPermissionViewModel {
+    private(set) var selectedUserRole: ShareRole = .read
+    private(set) var invites = [InviteRecommendationType: ShareRole]()
+    private(set) var canContinue = false
+    private(set) var currentUserEmail: String?
+    var viewersCanSeePasswords = true {
         didSet { shareInviteService.setViewersCanSeePasswords(viewersCanSeePasswords) }
     }
 
     private let setShareInviteRole = dependency(\UseCasesContainer.setShareInviteRole)
     private let shareInviteService = dependency(\ServiceContainer.shareInviteService)
-    @LazyInjected(\ServiceContainer.userManager) private var userManager
-
-    @LazyInjected(\UseCasesContainer.getFeatureFlagStatus)
-    private var getFeatureFlagStatus
+    private let userManager = dependency(\ServiceContainer.userManager)
+    private let getFeatureFlagStatus = dependency(\UseCasesContainer.getFeatureFlagStatus)
 
     var managerAsAdmin: Bool {
         getFeatureFlagStatus(for: FeatureFlagType.passRenameAdminToManager)
@@ -65,15 +64,14 @@ final class UserPermissionViewModel: ObservableObject {
 
     init() {
         viewersCanSeePasswords = shareInviteService.viewersCanSeePasswords
-    }
-
-    func setUp() async {
         for invite in shareInviteService.getAllInvites() {
             invites[invite] = .read
             setShareInviteRole(with: invites)
         }
         canContinue = true
+    }
 
+    func setUp() async {
         if let userData = try? await userManager.getActiveUserData() {
             currentUserEmail = userData.user.email
         }

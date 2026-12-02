@@ -200,9 +200,9 @@ struct ShareTests {
         #expect(![unrestricted].hidesPassword(of: ItemRef(shareId: unrestricted.shareId)))
     }
 
-    @Test func `an item whose share is not loaded is not marked hidden`() {
-        let shares = [Share.random(shareRoleID: ShareRole.read.rawValue, flags: 2)]
-        #expect(!shares.hidesPassword(of: ItemRef(shareId: "unknown")))
+    @Test func `an item whose share is not loaded is marked hidden`() {
+        let shares = [Share.random(shareRoleID: ShareRole.read.rawValue, flags: 0)]
+        #expect(shares.hidesPassword(of: ItemRef(shareId: "unknown")))
     }
 }
 

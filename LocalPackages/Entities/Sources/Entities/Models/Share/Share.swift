@@ -253,7 +253,7 @@ public extension [Share] {
     }
 
     func hidesPassword(of item: any ItemIdentifiable) -> Bool {
-        first { $0.shareId == item.shareId }?.passwordHidden == true
+        first { $0.shareId == item.shareId }?.passwordHidden ?? true
     }
 }
 
