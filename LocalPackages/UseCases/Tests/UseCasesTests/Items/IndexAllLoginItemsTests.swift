@@ -135,6 +135,7 @@ struct IndexAllLoginItemsCredentialIndexTests {
                                      credentialManager: credentialManager,
                                      mapLoginItem: MapLoginItemStub(),
                                      arePasskeysAllowed: ArePasskeysAllowedUseCaseMock(),
+                                     isTotpAllowed: IsTotpAllowedUseCaseMock(),
                                      symmetricKeyProvider: symmetricKeyProvider,
                                      logManager: LogManagerProtocolMock())
 
@@ -147,7 +148,8 @@ struct IndexAllLoginItemsCredentialIndexTests {
 private struct MapLoginItemStub: MapLoginItemUseCase {
     func execute(item: SymmetricallyEncryptedItem,
                  symmetricKey: SymmetricKey,
-                 includePasskeys: Bool) throws -> [CredentialIdentity] {
+                 includePasskeys: Bool,
+                 includeOneTimeCodes: Bool) throws -> [CredentialIdentity] {
         [.password(.init(shareId: item.shareId, itemId: item.itemId, username: "user", url: "https://proton.me",
                          lastUseTime: 0))]
     }
