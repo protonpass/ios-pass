@@ -63,7 +63,9 @@ let package = Package(
             name: "ScreensTests",
             dependencies: [
                 "Screens",
+                .product(name: "ClientMocks", package: "Client"),
                 .product(name: "CoreMocks", package: "Core"),
+                .product(name: "EntitiesMocks", package: "Entities"),
                 .product(name: "DIComposition", package: "DIComposition"),
                 .product(name: "FactoryTesting", package: "Factory"),
             ],

@@ -16421,6 +16421,16 @@
         }
       }
     },
+    "Access settings" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Access settings"
+          }
+        }
+      }
+    },
     "Account" : {
       "comment" : "Profile tab: Other sections",
       "localizations" : {
@@ -27863,6 +27873,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "允許項目顯示在搜尋結果中"
+          }
+        }
+      }
+    },
+    "Allow viewers to see passwords" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow viewers to see passwords"
           }
         }
       }
@@ -123738,6 +123758,17 @@
         }
       }
     },
+    "Roles: **Mixed**" : {
+      "comment" : "The surrounding ** should be kept. This is a markdown text.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roles: **Mixed**"
+          }
+        }
+      }
+    },
     "Routing number" : {
       "comment" : "Default custom item field for bank template",
       "localizations" : {
@@ -131210,6 +131241,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "替全部成員設置存取層級"
+          }
+        }
+      }
+    },
+    "Set expiration policy and more." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set expiration policy and more."
           }
         }
       }
@@ -159843,6 +159884,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "檢視者"
+          }
+        }
+      }
+    },
+    "Viewers can still autofill. Editors and admins always see passwords." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viewers can still autofill. Editors and admins always see passwords."
+          }
+        }
+      }
+    },
+    "Viewers can still autofill. Editors and managers always see passwords." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viewers can still autofill. Editors and managers always see passwords."
           }
         }
       }

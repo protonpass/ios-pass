@@ -21,6 +21,6 @@
 import Foundation
 
 public enum InviteeData: Sendable, Equatable {
-    case existing(email: String, keys: [ItemKey], role: ShareRole)
-    case new(email: String, signature: String, role: ShareRole)
+    case existing(email: String, keys: [ItemKey], role: ShareRole, hideSensitiveContent: Bool)
+    case new(email: String, signature: String, role: ShareRole, hideSensitiveContent: Bool)
 }

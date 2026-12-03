@@ -26,22 +26,32 @@ import Entities
 import FactoryKit
 import Foundation
 
+@Observable
 @MainActor
-final class UserPermissionViewModel: ObservableObject {
-    @Published private(set) var selectedUserRole: ShareRole = .read
-    @Published private(set) var invites = [InviteRecommendationType: ShareRole]()
-    @Published private(set) var canContinue = false
-    @Published private(set) var currentUserEmail: String?
+final class UserPermissionViewModel {
+    private(set) var selectedUserRole: ShareRole = .read
+    private(set) var invites = [InviteRecommendationType: ShareRole]()
+    private(set) var canContinue = false
+    private(set) var currentUserEmail: String?
+    var viewersCanSeePasswords = true {
+        didSet { shareInviteService.setViewersCanSeePasswords(viewersCanSeePasswords) }
+    }
 
     private let setShareInviteRole = dependency(\UseCasesContainer.setShareInviteRole)
     private let shareInviteService = dependency(\ServiceContainer.shareInviteService)
-    @LazyInjected(\ServiceContainer.userManager) private var userManager
-
-    @LazyInjected(\UseCasesContainer.getFeatureFlagStatus)
-    private var getFeatureFlagStatus
+    private let userManager = dependency(\ServiceContainer.userManager)
+    private let getFeatureFlagStatus = dependency(\UseCasesContainer.getFeatureFlagStatus)
 
     var managerAsAdmin: Bool {
         getFeatureFlagStatus(for: FeatureFlagType.passRenameAdminToManager)
+    }
+
+    var showsAccessSettings: Bool {
+        getFeatureFlagStatus(for: FeatureFlagType.passShareWithHiddenPassword) && invites.values.includesViewer
+    }
+
+    var hasMixedRoles: Bool {
+        Set(invites.values).count > 1
     }
 
     var hasOnlyOneInvite: Bool {
@@ -52,15 +62,16 @@ final class UserPermissionViewModel: ObservableObject {
         shareInviteService.currentSelectedElement.value?.isItem ?? false
     }
 
-    init() {}
-
-    func setUp() async {
+    init() {
+        viewersCanSeePasswords = shareInviteService.viewersCanSeePasswords
         for invite in shareInviteService.getAllInvites() {
             invites[invite] = .read
             setShareInviteRole(with: invites)
         }
         canContinue = true
+    }
 
+    func setUp() async {
         if let userData = try? await userManager.getActiveUserData() {
             currentUserEmail = userData.user.email
         }

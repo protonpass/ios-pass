@@ -473,6 +473,10 @@ extension ItemsTabViewModel {
         canEditItem(vaults: appContentManager.getAllShares(), item: item)
     }
 
+    func isPasswordHidden(_ item: any ItemIdentifiable) -> Bool {
+        appContentManager.getAllShares().hidesPassword(of: item)
+    }
+
     // False negative on unhandled_throwing_task rule. Double check later with newer version of SwiftLint
     // swiftlint:disable unhandled_throwing_task
     func pinSelectedItems() {

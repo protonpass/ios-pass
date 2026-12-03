@@ -35,13 +35,16 @@ public struct InviteUserToShareRequest: Sendable {
     let itemId: String?
     /// Expiration time for the share
     let expirationTime: Int?
+    /// Whether sensitive content like login password should be hidden or not
+    let hideSensitiveContent: Bool
 
     public init(keys: [ItemKey],
                 email: String,
                 targetType: TargetType,
                 shareRole: ShareRole,
                 itemId: String?,
-                expirationDate: Date? = nil) {
+                expirationDate: Date? = nil,
+                hideSensitiveContent: Bool = false) {
         self.keys = keys
         self.email = email
         self.targetType = Int(targetType.rawValue)
@@ -52,6 +55,7 @@ public struct InviteUserToShareRequest: Sendable {
         } else {
             expirationTime = nil
         }
+        self.hideSensitiveContent = hideSensitiveContent
     }
 }
 
@@ -63,5 +67,6 @@ extension InviteUserToShareRequest: Encodable {
         case shareRoleId = "ShareRoleID"
         case itemId = "ItemID"
         case expirationTime = "ExpirationTime"
+        case hideSensitiveContent = "HideSensitiveContent"
     }
 }

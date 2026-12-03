@@ -139,6 +139,7 @@ public extension PassIcon {
     static let scanner = Image(.scanner)
     static let shieldCheck = Image(.shieldCheck)
     static let shieldLockPurple = Image(.shieldLockPurple)
+    static let userLock = Image(.userLock)
     static let aliasSlash = Image(.aliasSlash)
     static let bank = Image(.bank)
     static let brandBitcoin = Image(.brandBitcoin)

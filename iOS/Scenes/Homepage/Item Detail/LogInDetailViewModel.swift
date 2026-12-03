@@ -37,6 +37,7 @@ final class LogInDetailViewModel: BaseItemDetailViewModel, DeinitPrintable {
     @Published private(set) var username = ""
     @Published private(set) var autofillUrls: [AutofillUrl] = []
     @Published private(set) var password = ""
+    @Published private(set) var isPasswordHidden = false
     @Published private(set) var totpUri = ""
     @Published private(set) var note = ""
     @Published private(set) var passwordScore: PasswordScore?
@@ -146,8 +147,7 @@ final class LogInDetailViewModel: BaseItemDetailViewModel, DeinitPrintable {
             email = data.email
             username = data.username
             password = data.password
-            // swiftlint:disable:next nil_if_empty
-            passwordScore = password.isEmpty ? nil : scorePassword(password)
+            checkPasswordVisibility()
             autofillUrls = data.resolvedAutofillUrls
             totpUri = data.totpUri
             totpManager.bind(uri: data.totpUri)
@@ -167,6 +167,11 @@ final class LogInDetailViewModel: BaseItemDetailViewModel, DeinitPrintable {
 // MARK: - Private APIs
 
 private extension LogInDetailViewModel {
+    func checkPasswordVisibility() {
+        isPasswordHidden = (vault?.vault.passwordHidden ?? true) && !password.isEmpty
+        passwordScore = password.isEmpty || isPasswordHidden ? nil : scorePassword(password)
+    }
+
     func getAliasItem(email: String, shareId: String) {
         Task { [weak self] in
             guard let self else { return }
@@ -214,7 +219,7 @@ extension LogInDetailViewModel {
     }
 
     func copyPassword() {
-        guard !password.isEmpty else { return }
+        guard !password.isEmpty, !isPasswordHidden else { return }
         copyToClipboard(text: password, message: #localized("Password copied"))
     }
 
@@ -223,6 +228,7 @@ extension LogInDetailViewModel {
     }
 
     func showLargePassword() {
+        guard !isPasswordHidden else { return }
         showLarge(.password(password))
     }
 

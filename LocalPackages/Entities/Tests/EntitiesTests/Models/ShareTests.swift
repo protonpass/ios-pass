@@ -19,6 +19,7 @@
 // along with Proton Pass. If not, see https://www.gnu.org/licenses/.
 
 @testable import Entities
+import EntitiesMocks
 import Testing
 import Foundation
 
@@ -160,4 +161,82 @@ struct ShareTests {
         #expect(share.reachedSharingLimit)
         #expect(share.canShareWithMorePeople == false)
     }
+
+    @Test func `flags 3 decode as hidden and hiding sensitive content`() throws {
+        let share = try decoder.decode(Share.self, from: vaultJSON(flags: 3))
+        #expect(share.hidden)
+        #expect(share.hidesSensitiveContent)
+    }
+
+    @Test func `flag bit 2 alone leaves the share visible`() throws {
+        let share = try decoder.decode(Share.self, from: vaultJSON(flags: 2))
+        #expect(!share.hidden)
+        #expect(share.hidesSensitiveContent)
+    }
+
+    @Test(arguments: [
+        (ShareRole.read, 2, true),
+        (ShareRole.read, 3, true),
+        (ShareRole.read, 0, false),
+        (ShareRole.read, 1, false),
+        (ShareRole.write, 2, false),
+        (ShareRole.manager, 2, false)
+    ])
+    func `only a viewer with the flag has the password hidden`(role: ShareRole,
+                                                               flags: Int,
+                                                               hidden: Bool) {
+        let share = Share.random(shareRoleID: role.rawValue, flags: flags)
+        #expect(share.passwordHidden == hidden)
+    }
+
+    @Test func `an item under a restricted viewer share hides its password`() {
+        let restricted = Share.random(shareRoleID: ShareRole.read.rawValue, flags: 2)
+        let shares = [Share.random(), restricted]
+        #expect(shares.hidesPassword(of: ItemRef(shareId: restricted.shareId)))
+    }
+
+    @Test func `an item under an unrestricted share shows its password`() {
+        let unrestricted = Share.random(shareRoleID: ShareRole.read.rawValue, flags: 0)
+        #expect(![unrestricted].hidesPassword(of: ItemRef(shareId: unrestricted.shareId)))
+    }
+
+    @Test func `an item whose share is not loaded is marked hidden`() {
+        let shares = [Share.random(shareRoleID: ShareRole.read.rawValue, flags: 0)]
+        #expect(shares.hidesPassword(of: ItemRef(shareId: "unknown")))
+    }
+}
+
+private extension ShareTests {
+    func vaultJSON(flags: Int) -> Data {
+        Data("""
+        {
+            "shareID": "12345",
+            "vaultID": "vault123",
+            "addressID": "address789",
+            "targetType": 1,
+            "targetID": "target456",
+            "permission": 2,
+            "shareRoleID": "3",
+            "targetMembers": 10,
+            "targetMaxMembers": 15,
+            "pendingInvites": 2,
+            "newUserInvitesReady": 1,
+            "owner": false,
+            "shared": true,
+            "content": null,
+            "contentKeyRotation": null,
+            "contentFormatVersion": null,
+            "expireTime": null,
+            "createTime": 1699785600,
+            "canAutoFill": true,
+            "flags": \(flags)
+        }
+        """.utf8)
+    }
+}
+
+private struct ItemRef: ItemIdentifiable {
+    let shareId: String
+    let itemId = "item"
+    let folderId: String? = nil
 }

@@ -19,6 +19,7 @@
 // along with Proton Pass. If not, see https://www.gnu.org/licenses/.
 
 @testable import DIComposition
+@testable import Screens
 import FactoryTesting
 import Testing
 
@@ -40,5 +41,11 @@ extension Trait where Self == ContainerTrait<RepositoryContainer> {
 extension Trait where Self == ContainerTrait<UseCasesContainer> {
     static var useCasesContainer: Self {
         .init(shared: UseCasesContainer.$shared, container: .init())
+    }
+}
+
+extension Trait where Self == ContainerTrait<RouterContainer> {
+    static var routerContainer: Self {
+        .init(shared: RouterContainer.$shared, container: .init())
     }
 }

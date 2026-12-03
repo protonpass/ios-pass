@@ -132,7 +132,16 @@ final class ItemsForTextInsertionViewModel: AutoFillViewModel<ItemsForTextInsert
     @concurrent
     override func fetchItems() async {
         await super.fetchItems()
+        await refreshSelectedItemShare()
         await filterAndSortItemsAsync()
+    }
+
+    /// Keeps an open detail in step with share changes from a sync, such as a hidden password being lifted
+    func refreshSelectedItemShare() {
+        guard let selectedItem,
+              let share = vaults.first(where: { $0.shareId == selectedItem.vault.shareId }),
+              share != selectedItem.vault else { return }
+        self.selectedItem = .init(userId: selectedItem.userId, content: selectedItem.content, vault: share)
     }
 
     override func getVaults(userId: String) -> [Share]? {

@@ -142,13 +142,13 @@ private extension SendShareInvite {
                                                                  publicReceiverKey: key,
                                                                  userData: userData,
                                                                  key: shareKey)
-            return .existing(email: email, keys: [signedKey], role: info.role)
+            return info.existingInvitee(keys: [signedKey])
         }
         let signature = try createAndSignSignature(addressId: share.addressId,
                                                    shareKey: shareKey,
                                                    email: email,
                                                    userData: userData)
-        return .new(email: email, signature: signature, role: info.role)
+        return info.newInvitee(signature: signature)
     }
 
     func createAndSignSignature(addressId: String,

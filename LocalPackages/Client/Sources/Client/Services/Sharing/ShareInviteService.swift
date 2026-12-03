@@ -25,13 +25,15 @@ import Foundation
 @MainActor
 public protocol ShareInviteServiceProtocol: Sendable {
     var currentSelectedElement: CurrentValueSubject<SharingElementData?, Never> { get }
+    var viewersCanSeePasswords: Bool { get }
 
     func setCurrentSelectedVaultItem(with itemNum: Int)
     func setInvitesAndKeys(with data: [InviteRecommendationType: [PublicKey]?])
     func setInvitesAndRoles(with data: [InviteRecommendationType: ShareRole])
+    func setViewersCanSeePasswords(_ value: Bool)
 
     func getAllInvites() -> [InviteRecommendationType]
-    func getSharingInfos() -> [SharingInfos]
+    func getSharingInfos(hidingViewerPasswordsEnabled: Bool) -> [SharingInfos]
     func resetShareInviteInformations()
 }
 
@@ -42,6 +44,7 @@ public final class ShareInviteService: ShareInviteServiceProtocol {
     private var currentSelectedVaultItems: Int?
     private var invitesAndKeys = [InviteRecommendationType: [PublicKey]?]()
     private var invitesAndRole = [InviteRecommendationType: ShareRole]()
+    public private(set) var viewersCanSeePasswords = true
 
     public init() {}
 }
@@ -59,11 +62,15 @@ public extension ShareInviteService {
         invitesAndRole = data
     }
 
+    func setViewersCanSeePasswords(_ value: Bool) {
+        viewersCanSeePasswords = value
+    }
+
     func getAllInvites() -> [InviteRecommendationType] {
         Array(invitesAndKeys.keys)
     }
 
-    func getSharingInfos() -> [SharingInfos] {
+    func getSharingInfos(hidingViewerPasswordsEnabled: Bool) -> [SharingInfos] {
         guard let element = currentSelectedElement.value else {
             return []
         }
@@ -76,7 +83,9 @@ public extension ShareInviteService {
                                         groupInfo: invite.groupInfo,
                                         role: role,
                                         receiverPublicKeys: keys,
-                                        itemsNum: currentSelectedVaultItems ?? 0)
+                                        itemsNum: currentSelectedVaultItems ?? 0,
+                                        hideSensitiveContent: hidingViewerPasswordsEnabled
+                                            && !viewersCanSeePasswords && role == .read)
                 result.append(info)
             }
         }
@@ -88,5 +97,6 @@ public extension ShareInviteService {
         currentSelectedVaultItems = nil
         invitesAndKeys.removeAll()
         invitesAndRole.removeAll()
+        viewersCanSeePasswords = true
     }
 }

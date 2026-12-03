@@ -29,8 +29,9 @@ import SwiftUI
 struct UserPermissionView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(PathRouter.self) private var router: PathRouter
-    @StateObject private var viewModel = UserPermissionViewModel()
+    @State private var viewModel = UserPermissionViewModel()
     @State private var showMember: GroupInfo?
+    @State private var showAccessSettings = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
@@ -38,6 +39,9 @@ struct UserPermissionView: View {
                 .font(.largeTitle)
                 .fontWeight(.bold)
                 .foregroundStyle(PassColor.textNorm)
+            if viewModel.showsAccessSettings {
+                AccessSettingsRow { showAccessSettings = true }
+            }
             if viewModel.hasOnlyOneInvite,
                let invite = viewModel.invites.keys.first {
                 emailDisplayView(invite: invite)
@@ -47,6 +51,7 @@ struct UserPermissionView: View {
             }
             Spacer()
         }
+        .animation(.default, value: viewModel.showsAccessSettings)
         .navigationBarBackButtonHidden(true)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(DesignConstant.sectionPadding)
@@ -62,6 +67,10 @@ struct UserPermissionView: View {
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
+        .sheet(isPresented: $showAccessSettings) {
+            AccessSettingsSheet(viewersCanSeePasswords: $viewModel.viewersCanSeePasswords,
+                                managerAsAdmin: viewModel.managerAsAdmin)
+        }
     }
 
     @ViewBuilder
@@ -71,6 +80,66 @@ struct UserPermissionView: View {
                 .fill(PassColor.interactionNormMajor1)
                 .frame(width: 15, height: 15)
         }
+    }
+}
+
+private struct AccessSettingsRow: View {
+    let action: () -> Void
+
+    var body: some View {
+        OptionRow(action: action,
+                  height: .tall,
+                  horizontalPadding: 0,
+                  content: {
+                      Text("Access settings")
+                          .font(.subheadline.bold())
+                      Text("Set expiration policy and more.")
+                          .font(.footnote)
+                  },
+                  leading: {
+                      PassIcon.userLock
+                          .resizable()
+                          .scaledToFit()
+                          .frame(width: 24, height: 24)
+                          .foregroundStyle(PassColor.textWeak)
+                          .padding(.trailing, 4)
+                  },
+                  trailing: { ChevronRight() })
+            .foregroundStyle(PassColor.textNorm)
+    }
+}
+
+private struct AccessSettingsSheet: View {
+    @Binding var viewersCanSeePasswords: Bool
+    let managerAsAdmin: Bool
+
+    var body: some View {
+        VStack(spacing: 20) {
+            Text("Access settings")
+                .navigationTitleText()
+
+            Toggle(isOn: $viewersCanSeePasswords) {
+                VStack(alignment: .leading) {
+                    Text("Allow viewers to see passwords")
+                        .foregroundStyle(PassColor.textNorm)
+                    Text(managerAsAdmin ?
+                        "Viewers can still autofill. Editors and managers always see passwords." :
+                        "Viewers can still autofill. Editors and admins always see passwords.")
+                        .font(.footnote)
+                        .foregroundStyle(PassColor.textWeak)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            .toggleStyle(SwitchToggleStyle.pass)
+            .padding(.vertical, 12)
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 24)
+        .padding(.bottom, 32)
+        .frame(maxWidth: .infinity)
+        .background(PassColor.backgroundWeak)
+        .presentationDragIndicator(.visible)
+        .fittedPresentationDetent()
     }
 }
 
@@ -113,12 +182,16 @@ private extension UserPermissionView {
                 }
             }
         } label: {
-            Label("Set access level", systemImage: "chevron.down")
+            let mixed = viewModel.hasMixedRoles
+            let cornerRadius: CGFloat = mixed ? 12 : 8
+            Label(mixed ? "Roles: **Mixed**" : "Set access level", systemImage: "chevron.down")
                 .labelStyle(.rightIcon)
-                .foregroundStyle(PassColor.interactionNorm)
+                .foregroundStyle(mixed ? PassColor.interactionNormMajor2 : PassColor.interactionNorm)
                 .padding(12)
-                .overlay(RoundedRectangle(cornerRadius: 8)
-                    .strokeBorder(PassColor.interactionNorm, lineWidth: 1))
+                .background(mixed ? PassColor.interactionNormMinor1 : .clear,
+                            in: .rect(cornerRadius: cornerRadius))
+                .overlay(RoundedRectangle(cornerRadius: cornerRadius)
+                    .strokeBorder(mixed ? .clear : PassColor.interactionNorm, lineWidth: 1))
         }
     }
 

@@ -23,7 +23,7 @@ import FactoryKit
 import Foundation
 
 public final class RouterContainer: SharedContainer, AutoRegistering {
-    public static let shared = RouterContainer()
+    @TaskLocal public static var shared = RouterContainer()
     public let manager = ContainerManager()
 
     public func autoRegister() {

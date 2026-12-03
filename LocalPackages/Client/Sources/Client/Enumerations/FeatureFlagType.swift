@@ -32,4 +32,5 @@ public enum FeatureFlagType: String, CaseIterable, FeatureFlagTypeProtocol {
     case passCompromisedPasswords = "PassCompromisedPasswords"
     case passAutofillUrlRegex = "PassAutofillUrlRegex"
     case passAutofillUrlAdvancedModes = "PassAutofillUrlAdvancedModes"
+    case passShareWithHiddenPassword = "Pass__V1_44__ShareWithHiddenPassword"
 }

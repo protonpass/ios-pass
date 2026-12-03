@@ -62,7 +62,7 @@ public struct CxpExport: CxpExportUseCase {
 }
 
 @available(iOS 26.0, *)
-private extension CxpExport {
+extension CxpExport {
     /// Decrypts and serializes every exported item, so keep it off the main actor
     @concurrent
     func exportedCredentialData(shares: [Entities.Share]) async throws -> ASExportedCredentialData {
@@ -77,7 +77,7 @@ private extension CxpExport {
             let items = try (itemsByShareId[share.shareId] ?? []).map { encryptedItem in
                 let content = try encryptedItem.getItemContent(symmetricKey: symmetricKey)
                 let item = try passSerialization.itemDataDeserialize(data: content.protobuf.data())
-                return ItemWithMetadata(item: item,
+                return ItemWithMetadata(item: item.exported(under: share),
                                         metadata: .init(createdAt: UInt64(clamping: content.item.createTime),
                                                         modifiedAt: UInt64(clamping: content.item.modifyTime),
                                                         pinned: content.item.pinned))
@@ -92,5 +92,15 @@ private extension CxpExport {
                                    timestamp: UInt64(Date.now.timeIntervalSince1970))
         let payload = try cxfSerialization.export(input: input).payload
         return try JSONDecoder.cxf.decode(ASExportedCredentialData.self, from: Data(payload.utf8))
+    }
+}
+
+extension ItemData {
+    func exported(under share: Entities.Share) -> ItemData {
+        guard share.passwordHidden, case var .login(login) = content else { return self }
+        login.password = ""
+        var item = self
+        item.content = .login(login)
+        return item
     }
 }

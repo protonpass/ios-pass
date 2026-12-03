@@ -45,6 +45,7 @@ public final class SetShareInviteVault: SetShareInviteVaultUseCase {
     }
 
     public func execute(with element: SharingElementData) {
+        shareInviteService.setViewersCanSeePasswords(true)
         shareInviteService.currentSelectedElement.send(element)
         switch element {
         case let .vault(createdVault):

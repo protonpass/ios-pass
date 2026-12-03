@@ -33,10 +33,10 @@ enum ItemContextMenu {
                canBeTrashed: Bool,
                onCopyEmail: () -> Void,
                onCopyUsername: () -> Void,
-               onCopyPassword: () -> Void,
+               onCopyPassword: (() -> Void)?,
                onEdit: () -> Void,
                onPinToggle: () -> Void,
-               onViewHistory: () -> Void,
+               onViewHistory: (() -> Void)?,
                onTrash: () -> Void)
 
     case alias(item: any PinnableItemTypeIdentifiable,
@@ -137,7 +137,7 @@ enum ItemContextMenu {
                                                           action: onCopyUsername))
             }
 
-            if item.hasPassword {
+            if item.hasPassword, let onCopyPassword {
                 emailUsernamePasswordOptions.append(.init(title: "Copy password",
                                                           icon: IconProvider.key,
                                                           action: onCopyPassword))
@@ -369,7 +369,7 @@ private extension ItemContextMenu {
                                    canBeTrashed: Bool,
                                    onEdit: @escaping () -> Void,
                                    onPinToggle: @escaping () -> Void,
-                                   onViewHistory: @escaping () -> Void,
+                                   onViewHistory: (() -> Void)?,
                                    onTrash: @escaping () -> Void) -> [ItemContextMenuOptionSection] {
         var sections: [ItemContextMenuOptionSection] = []
 
@@ -379,7 +379,9 @@ private extension ItemContextMenu {
 
         sections.append(.init(options: [.pinToggleOption(item: item, action: onPinToggle)]))
 
-        sections.append(.init(options: [.viewHistoryOption(action: onViewHistory)]))
+        if let onViewHistory {
+            sections.append(.init(options: [.viewHistoryOption(action: onViewHistory)]))
+        }
 
         if isEditable, canBeTrashed {
             sections.append(.init(options: [.trashOption(action: onTrash)]))
@@ -498,6 +500,7 @@ extension View {
                          isTrashed: Bool,
                          isEditable: Bool,
                          canBeTrashed: Bool,
+                         isPasswordHidden: Bool,
                          onPermanentlyDelete: @escaping () -> Void,
                          onAliasTrash: @escaping () -> Void,
                          handler: ItemContextMenuHandler) -> some View {
@@ -513,10 +516,10 @@ extension View {
                                        canBeTrashed: canBeTrashed,
                                        onCopyEmail: { handler.copyEmail(item) },
                                        onCopyUsername: { handler.copyItemUsername(item) },
-                                       onCopyPassword: { handler.copyPassword(item) },
+                                       onCopyPassword: isPasswordHidden ? nil : { handler.copyPassword(item) },
                                        onEdit: { handler.edit(item) },
                                        onPinToggle: { handler.toggleItemPinning(item) },
-                                       onViewHistory: { handler.viewHistory(item) },
+                                       onViewHistory: isPasswordHidden ? nil : { handler.viewHistory(item) },
                                        onTrash: { handler.trash(item) }))
 
             case .alias:

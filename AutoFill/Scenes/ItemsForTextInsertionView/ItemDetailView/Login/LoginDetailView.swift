@@ -29,13 +29,15 @@ struct LoginDetailView: View {
     @StateObject private var viewModel: LoginDetailViewModel
     @State private var selectedPasskey: Passkey?
     @State private var showPassword = false
+    let isPasswordHidden: Bool
 
     private var tintColor: Color {
         viewModel.type.normColor
     }
 
-    init(_ viewModel: LoginDetailViewModel) {
+    init(_ viewModel: LoginDetailViewModel, isPasswordHidden: Bool) {
         _viewModel = .init(wrappedValue: viewModel)
+        self.isPasswordHidden = isPasswordHidden
     }
 
     var body: some View {
@@ -106,7 +108,11 @@ private extension LoginDetailView {
                 }
             }
 
-            passwordRow
+            if isPasswordHidden, !viewModel.password.isEmpty {
+                HiddenPasswordRow(iconColor: tintColor, showsAutofillHint: false)
+            } else {
+                passwordRow
+            }
 
             switch viewModel.totpTokenState {
             case .loading:

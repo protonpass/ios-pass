@@ -61,7 +61,8 @@ struct ItemDetailView: View {
                 IdentityDetailView(.init(item: item, selectedTextStream: selectedTextStream))
 
             case .login:
-                LoginDetailView(.init(item: item, selectedTextStream: selectedTextStream))
+                LoginDetailView(.init(item: item, selectedTextStream: selectedTextStream),
+                                isPasswordHidden: item.vault.passwordHidden)
 
             case .note:
                 NoteDetailView(.init(item: item, selectedTextStream: selectedTextStream))

@@ -155,8 +155,8 @@ public extension UseCasesContainer {
 
     @MainActor
     var getCurrentShareInviteInformations: Factory<any GetCurrentShareInviteInformationsUseCase> {
-        self { GetCurrentShareInviteInformations(shareInviteService: self.shareInviteService)
-        }
+        self { GetCurrentShareInviteInformations(shareInviteService: self.shareInviteService,
+                                                 getFeatureFlagStatus: self.getFeatureFlagStatus()) }
     }
 
     @MainActor

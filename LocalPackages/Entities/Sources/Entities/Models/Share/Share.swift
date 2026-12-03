@@ -233,6 +233,10 @@ public extension Share {
     var vaultName: String? {
         vaultContent?.name
     }
+
+    var passwordHidden: Bool {
+        shareRole == .read && hidesSensitiveContent
+    }
 }
 
 public extension [Share] {
@@ -246,6 +250,10 @@ public extension [Share] {
 
     var visibleShareIds: [String] {
         compactMap { $0.hidden ? nil : $0.shareId }
+    }
+
+    func hidesPassword(of item: any ItemIdentifiable) -> Bool {
+        first { $0.shareId == item.shareId }?.passwordHidden ?? true
     }
 }
 

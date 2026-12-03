@@ -38,10 +38,28 @@ struct InviteNewUserToShareRequestTests {
         {
           "Email" : "john.doe@example.com",
           "ExpirationTime" : \(Int(now.timeIntervalSince1970)),
+          "HideSensitiveContent" : false,
           "ItemID" : "item_id_test",
           "ShareRoleID" : "3",
           "Signature" : "signature_test",
           "TargetType" : 2
+        }
+        """)
+    }
+
+    @Test func `new user invite encodes HideSensitiveContent when hidden`() throws {
+        let sut = InviteNewUserToShareRequest(email: "john.doe@example.com",
+                                              targetType: .vault,
+                                              signature: "signature_test",
+                                              shareRole: .read,
+                                              hideSensitiveContent: true)
+        #expect(try sortedPrettyJSON(sut) == """
+        {
+          "Email" : "john.doe@example.com",
+          "HideSensitiveContent" : true,
+          "ShareRoleID" : "3",
+          "Signature" : "signature_test",
+          "TargetType" : 1
         }
         """)
     }

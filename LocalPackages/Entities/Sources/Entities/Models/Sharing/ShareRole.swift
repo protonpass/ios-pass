@@ -33,6 +33,12 @@ public enum ShareRole: String, CaseIterable, Equatable, Sendable, Comparable, Ha
     }
 }
 
+public extension Collection<ShareRole> {
+    var includesViewer: Bool {
+        contains(.read)
+    }
+}
+
 private extension ShareRole {
     /// Used for comparison
     var weight: Int {

@@ -19,6 +19,8 @@
 // along with Proton Pass. If not, see https://www.gnu.org/licenses/.
 
 @testable import Client
+import Entities
+import EntitiesMocks
 import Testing
 
 @Suite(.tags(.localDatasource))
@@ -99,6 +101,17 @@ extension LocalShareDatasourceTests {
                                                     shareId: givenInsertedShare.share.shareID)
         let share = try #require(optionalShares)
         #expect(share == givenInsertedShare)
+    }
+
+    @Test func `share flags survive an upsert and fetch`() async throws {
+        let givenUserId = String.random()
+        let share = Share.random(shareID: .random(), shareRoleID: ShareRole.read.rawValue, flags: 3)
+        try await sut.upsertShares([.init(encryptedContent: .random(), share: share)], userId: givenUserId)
+
+        let fetched = try #require(try await sut.getShare(userId: givenUserId, shareId: share.shareID))
+        #expect(fetched.share.flags == 3)
+        #expect(fetched.share.hidden)
+        #expect(fetched.share.passwordHidden)
     }
 
     @Test func `inserted shares are all returned`() async throws {
