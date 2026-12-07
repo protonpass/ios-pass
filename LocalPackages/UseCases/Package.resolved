@@ -60,8 +60,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/ProtonMail/protoncore_ios",
       "state" : {
-        "revision" : "27ca38fb5c6dc4e4c99775707a4939080929d701",
-        "version" : "39.0.0"
+        "revision" : "3292bf5da3c5d99dda4fa39ff68005068d8550b4",
+        "version" : "40.0.0"
       }
     },
     {
