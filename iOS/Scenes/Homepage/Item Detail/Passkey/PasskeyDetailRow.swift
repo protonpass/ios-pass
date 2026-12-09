@@ -34,7 +34,7 @@ struct PasskeyDetailRow: View {
     var body: some View {
         HStack(spacing: DesignConstant.sectionPadding) {
             ItemDetailSectionIcon(icon: PassIcon.passkey,
-                                  color: enabled ? ItemContentType.login.normColor : PassColor.textDisabled)
+                                  color: enabled ? ItemContentType.login.normColor : PassColor.textWeak)
 
             VStack(alignment: .leading, spacing: DesignConstant.sectionPadding / 4) {
                 Text("Passkey")
@@ -45,7 +45,7 @@ struct PasskeyDetailRow: View {
                     .sectionTitleText()
 
                 Text(passkey.userName)
-                    .foregroundStyle(enabled ? PassColor.textNorm : PassColor.textDisabled)
+                    .foregroundStyle(enabled ? PassColor.textNorm : PassColor.textWeak)
                     .onTapGesture {
                         // Inserting the username as text neither creates nor uses a passkey,
                         // so it stays available when the policy disables passkeys.
