@@ -301,8 +301,9 @@ extension OnboardingViewModel {
             assertionFailure("Failed to parse product")
             return
         }
-        if try await manager.purchase(product) != nil {
-            try? await postbackConversionValue(.subscription(productId: product.id))
+        if let purchased = try await manager.purchase(product) {
+            try? await postbackConversionValue(.subscription(planName: purchased.plan.name ?? "",
+                                                             cycle: purchased.instance.cycle))
         }
         try await accessRepository.refreshAccess(userId: nil)
     }

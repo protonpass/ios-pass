@@ -30,7 +30,7 @@ import ProtonCorePaymentsUIV2
 import ProtonCorePaymentsV2
 
 public final class PaymentsManager: Sendable {
-    public typealias PaymentsResult = Result<Bool, any Error>
+    public typealias PaymentsResult = Result<(planName: String, cycle: Int)?, any Error>
 
     private let apiManager: any APIManagerProtocol
     private let userManager: any UserManagerProtocol
@@ -65,7 +65,7 @@ public final class PaymentsManager: Sendable {
 
     @MainActor
     public func manageSubscription(isUpgrading: Bool,
-                                   completion: @escaping (Result<Bool, any Error>) -> Void) {
+                                   completion: @escaping (PaymentsResult) -> Void) {
         guard !Bundle.main.isBetaBuild else {
             return
         }
@@ -104,7 +104,7 @@ private extension PaymentsManager {
     }
 
     func createPaymentsV2UI(hideCurrentPlan: Bool = false,
-                            completion: @escaping (Result<Bool, any Error>) -> Void) throws {
+                            completion: @escaping (PaymentsResult) -> Void) throws {
         guard let userData = userManager.currentActiveUser.value else {
             throw PassError.payments(.couldNotCreatePaymentStack)
         }
@@ -120,16 +120,16 @@ private extension PaymentsManager {
             .sink { [weak self] value in
                 guard let self else { return }
                 switch value {
-                case .transactionCompleted:
-                    completion(.success(true))
+                case let .transactionCompleted(planName, cycle):
+                    completion(.success((planName, cycle)))
                     paymentsV2.dismissPayments()
 
                 case .transactionCancelledByUser:
-                    completion(.success(false)) // to be updated
+                    completion(.success(nil)) // to be updated
 
                 case .mismatchTransactionIDs, .transactionProcessError, .unableToGetUserTransactionUUID,
                      .unknownError:
-                    completion(.success(false)) // to be updated
+                    completion(.success(nil)) // to be updated
 
                 default:
                     debugPrint("\(value) not handled")
