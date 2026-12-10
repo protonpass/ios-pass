@@ -103,7 +103,7 @@ class BaseItemDetailViewModel: ObservableObject {
     private let pinItems = dependency(\UseCasesContainer.pinItems)
     private let unpinItems = dependency(\UseCasesContainer.unpinItems)
     private let toggleItemMonitoring = dependency(\UseCasesContainer.toggleItemMonitoring)
-    private let addItemReadEvent = dependency(\UseCasesContainer.addItemReadEvent)
+    private let reportItemRead = dependency(\UseCasesContainer.reportItemRead)
     private let isTotpAllowed = dependency(\UseCasesContainer.isTotpAllowed)
     @LazyInjected(\RepositoryContainer.itemRepository) private(set) var itemRepository
     @LazyInjected(\RouterContainer.mainUIKitSwiftUIRouter) private(set) var router
@@ -212,7 +212,9 @@ class BaseItemDetailViewModel: ObservableObject {
         bindValues()
         checkIfFreeUser()
         setup()
-        addItemReadEvent(itemContent)
+        Task { [reportItemRead] in
+            await reportItemRead(itemContent)
+        }
         assert(superBindValuesCalled, "bindValues must be overridden with call to super")
     }
 

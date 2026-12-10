@@ -101,6 +101,7 @@ extension TelemetryEventRepositoryTests {
 
     @Test mutating func `auto generate threshold when current threshold is nil`() async throws {
         // Given
+        userManager.stubbedGetAllUsersResult = []
         let telemetryScheduler = TelemetryScheduler(currentDateProvider: CurrentDateProvider(),
                                                     thresholdProvider: thresholdProvider)
         sut = TelemetryEventRepository(localDatasource: localDatasource,
@@ -126,6 +127,7 @@ extension TelemetryEventRepositoryTests {
 
     @Test mutating func `do not send event when threshold not reached`() async throws {
         // Given
+        userManager.stubbedGetAllUsersResult = []
         let givenCurrentDate = Date.now
         var mockedCurrentDateProvider = MockedCurrentDateProvider()
         mockedCurrentDateProvider.currentDate = givenCurrentDate
@@ -407,5 +409,70 @@ extension TelemetryEventRepositoryTests {
         // Then
         #expect(sendResult == .allEventsSent(userIds: [userId]))
         #expect(itemReadEventRepository.invokedSendAllEventsfunction)
+    }
+
+    @Test(arguments: [true, false])
+    mutating func `item read events are sent before the threshold only with activity log`(activityLog: Bool)
+        async throws {
+        let users = [UserData.random(), UserData.random()]
+        userManager.stubbedGetAllUsersResult = users
+        localAccessDatasource.stubbedGetAccessResult =
+            .init(userId: .random(), access: .mock(plan: .mock(organizationActivityLog: activityLog)))
+        thresholdProvider.telemetryThreshold = Date.distantFuture.timeIntervalSince1970
+        sut = makeSutForItemReads()
+
+        let sendResult = try await sut.sendAllEventsIfApplicable()
+
+        #expect(sendResult == .thresholdNotReached)
+        #expect(itemReadEventRepository.invokedSendAllEventsCount == (activityLog ? users.count : 0))
+    }
+
+    @Test mutating func `one account failing to send item read events does not stop the others`() async throws {
+        userManager.stubbedGetAllUsersResult = [UserData.random(), UserData.random()]
+        localAccessDatasource.stubbedGetAccessResult =
+            .init(userId: .random(), access: .mock(plan: .mock(organizationActivityLog: true)))
+        itemReadEventRepository.sendAllEventsUserIdThrowableError3 = URLError(.notConnectedToInternet)
+        thresholdProvider.telemetryThreshold = Date.distantFuture.timeIntervalSince1970
+        sut = makeSutForItemReads()
+
+        try await sut.sendAllEventsIfApplicable()
+
+        #expect(itemReadEventRepository.invokedSendAllEventsCount == 2)
+    }
+
+    @Test mutating func `failing item read events do not block telemetry events when threshold is reached`()
+        async throws {
+        let user = UserData.random()
+        userManager.stubbedGetAllUsersResult = [user]
+        localAccessDatasource.stubbedGetAccessResult =
+            .init(userId: user.user.ID, access: .mock(plan: .mock(organizationActivityLog: true)))
+        userSettingsRepository.stubbedGetSettingsResult = .init(telemetry: true,
+                                                                highSecurity: .default,
+                                                                password: .init(mode: .singlePassword),
+                                                                twoFactor: .init(type: .disabled),
+                                                                flags: .init(edmOptOut: .optedIn))
+        itemReadEventRepository.sendAllEventsUserIdThrowableError3 = URLError(.notConnectedToInternet)
+        let pastThreshold = Date.now.addingTimeInterval(-1).timeIntervalSince1970
+        thresholdProvider.telemetryThreshold = pastThreshold
+        sut = makeSutForItemReads()
+
+        let sendResult = try await sut.sendAllEventsIfApplicable()
+
+        #expect(sendResult == .allEventsSent(userIds: [user.user.ID]))
+        #expect(thresholdProvider.telemetryThreshold != pastThreshold)
+    }
+}
+
+private extension TelemetryEventRepositoryTests {
+    func makeSutForItemReads() -> TelemetryEventRepositoryProtocol {
+        TelemetryEventRepository(localDatasource: localDatasource,
+                                 remoteDatasource: MockedRemoteDatasource(),
+                                 userSettingsRepository: userSettingsRepository,
+                                 localAccessDatasource: localAccessDatasource,
+                                 itemReadEventRepository: itemReadEventRepository,
+                                 logManager: LogManager.dummyLogManager(),
+                                 scheduler: TelemetryScheduler(currentDateProvider: CurrentDateProvider(),
+                                                               thresholdProvider: thresholdProvider),
+                                 userManager: userManager)
     }
 }

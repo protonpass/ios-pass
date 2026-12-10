@@ -61,6 +61,8 @@ extension HomepageCoordinator {
                 if userManager.allUserAccounts.value.count > 1 {
                     addTelemetryEvent(with: .multiAccountRemoveAccount)
                 }
+                // Order matters, must run first while session is still valid
+                _ = try? await telemetryEventRepository.sendAllEventsIfApplicable()
                 // Must run before logOutUser drops the user's API service, and must not block logging out offline
                 try? await networkRepository.revokeCurrentSession(userId: userId)
                 if try await logOutUser(userId: userId) {

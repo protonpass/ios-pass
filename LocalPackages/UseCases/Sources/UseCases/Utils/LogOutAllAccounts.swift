@@ -42,6 +42,7 @@ public final class LogOutAllAccounts: LogOutAllAccountsUseCase {
     private let syncEventLoop: any SyncEventLoopProtocol
     private let preferencesManager: any PreferencesManagerProtocol
     private let removeUserLocalData: any RemoveUserLocalDataUseCase
+    private let telemetryEventRepository: any TelemetryEventRepositoryProtocol
     private let featureFlagsRepository: any FeatureFlagsRepositoryProtocol
     private let passMonitorRepository: any PassMonitorRepositoryProtocol
     private let appContentManager: any AppContentManagerProtocol
@@ -55,6 +56,7 @@ public final class LogOutAllAccounts: LogOutAllAccountsUseCase {
                 syncEventLoop: any SyncEventLoopProtocol,
                 preferencesManager: any PreferencesManagerProtocol,
                 removeUserLocalData: any RemoveUserLocalDataUseCase,
+                telemetryEventRepository: any TelemetryEventRepositoryProtocol,
                 featureFlagsRepository: any FeatureFlagsRepositoryProtocol,
                 passMonitorRepository: any PassMonitorRepositoryProtocol,
                 appContentManager: any AppContentManagerProtocol,
@@ -67,6 +69,7 @@ public final class LogOutAllAccounts: LogOutAllAccountsUseCase {
         self.syncEventLoop = syncEventLoop
         self.preferencesManager = preferencesManager
         self.removeUserLocalData = removeUserLocalData
+        self.telemetryEventRepository = telemetryEventRepository
         self.featureFlagsRepository = featureFlagsRepository
         self.passMonitorRepository = passMonitorRepository
         self.appContentManager = appContentManager
@@ -77,6 +80,8 @@ public final class LogOutAllAccounts: LogOutAllAccountsUseCase {
     }
 
     public func execute() async throws {
+        // Order matters, must run first while sessions are still valid
+        _ = try? await telemetryEventRepository.sendAllEventsIfApplicable()
         await revokeSessions()
         syncEventLoop.stop()
         syncEventLoop.reset()

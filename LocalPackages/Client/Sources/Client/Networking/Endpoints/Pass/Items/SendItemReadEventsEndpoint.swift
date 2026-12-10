@@ -49,12 +49,16 @@ struct SendItemReadEventsEndpoint: Endpoint {
     var path: String
     var method: HTTPMethod
     var body: SendItemReadEventsRequest?
+    var nonDefaultTimeout: TimeInterval?
 
     init(events: [ItemReadEvent], shareId: String) {
         debugDescription = "Send item read events (B2B only)"
         path = "/pass/v1/share/\(shareId)/item/read"
         method = .put
         body = .init(itemTimes: events.map { $0.toItemTime() })
+        // Also sent before logging out, where a slow network must not hold up the logout.
+        // Unsent events stay stored and are retried later
+        nonDefaultTimeout = 5
     }
 }
 

@@ -566,11 +566,10 @@ public extension UseCasesContainer {
         self { OverrideSecuritySettings(preferencesManager: ToolingContainer.shared.preferencesManager()) }
     }
 
-    var addItemReadEvent: Factory<any AddItemReadEventUseCase> {
-        self { AddItemReadEvent(eventRepository: RepositoryContainer.shared.itemReadEventRepository(),
-                                accessRepository: self.accessRepository,
-                                userManager: self.userManager,
-                                logManager: self.logManager) }
+    var reportItemRead: Factory<any ReportItemReadUseCase> {
+        self { ReportItemRead(itemReadEventRepository: RepositoryContainer.shared.itemReadEventRepository(),
+                              accessRepository: self.accessRepository,
+                              logManager: self.logManager) }
     }
 
     var resolvePasswordPolicy: Factory<any ResolvePasswordPolicyUseCase> {
@@ -1011,7 +1010,6 @@ public extension UseCasesContainer {
             let container = RepositoryContainer.shared
             return RemoveUserLocalData(accessDatasource: container.localAccessDatasource(),
                                        itemDatasource: container.localItemDatasource(),
-                                       itemReadEventDatasource: container.localItemReadEventDatasource(),
                                        organizationDatasource: container.localOrganizationDatasource(),
                                        searchEntryDatasource: container.localSearchEntryDatasource(),
                                        shareDatasource: container.localShareDatasource(),
@@ -1061,6 +1059,7 @@ public extension UseCasesContainer {
                                  syncEventLoop: self.syncEventLoop,
                                  preferencesManager: self.preferencesManager,
                                  removeUserLocalData: self.removeUserLocalData(),
+                                 telemetryEventRepository: RepositoryContainer.shared.telemetryEventRepository(),
                                  featureFlagsRepository: RepositoryContainer.shared.featureFlagsRepository(),
                                  passMonitorRepository: self.passMonitorRepository,
                                  appContentManager: self.appContentManager,

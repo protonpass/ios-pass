@@ -25,6 +25,7 @@ import Core
 import CoreMocks
 import Entities
 import Foundation
+import ProtonCoreNetworking
 import Testing
 
 /// `@unchecked Sendable`: `currentDate` is only mutated by the owning test between awaited calls.
@@ -82,9 +83,83 @@ extension ItemReadEventRepositoryTests {
         let allEvents = try await localDatasource.getAllEvents(userId: userId)
         #expect(allEvents.isEmpty)
     }
+
+    @Test(arguments: [PassApiError.disabledShare, .itemDoesNotExist, .notAllowed])
+    func `an inaccessible share drops that share's events and still sends the other shares`(apiError: PassApiError)
+        async throws {
+        let userId = String.random()
+        let failingShareId = String.random()
+        _ = try await givenAddedEvent(shareId: failingShareId, userId: userId, timestamp: 1)
+        _ = try await givenAddedEvent(shareId: .random(), userId: userId, timestamp: 2)
+        let remote = FailingShareRemoteDatasource(failingShareId: failingShareId,
+                                                  error: ResponseError(httpCode: 422,
+                                                                       responseCode: apiError.rawValue,
+                                                                       userFacingMessage: nil,
+                                                                       underlyingError: nil))
+        let sut = makeSut(remoteDatasource: remote)
+
+        try await sut.sendAllEvents(userId: userId)
+
+        #expect(await remote.sentShareIds.count == 1)
+        #expect(try await localDatasource.getAllEvents(userId: userId).isEmpty)
+    }
+
+    @Test(arguments: [401, 403, 422, 429, 500].map {
+        ResponseError(httpCode: $0, responseCode: nil, userFacingMessage: nil, underlyingError: nil)
+    } + [URLError(.notConnectedToInternet)] as [any Error])
+    func `a transient error keeps the events for the next send`(error: any Error) async throws {
+        let userId = String.random()
+        _ = try await givenAddedEvent(shareId: .random(), userId: userId, timestamp: 1)
+        remoteDatasource.sendUserIdEventsShareIdThrowableError1 = error
+
+        await #expect(throws: (any Error).self) { try await sut.sendAllEvents(userId: userId) }
+
+        #expect(try await localDatasource.getAllEvents(userId: userId).count == 1)
+    }
+
+    @Test func `concurrent sends send every event exactly once and return only once all are sent`() async throws {
+        let userId = String.random()
+        for timestamp in 1...5 {
+            _ = try await givenAddedEvent(shareId: .random(), userId: userId, timestamp: TimeInterval(timestamp))
+        }
+        let remote = FailingShareRemoteDatasource(failingShareId: nil, error: nil)
+        let sut = makeSut(remoteDatasource: remote)
+
+        async let first: Void = sut.sendAllEvents(userId: userId)
+        try await sut.sendAllEvents(userId: userId)
+        #expect(try await localDatasource.getAllEvents(userId: userId).isEmpty)
+        try await first
+
+        #expect(await remote.sentShareIds.count == 5)
+    }
+}
+
+private actor FailingShareRemoteDatasource: RemoteItemReadEventDatasourceProtocol {
+    let failingShareId: String?
+    let error: (any Error)?
+    private(set) var sentShareIds = [String]()
+
+    init(failingShareId: String?, error: (any Error)?) {
+        self.failingShareId = failingShareId
+        self.error = error
+    }
+
+    func send(userId: String, events: [ItemReadEvent], shareId: String) async throws {
+        if shareId == failingShareId, let error { throw error }
+        await Task.yield()
+        sentShareIds.append(contentsOf: events.map(\.shareId))
+    }
 }
 
 private extension ItemReadEventRepositoryTests {
+    func makeSut(remoteDatasource: any RemoteItemReadEventDatasourceProtocol) -> any ItemReadEventRepositoryProtocol {
+        ItemReadEventRepository(localDatasource: localDatasource,
+                                remoteDatasource: remoteDatasource,
+                                currentDateProvider: currentDateProvider,
+                                logManager: LogManagerProtocolMock(),
+                                batchSize: 3)
+    }
+
     func givenAddedEvent(shareId: String,
                          userId: String,
                          timestamp: TimeInterval) async throws -> ItemReadEvent {
