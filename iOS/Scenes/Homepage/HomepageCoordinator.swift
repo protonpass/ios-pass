@@ -54,7 +54,7 @@ final class HomepageCoordinator: Coordinator, DeinitPrintable, FullSyncPresentin
 
     let logger = dependency(\ToolingContainer.logger)
     let preferencesManager = dependency(\ToolingContainer.preferencesManager)
-    private let telemetryEventRepository = dependency(\RepositoryContainer.telemetryEventRepository)
+    let telemetryEventRepository = dependency(\RepositoryContainer.telemetryEventRepository)
     let urlOpener = UrlOpener()
     let accessRepository = dependency(\RepositoryContainer.accessRepository)
     private let organizationRepository = dependency(\RepositoryContainer.organizationRepository)
@@ -108,6 +108,7 @@ final class HomepageCoordinator: Coordinator, DeinitPrintable, FullSyncPresentin
     @LazyInjected(\UseCasesContainer.postbackConversionValue) var postbackConversionValue
 
     private let getAppPreferences = dependency(\UseCasesContainer.getAppPreferences)
+    private let reachability = dependency(\ServiceContainer.reachabilityService)
     let updateAppPreferences = dependency(\UseCasesContainer.updateAppPreferences)
     let getSharedPreferences = dependency(\UseCasesContainer.getSharedPreferences)
     let getUserPreferences = dependency(\UseCasesContainer.getUserPreferences)
@@ -273,6 +274,16 @@ private extension HomepageCoordinator {
                 }
                 homepageTabDelegate?.disableCreateButton(createButtonDisabled)
                 itemsTabViewModel?.setCanCreateItem(!createButtonDisabled)
+            }
+            .store(in: &cancellables)
+
+        reachability.isNetworkAvailable
+            .removeDuplicates()
+            .dropFirst()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] isNetworkAvailable in
+                guard let self, isNetworkAvailable else { return }
+                sendAllEventsIfApplicable()
             }
             .store(in: &cancellables)
 

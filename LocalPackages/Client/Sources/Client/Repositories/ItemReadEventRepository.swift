@@ -36,6 +36,7 @@ public actor ItemReadEventRepository: ItemReadEventRepositoryProtocol {
     private let currentDateProvider: any CurrentDateProviderProtocol
     private let batchSize: Int
     private let logger: Logger
+    private var sendTasks = [String: Task<Void, any Error>]()
 
     public init(localDatasource: any LocalItemReadEventDatasourceProtocol,
                 remoteDatasource: any RemoteItemReadEventDatasourceProtocol,
@@ -66,8 +67,28 @@ public extension ItemReadEventRepository {
     }
 
     func sendAllEvents(userId: String) async throws {
+        let previousSend = sendTasks[userId]
+        let send = Task {
+            _ = await previousSend?.result
+            try await sendOldestEvents(userId: userId)
+        }
+        sendTasks[userId] = send
+        defer {
+            if sendTasks[userId] == send {
+                sendTasks[userId] = nil
+            }
+        }
+        try await send.value
+        logger.info("Sent all read events for user \(userId)")
+    }
+}
+
+private extension ItemReadEventRepository {
+    func sendOldestEvents(userId: String) async throws {
         logger.info("Sending all item reads event")
-        while true {
+        // Capped in case sent events are not removed and the same batch keeps coming back.
+        // Events left over stay stored for the next send
+        for _ in 0..<10 {
             let events =
                 try await localDatasource.getOldestEvents(count: batchSize,
                                                           userId: userId)
@@ -83,14 +104,19 @@ public extension ItemReadEventRepository {
             }
             let action: @Sendable ([ItemReadEvent], String) async throws -> Void = { [weak self] events, shareId in
                 guard let self else { return }
-                try await remoteDatasource.send(userId: userId, events: events, shareId: shareId)
+                do {
+                    try await remoteDatasource.send(userId: userId, events: events, shareId: shareId)
+                    logger.trace("Sent \(events.count) events for user \(userId)")
+                } catch {
+                    guard let apiError = error.asPassApiError,
+                          apiError.isInaccessibleResource || apiError == .notAllowed else { throw error }
+                    logger.warning("Dropping \(events.count) events of share \(shareId): \(apiError)")
+                }
                 try await localDatasource.removeEvents(events)
-                logger.trace("Sent \(events.count) events for user \(userId)")
             }
             try await events.groupAndBulkAction(by: \.shareId,
                                                 shouldInclude: shouldInclude,
                                                 action: action)
         }
-        logger.info("Sent all read events for user \(userId)")
     }
 }

@@ -37,7 +37,6 @@ public extension RemoveUserLocalDataUseCase {
 public final class RemoveUserLocalData: Sendable, RemoveUserLocalDataUseCase {
     private let accessDatasource: any LocalAccessDatasourceProtocol
     private let itemDatasource: any LocalItemDatasourceProtocol
-    private let itemReadEventDatasource: any LocalItemReadEventDatasourceProtocol
     private let organizationDatasource: any LocalOrganizationDatasourceProtocol
     private let searchEntryDatasource: any LocalSearchEntryDatasourceProtocol
     private let shareDatasource: any LocalShareDatasourceProtocol
@@ -59,7 +58,6 @@ public final class RemoveUserLocalData: Sendable, RemoveUserLocalDataUseCase {
 
     public init(accessDatasource: any LocalAccessDatasourceProtocol,
                 itemDatasource: any LocalItemDatasourceProtocol,
-                itemReadEventDatasource: any LocalItemReadEventDatasourceProtocol,
                 organizationDatasource: any LocalOrganizationDatasourceProtocol,
                 searchEntryDatasource: any LocalSearchEntryDatasourceProtocol,
                 shareDatasource: any LocalShareDatasourceProtocol,
@@ -80,7 +78,6 @@ public final class RemoveUserLocalData: Sendable, RemoveUserLocalDataUseCase {
                 localTimestampDatasource: any LocalTimestampDatasourceProtocol) {
         self.accessDatasource = accessDatasource
         self.itemDatasource = itemDatasource
-        self.itemReadEventDatasource = itemReadEventDatasource
         self.organizationDatasource = organizationDatasource
         self.searchEntryDatasource = searchEntryDatasource
         self.shareDatasource = shareDatasource
@@ -106,7 +103,6 @@ public extension RemoveUserLocalData {
     func execute(userId: String) async throws {
         async let removeAccess: () = accessDatasource.removeAccess(userId: userId)
         async let removeItems: () = itemDatasource.removeAllItems(userId: userId)
-        async let removeItemReadEvents: () = itemReadEventDatasource.removeEvents(userId: userId)
         async let removeOrganization: () = organizationDatasource.removeOrganization(userId: userId)
         async let removeSearchEntries: () = searchEntryDatasource.removeAllEntries(userId: userId)
         async let removeShares: () = shareDatasource.removeAllShares(userId: userId)
@@ -132,7 +128,6 @@ public extension RemoveUserLocalData {
 
         _ = try await (removeAccess,
                        removeItems,
-                       removeItemReadEvents,
                        removeOrganization,
                        removeSearchEntries,
                        removeShares,

@@ -37,6 +37,9 @@ public protocol TelemetryEventRepositoryProtocol: Sendable {
 
     func addNewEvent(userId: String, type: TelemetryEventType) async throws
 
+    /// Item read events of accounts entitled to the organization activity log are sent on every call,
+    /// regardless of the schedule and the telemetry setting. Their failures are only logged: unsent events
+    /// stay stored for the next call. Other events are sent only when the schedule is due.
     @discardableResult
     func sendAllEventsIfApplicable() async throws -> TelemetryEventSendResult
 }
@@ -87,26 +90,27 @@ public extension TelemetryEventRepository {
     }
 
     func sendAllEventsIfApplicable() async throws -> TelemetryEventSendResult {
-        guard try await scheduler.shouldSendEvents() else {
-            logger.debug("Threshold not reached")
-            return .thresholdNotReached
+        let thresholdReached = try await scheduler.shouldSendEvents()
+        if !thresholdReached {
+            logger.debug("Threshold not reached, only sending item read events")
         }
 
         var sentUserIds = Set<String>()
         for userData in try await userManager.getAllUsers() {
             let userId = userData.user.ID
 
-            logger.debug("Threshold is reached. Sending events for \(userId)")
-
-            let telemetry = await userSettingsRepository.getSettings(for: userId).telemetry
-
             guard let access = try await localAccessDatasource.getAccess(userId: userId) else {
                 continue
             }
 
             let plan = access.access.plan
-            try await sendAllItemReadEvents(userId: userId, plan: plan)
+            await sendItemReadEvents(userId: userId, plan: plan)
 
+            guard thresholdReached else { continue }
+
+            logger.debug("Threshold is reached. Sending events for \(userId)")
+
+            let telemetry = await userSettingsRepository.getSettings(for: userId).telemetry
             if !telemetry {
                 logger.info("Telemetry disabled, removing all local events for \(userId)")
                 try await localDatasource.removeAllEvents(userId: userId)
@@ -115,6 +119,10 @@ public extension TelemetryEventRepository {
 
             try await sendAllTelemetryEvents(userId: userId, plan: plan)
             sentUserIds.insert(userId)
+        }
+
+        guard thresholdReached else {
+            return .thresholdNotReached
         }
 
         logger.info("Sent all events")
@@ -131,7 +139,7 @@ public extension TelemetryEventRepository {
                 continue
             }
             let plan = access.access.plan
-            try await sendAllItemReadEvents(userId: userId, plan: plan)
+            await sendItemReadEvents(userId: userId, plan: plan)
             try await sendAllTelemetryEvents(userId: userId, plan: plan)
         }
         logger.info("Force sent all events")
@@ -139,10 +147,13 @@ public extension TelemetryEventRepository {
 }
 
 private extension TelemetryEventRepository {
-    func sendAllItemReadEvents(userId: String, plan: Plan) async throws {
-        if plan.organizationActivityLog {
-            logger.trace("Organization activity log enabled, ignore telemetry settings and send read events")
+    func sendItemReadEvents(userId: String, plan: Plan) async {
+        guard plan.organizationActivityLog else { return }
+        logger.trace("Organization activity log enabled, ignore telemetry settings and send read events")
+        do {
             try await itemReadEventRepository.sendAllEvents(userId: userId)
+        } catch {
+            logger.error(error)
         }
     }
 

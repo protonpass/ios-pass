@@ -1,5 +1,5 @@
 //
-// AddItemReadEvent.swift
+// ReportItemRead.swift
 // Proton Pass - Created on 11/06/2024.
 // Copyright (c) 2024 Proton Technologies AG
 //
@@ -24,43 +24,33 @@ import Core
 import Entities
 import Foundation
 
-public protocol AddItemReadEventUseCase: Sendable {
-    func execute(_ item: any ItemIdentifiable)
+/// Records that an item was viewed and sends it right away when its account is entitled to the organization
+/// activity log. Never throws: events that fail to send stay stored and are retried later.
+public protocol ReportItemReadUseCase: Sendable {
+    func callAsFunction(_ item: ItemContent) async
 }
 
-public extension AddItemReadEventUseCase {
-    func callAsFunction(_ item: any ItemIdentifiable) {
-        execute(item)
-    }
-}
-
-public final class AddItemReadEvent: Sendable, AddItemReadEventUseCase {
-    private let eventRepository: any ItemReadEventRepositoryProtocol
+public struct ReportItemRead: ReportItemReadUseCase {
+    private let itemReadEventRepository: any ItemReadEventRepositoryProtocol
     private let accessRepository: any AccessRepositoryProtocol
-    private let userManager: any UserManagerProtocol
     private let logger: Logger
 
-    public init(eventRepository: any ItemReadEventRepositoryProtocol,
+    public init(itemReadEventRepository: any ItemReadEventRepositoryProtocol,
                 accessRepository: any AccessRepositoryProtocol,
-                userManager: any UserManagerProtocol,
                 logManager: any LogManagerProtocol) {
-        self.eventRepository = eventRepository
+        self.itemReadEventRepository = itemReadEventRepository
         self.accessRepository = accessRepository
-        self.userManager = userManager
         logger = .init(manager: logManager)
     }
 
-    public func execute(_ item: any ItemIdentifiable) {
-        Task { [weak self] in
-            guard let self else { return }
-            do {
-                let userId = try await userManager.getActiveUserId()
-                if accessRepository.access.value?.access.plan.organizationActivityLog == true {
-                    try await eventRepository.addEvent(userId: userId, item: item)
-                }
-            } catch {
-                logger.error(error)
-            }
+    public func callAsFunction(_ item: ItemContent) async {
+        do {
+            let access = try await accessRepository.getAccess(userId: item.userId)
+            guard access.access.plan.organizationActivityLog else { return }
+            try await itemReadEventRepository.addEvent(userId: item.userId, item: item)
+            try await itemReadEventRepository.sendAllEvents(userId: item.userId)
+        } catch {
+            logger.error(error)
         }
     }
 }

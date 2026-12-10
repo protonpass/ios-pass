@@ -69,9 +69,6 @@ extension LocalItemReadEventDatasourceTests {
 
         let batch5 = try await sut.getAllEvents(userId: userId2)
         #expect(batch5 == [event7, event6, event8])
-
-        try await sut.removeEvents(userId: userId2)
-        #expect(try await sut.getAllEvents(userId: userId2).isEmpty)
     }
 }
 
