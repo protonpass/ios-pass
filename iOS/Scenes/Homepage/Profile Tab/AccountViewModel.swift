@@ -53,6 +53,7 @@ final class AccountViewModel: ObservableObject, DeinitPrintable {
     private let userSettingsRepository = dependency(\RepositoryContainer.userSettingsRepository)
     private let preferencesManager = dependency(\ToolingContainer.preferencesManager)
     private let doDisableExtraPassword = dependency(\UseCasesContainer.disableExtraPassword)
+    private let postbackConversionValue = dependency(\UseCasesContainer.postbackConversionValue)
 
     let isShownAsSheet: Bool
     @Published private(set) var shouldShowSecurityKeys = false
@@ -301,8 +302,10 @@ private extension AccountViewModel {
 
     func handlePaymentsResult(result: PaymentsManager.PaymentsResult) {
         switch result {
-        case let .success(inAppPurchasePlan):
-            if inAppPurchasePlan {
+        case let .success(purchasedPlan):
+            if let purchasedPlan {
+                postbackConversionValue(.subscription(planName: purchasedPlan.planName,
+                                                      cycle: purchasedPlan.cycle))
                 refreshUserPlan()
             } else {
                 logger

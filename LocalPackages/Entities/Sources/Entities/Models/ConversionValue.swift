@@ -39,14 +39,14 @@ public struct ConversionValue: OptionSet, Sendable {
     public static let planUnlimited = ConversionValue(rawValue: 1 << 3)
     public static let paidSubscription = ConversionValue(rawValue: 1 << 5)
 
-    /// Product ids look like `iospass_<plan>_<months>_usd_auto_renewing`.
+    /// `planName` is the internal plan name, e.g. `pass2023` or `bundle2022`.
     /// Any plan other than the bundle decodes as Plus, as VPN does.
-    public static func subscription(productId: String) -> ConversionValue {
+    public static func subscription(planName: String, cycle: Int) -> ConversionValue {
         var value: ConversionValue = .paidSubscription
-        if productId.contains("_12_") {
+        if cycle == 12 {
             value.insert(.yearlySubscription)
         }
-        if productId.contains("_bundle") {
+        if planName.hasPrefix("bundle") {
             value.insert(.planUnlimited)
         }
         return value

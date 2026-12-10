@@ -23,19 +23,20 @@ import Testing
 
 @Suite(.tags(.entity))
 struct ConversionValueTests {
-    @Test(arguments: [("iospass_pass2023_1_usd_auto_renewing", 32),
-                      ("iospass_pass2023_12_usd_auto_renewing", 36),
-                      ("iospass_bundle2022_1_usd_auto_renewing", 40),
-                      ("iospass_bundle2022_12_usd_auto_renewing", 44)])
-    func `a subscription encodes paid, plan and cycle per the shared bitmap`(productId: String,
+    @Test(arguments: [("pass2023", 1, 32),
+                      ("pass2023", 12, 36),
+                      ("bundle2022", 1, 40),
+                      ("bundle2022", 12, 44)])
+    func `a subscription encodes paid, plan and cycle per the shared bitmap`(planName: String,
+                                                                               cycle: Int,
                                                                                rawValue: Int) {
-        #expect(ConversionValue.subscription(productId: productId).rawValue == rawValue)
+        #expect(ConversionValue.subscription(planName: planName, cycle: cycle).rawValue == rawValue)
     }
 
     @Test func `a signed-in user who saved an item and bought yearly Unlimited decodes as 47`() {
         let value: ConversionValue = [.signedIn,
                                       .firstAction,
-                                      .subscription(productId: "iospass_bundle2022_12_usd_auto_renewing")]
+                                      .subscription(planName: "bundle2022", cycle: 12)]
         #expect(value.rawValue == 47)
     }
 
