@@ -2128,7 +2128,7 @@
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@, %3$@ v zadnjih 14 dneh."
+            "value" : "%1$@, %2$@, %3$@ v zadnjih štirinajstih dneh."
           }
         },
         "sv" : {
@@ -10121,7 +10121,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%1$lld στοιχεία μετακινήθηκαν στην κρύπτη « %2$@ »"
+                  "value" : "%1$lld στοιχεία μετακινήθηκαν στη θυρίδα « %2$@ »"
                 }
               }
             }
@@ -11797,13 +11797,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld objekt har avfästs"
+                  "value" : "%lld objekt har lossats"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld objekt har avfästs"
+                  "value" : "%lld objekt har lossats"
                 }
               }
             }
@@ -27324,7 +27324,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Όλες οι κρύπτες"
+            "value" : "Όλες οι θυρίδες κωδικών"
           }
         },
         "en" : {
@@ -29619,7 +29619,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Associera och fyll automatiskt"
+            "value" : "Associera och automatisk ifyllning"
           }
         },
         "tr" : {
@@ -30404,7 +30404,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fyll automatiskt"
+            "value" : "Automatisk ifyllning"
           }
         },
         "tr" : {
@@ -30600,7 +30600,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Autofyll inaktiverad"
+            "value" : "Automatisk ifyllning inaktiverad"
           }
         },
         "tr" : {
@@ -30796,7 +30796,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Autofyll på appar och webbplatser genom att aktivera Proton Pass autofyll"
+            "value" : "Automatisk ifyllning på appar och webbplatser genom att aktivera Proton Pass automatisk ifyllning"
           }
         },
         "tr" : {
@@ -34201,7 +34201,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Μπορεί να παραχωρήσει και να ανακαλέσει την πρόσβαση σε αυτή την κρύπτη"
+            "value" : "Μπορεί να παραχωρήσει και να ανακαλέσει την πρόσβαση σε αυτή τη θυρίδα κωδικών"
           }
         },
         "en" : {
@@ -42727,6 +42727,12 @@
             "value" : "Kopieer aliasadres na aanmaak"
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar endereço pseudónimo depois da criação"
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -43277,6 +43283,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Doorstuuradres van contact kopiëren na aanmaak"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar o endereço de reencaminhamento do contacto depois da criação"
           }
         },
         "pt-BR" : {
@@ -44344,7 +44356,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Αντιγραφή νέας διεύθυνσης ψευδωνύμου αυτόματα;"
+            "value" : "Αυτόματη αντιγραφή της διεύθυνσης ψευδωνύμου;"
           }
         },
         "en" : {
@@ -44411,6 +44423,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nieuw aliasadres automatisch kopiëren?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar novo endereço pseudónimo automaticamente?"
           }
         },
         "pt-BR" : {
@@ -44504,7 +44522,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Αντιγραφή της διεύθυνσης προώθησης νέας επαφής αυτόματα;"
+            "value" : "Αυτόματα αντιγραφή της διεύθυνσης προώθησης νέας επαφής;"
           }
         },
         "en" : {
@@ -44571,6 +44589,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Doorstuuradres van nieuwe contact automatisch kopiëren?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar o novo endereço de reencaminhamento do contacto automaticamente?"
           }
         },
         "pt-BR" : {
@@ -46551,7 +46575,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skapa och autofyll"
+            "value" : "Skapa och automatisk ifyllning"
           }
         },
         "tr" : {
@@ -47936,7 +47960,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Krypto plånbok"
+            "value" : "Kryptoplånbok"
           }
         },
         "tr" : {
@@ -50873,7 +50897,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Datum anpassat fält"
+            "value" : "Anpassat datumfält"
           }
         },
         "tr" : {
@@ -60294,7 +60318,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aktivera autofyll"
+            "value" : "Aktivera automatisk ifyllning"
           }
         },
         "tr" : {
@@ -64773,7 +64797,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Extralösenord inaktiverat"
+            "value" : "Extra lösenord inaktiverat"
           }
         },
         "tr" : {
@@ -64969,7 +64993,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Extralösenord för Proton Pass"
+            "value" : "Extra lösenord för Proton Pass"
           }
         },
         "tr" : {
@@ -65342,13 +65366,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Extra wachtwoord moet minstens %lld teken bevatten"
+                  "value" : "Extra wachtwoord moet minstens %lld teken bevatten."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Extra wachtwoord moet minstens %lld tekens bevatten"
+                  "value" : "Extra wachtwoord moet minstens %lld tekens bevatten."
                 }
               }
             }
@@ -65540,13 +65564,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Extralösenord måste ha minst %lld tecken"
+                  "value" : "Extra lösenord måste ha minst %lld tecken"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Extralösenord måste ha minst %lld tecken"
+                  "value" : "Extra lösenord måste ha minst %lld tecken"
                 }
               }
             }
@@ -65800,7 +65824,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Extralösenord inställt"
+            "value" : "Extra lösenord inställt"
           }
         },
         "tr" : {
@@ -74175,7 +74199,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hide-my-email 别名监测已恢复"
+            "value" : "Hide-my-email 别名监控已恢复"
           }
         },
         "zh-Hant" : {
@@ -76705,7 +76729,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I Pass så objektanteckning krypterad med objektets krypteringsnyckel och endast användare som har tillgång till objektet kan se anteckningen."
+            "value" : "I Pass krypteras en anteckning för ett objekt med objektets krypteringsnyckel och endast användare som har åtkomst till objektet kan se anteckningen."
           }
         },
         "tr" : {
@@ -78529,7 +78553,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Πρόσκληση περισσότερων χρηστών στην κρύπτη"
+            "value" : "Πρόσκληση περισσότερων χρηστών στη θυρίδα κωδικών"
           }
         },
         "en" : {
@@ -80489,7 +80513,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Στοιχείο σε κοινόχρηστη κρύπτη"
+            "value" : "Στοιχείο σε κοινόχρηστη θυρίδα κωδικών"
           }
         },
         "en" : {
@@ -80957,7 +80981,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Item verplaatst naar %@"
+            "value" : "Item verplaatst naar kluis “%@”"
           }
         },
         "pl" : {
@@ -82768,7 +82792,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Items verplaatst van %@ naar kluis %@"
+            "value" : "Items verplaatst van “%@” naar kluis “%@”"
           }
         },
         "pl" : {
@@ -83817,7 +83841,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Endast autofyll"
+            "value" : "Endast automatisk ifyllning"
           }
         },
         "tr" : {
@@ -85742,7 +85766,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Última violação em %@"
+            "value" : "Última fuga em %@"
           }
         },
         "pt-BR" : {
@@ -85778,7 +85802,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Senaste intrång på %@"
+            "value" : "Senaste dataintrånget på %@"
           }
         },
         "tr" : {
@@ -90273,7 +90297,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ägare"
+            "value" : "Manager"
           }
         },
         "tr" : {
@@ -98682,7 +98706,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geen log voor %@"
+            "value" : "Geen logboeken voor %@"
           }
         },
         "pl" : {
@@ -100640,7 +100664,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opmerking voor %@"
+            "value" : "Notitie voor %@"
           }
         },
         "pl" : {
@@ -109154,7 +109178,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kolla i din skräppost efter ett e-postmeddelande som heter ”Bekräfta din brevlåda %@”\n\nOm du inte kan hitta ett sådant e-postmeddelande kan du [begära en ny kod](https://proton.me)."
+            "value" : "Kolla i din Skräppost efter ett e-postmeddelande som heter ”Bekräfta din brevlåda %@”\n\nOm du inte kan hitta ett sådant e-postmeddelande kan du [begära en ny kod](https://proton.me)."
           }
         },
         "tr" : {
@@ -114216,7 +114240,19 @@
             "value" : "Proton Sentinel"
           }
         },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proton Sentinel"
+          }
+        },
         "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proton Sentinel"
+          }
+        },
+        "pt" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Proton Sentinel"
@@ -117149,7 +117185,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ta bort extralösenord"
+            "value" : "Ta bort extra lösenord"
           }
         },
         "tr" : {
@@ -118325,7 +118361,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Repetera extralösenord"
+            "value" : "Repetera extra lösenord"
           }
         },
         "tr" : {
@@ -120055,7 +120091,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Violações resolvidas"
+            "value" : "Fugas resolvidas"
           }
         },
         "pt-BR" : {
@@ -121249,13 +121285,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Hersteld %lld item"
+                  "value" : "%lld item hersteld"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Herstelde %lld items"
+                  "value" : "%lld items hersteld"
                 }
               }
             }
@@ -137226,7 +137262,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Iniciar sessão noutro dispositivo"
+            "value" : "Iniciar a sessão noutro dispositivo"
           }
         },
         "pt-BR" : {
@@ -138047,7 +138083,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SimpleLogin-anteckningar lagras tillsammans på samma ställe som e-postalias och medan de skyddas med kryptering under vila så är de inte E2E-krypterade vilket betyder att vem som helst med åtkomst till SimpleLogin-databasen kan läsa dem."
+            "value" : "SimpleLogin-anteckningar lagras på samma plats som alias-adressen. Även om de är krypterade vid lagring är de inte end-to-end-krypterade, vilket innebär att alla som har åtkomst till SimpleLogin-databasen kan läsa dem."
           }
         },
         "tr" : {
@@ -139029,7 +139065,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Några valv är inte längre åtkomliga på grund av en lösenordsåterställning. Återaktivera dina kontonycklar för att få åtkomst igen."
+            "value" : "Vissa valv är inte längre tillgängliga på grund av en lösenordsåterställning. Återaktivera dina kontonycklar för att få tillbaka åtkomsten."
           }
         },
         "tr" : {
@@ -140012,7 +140048,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Börja från början"
+            "value" : "Börja från noll"
           }
         },
         "tr" : {
@@ -141754,7 +141790,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alternar e gerir"
+            "value" : "Mudar e gerir"
           }
         },
         "pt-BR" : {
@@ -144479,6 +144515,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Grupa została zaproszona do sejfu. Kliknij, aby uzyskać szczegółowe informacje."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O grupo foi copiado para um cofre. Toque para detalhes."
           }
         },
         "pt-BR" : {
@@ -148829,7 +148871,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Överföra äganderätten till detta valv till %@?"
+            "value" : "Överföra äganderätten av detta valv till %@?"
           }
         },
         "tr" : {
@@ -149614,7 +149656,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Slå på autofyll lösenord och tillåt ifyllning från Proton Pass"
+            "value" : "Slå på automatisk ifyllning av lösenord och tillåt ifyllning från Proton Pass"
           }
         },
         "tr" : {
@@ -153698,7 +153740,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utilize o código de acesso do sistema quando o Optic ID falhar"
+            "value" : "Utilize o código de acesso do sistema quando a Id. Ótica falhar"
           }
         },
         "pt-BR" : {
@@ -153894,7 +153936,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utilize o código de acesso do sistema quando o Touch ID falhar"
+            "value" : "Utilizar o código de acesso do sistema quando a Id. de Toque falhar"
           }
         },
         "pt-BR" : {
@@ -154697,13 +154739,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Används i %lld inloggning"
+                  "value" : "Användes i %lld inloggning"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Används i %lld inloggningar"
+                  "value" : "Användes i %lld inloggningar"
                 }
               }
             }
@@ -156460,6 +156502,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sejf udostępniony grupie, którą administrujesz"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cofre partilhado com um grupo que administra"
           }
         },
         "pt-BR" : {
@@ -160414,7 +160462,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We hebben een verificatiecode gestuurd naar %@. Voer deze hieronder in:"
+            "value" : "We hebben een verificatiecode naar %@ verzonden. Voer deze hieronder in:"
           }
         },
         "pl" : {
@@ -163030,7 +163078,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vill du associera “%1$@“ med “%2$@“?"
+            "value" : "Skulle du vilja associera “%1$@“ med “%2$@“?"
           }
         },
         "tr" : {
@@ -163416,7 +163464,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fel extralösenord"
+            "value" : "Fel extra lösenord"
           }
         },
         "tr" : {
@@ -165544,6 +165592,12 @@
             "value" : "Tworzysz element w udostępnionym sejfie, a członkowie natychmiast uzyskają do niego dostęp."
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Está a criar um item num cofre partilhado e os membros irão ganhar acesso de imediato a este item."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -165571,7 +165625,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du skapar ett objekt i ett delat valv och medlemmar kommer omedelbart beviljas åtkomst till detta objekt."
+            "value" : "Du skapar ett objekt i ett delat valv och medlemmar kommer omedelbart få åtkomst till detta objekt."
           }
         },
         "tr" : {
@@ -165722,6 +165776,12 @@
             "value" : "Edytujesz element udostępniony. Zmiany będą natychmiast widoczne dla wszystkich osób, którym został on udostępniony."
           }
         },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Está a editar um item num cofre partilhado. As alterações serão visíveis de imediato para todos com quem este foi partilhado."
+          }
+        },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
@@ -165749,7 +165809,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du redigerar ett delat objekt. Ändringar kommer vara synliga för alla som det delas med omedelbart."
+            "value" : "Du redigerar ett delat objekt. Ändringar blir synliga för alla som det delas med omedelbart."
           }
         },
         "tr" : {
@@ -166698,6 +166758,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "U kunt dit op elk gewenst moment wijzigen in Instellingen"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pode alterar isto em qualquer altura nas \"Definições\""
           }
         },
         "pt-BR" : {
@@ -168855,7 +168921,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "U moet overschakelen naar %@ om het te beheren"
+            "value" : "U moet overschakelen naar %@ om het te beheren."
           }
         },
         "pl" : {
@@ -168867,7 +168933,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Precisa de mudar para %@ para poder geri-lo."
+            "value" : "Precisa de mudar para %@ para o poder gerir"
           }
         },
         "pt-BR" : {
@@ -169831,7 +169897,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "U bent uitgelogd uit %@"
+            "value" : "U bent uitgelogd uit %@."
           }
         },
         "pl" : {
@@ -171079,13 +171145,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "O seu endereço de e-mail foi divulgado em %lld violação de dados."
+                  "value" : "O seu endereço de correio eletrónico foi divulgado em %lld fuga de dados."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "O seu endereço de e-mail foi divulgado em %lld violações de dados."
+                  "value" : "O seu endereço de correio eletrónico foi divulgado em %lld fugas de dados."
                 }
               }
             }
@@ -171440,7 +171506,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O seu endereço de e-mail foi divulgado em pelo menos 1 violação de dados."
+            "value" : "O seu endereço de correio eletrónico foi divulgado em pelo menos uma fuga de dados."
           }
         },
         "pt-BR" : {
@@ -171830,7 +171896,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uw informatie zat in een datalek en gevonden op **%@**"
+            "value" : "Uw informatie zat in een datalek en is gevonden op **%@**."
           }
         },
         "pl" : {
@@ -171842,7 +171908,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A sua informação foi exposta numa violação de dados e encontrada em **%@**."
+            "value" : "A sua informação foi exposta numa fuga de dados e encontrada em **%@**."
           }
         },
         "pt-BR" : {
@@ -172089,7 +172155,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ditt paket tillåter bara användning av objekt från dina 2 första valv i autofyllsyfte."
+            "value" : "Ditt paket tillåter endast användning av objekt från dina två första valv för automatisk ifyllning."
           }
         },
         "tr" : {
