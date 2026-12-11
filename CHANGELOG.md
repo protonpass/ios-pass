@@ -1,3 +1,17 @@
+# Version 1.25.0
+- Password generation and autosave are now available on iOS 26.2 and later
+- Autofill now respects advanced URL matching rules for logins
+
+Improvements:
+- Pick up pending aliase when full syncing
+- Fixed an issue where passkey creation failed due to a network timeout
+
+Others:
+- B2B: Added support for passkey and TOTP policy
+- B2B: Report item access events in real time
+- Core libraries upgraded from 38.0.0 to 40.0.0
+- Rust library upgraded from 2.4.1 to 2.4.2
+
 # Version 1.24.0
 - Password autofill is now offered as a fallback when passkeys aren't available
 - Fixed issues opening login websites and emailing alias contacts on iOS 26+ when Safari or Mail is uninstalled.
@@ -5,7 +19,6 @@
 - Fixed the pull-to-refresh spinner getting stuck
 
 Others:
-- B2B: Added support for passkey policy
 - B2B: Account limitations are now handled based on entitlements
 - Rust library upgraded from 2.3.4 to 2.4.1
 - Bumped Sentry from 9.32.0 to 9.35.0
